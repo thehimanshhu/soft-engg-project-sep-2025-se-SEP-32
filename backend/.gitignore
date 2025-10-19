@@ -1,0 +1,5 @@
+.myenv
+__pycache__
+application/__pycache__
+.env
+application/create_initial_data.py

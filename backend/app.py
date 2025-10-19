@@ -1,0 +1,50 @@
+from flask import Flask ,jsonify
+from application.models import db,User,Role
+from application.config import LocalDevelopmentConfig
+from flask_sqlalchemy import SQLAlchemy
+from flask_migrate import Migrate
+from flask_security import SQLAlchemyUserDatastore , Security
+from flask_cors import CORS
+
+from sqlalchemy import text
+def create_app():
+    app=Flask(__name__)
+    app.config.from_object(LocalDevelopmentConfig)
+    db.init_app(app)
+    Migrate(app,db)
+    CORS(app)
+    datastore= SQLAlchemyUserDatastore(db,User,Role)
+    app.security =Security(app, datastore=datastore , register_blueprint=False)
+
+    @app.security.unauthn_handler
+    def unautn_handler(reason,headers):
+        response_body = {
+            "error": {
+                "status_code": 401,
+                "type": "AuthenticationError",
+                "message": "Access denied due to invalid or missing credentials.",
+                "details": str(reason)
+            }
+        }
+        return jsonify(response_body), 401
+    
+    @app.security.unauthz_handler
+    def unautz_handler(func_name,params):
+        response_body = {
+            "error": {
+                "status_code": 403,
+                "type": "AuthorizationError",
+                "message": "Forbidden. You do not have the required permissions for this resource."
+            }
+        }
+        return jsonify(response_body), 403
+    
+    app.app_context().push()
+    return app
+
+app = create_app()
+
+from application.routes import *
+
+if __name__ =="__main__":
+    app.run(debug=True)
