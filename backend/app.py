@@ -1,7 +1,6 @@
 from flask import Flask ,jsonify
 from application.models import db,User,Role
 from application.config import LocalDevelopmentConfig
-from flask_sqlalchemy import SQLAlchemy
 from flask_migrate import Migrate
 from flask_security import SQLAlchemyUserDatastore , Security
 from flask_cors import CORS
@@ -40,6 +39,7 @@ def create_app():
         return jsonify(response_body), 403
     
     app.app_context().push()
+    db.create_all()
     return app
 
 app = create_app()

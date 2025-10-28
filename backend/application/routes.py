@@ -1,7 +1,13 @@
-from flask import current_app as app
+from flask import current_app as app, request, jsonify, send_from_directory
 from flask_sqlalchemy import SQLAlchemy
+from flask_security import auth_required, current_user
 from sqlalchemy import text
-from .models import db
+from werkzeug.utils import secure_filename
+import os
+import uuid
+from datetime import datetime
+from .models import db, Resume, JobDescription
+from .services.resume_parser import ResumeParserService, DEFAULT_JOB_DESCRIPTION
 
 @app.route('/ping')
 def ping():
@@ -15,4 +21,256 @@ def test_db():
         return "Database connection successful!"
     except Exception as e:
         return f"Database connection failed: {e}"
-    
+
+
+@app.route('/api/resumes/upload', methods=['POST'])
+@auth_required()
+def upload_resume():
+    """Upload and analyze a resume PDF file."""
+    try:
+        # Check if file is present
+        if 'file' not in request.files:
+            return jsonify({'error': 'No file provided'}), 400
+        
+        file = request.files['file']
+        if file.filename == '':
+            return jsonify({'error': 'No file selected'}), 400
+        
+        # Check file extension
+        if not file.filename.lower().endswith('.pdf'):
+            return jsonify({'error': 'Only PDF files are allowed'}), 400
+        
+        # Get job description ID from request
+        job_description_id = request.form.get('job_description_id')
+        if not job_description_id:
+            return jsonify({'error': 'Job description ID is required'}), 400
+        
+        # Verify job description exists
+        job_description = JobDescription.query.get(job_description_id)
+        if not job_description:
+            return jsonify({'error': 'Job description not found'}), 404
+        
+        # Create upload directory if it doesn't exist
+        upload_folder = app.config['UPLOAD_FOLDER']
+        os.makedirs(upload_folder, exist_ok=True)
+        
+        # Generate unique filename
+        filename = f"{uuid.uuid4()}_{secure_filename(file.filename)}"
+        file_path = os.path.join(upload_folder, filename)
+        
+        # Save file
+        file.save(file_path)
+        
+        # Get file size
+        file_size = os.path.getsize(file_path)
+        
+        # Create resume record
+        resume = Resume(
+            filename=filename,
+            original_filename=file.filename,
+            file_path=file_path,
+            file_size=file_size,
+            uploaded_by=current_user.id,
+            job_description_id=job_description_id
+        )
+        
+        db.session.add(resume)
+        db.session.commit()
+        
+        return jsonify({
+            'message': 'Resume uploaded successfully',
+            'resume_id': str(resume.id),
+            'filename': resume.original_filename
+        }), 201
+        
+    except Exception as e:
+        return jsonify({'error': f'Upload failed: {str(e)}'}), 500
+
+
+@app.route('/api/resumes/<resume_id>/analyze', methods=['POST'])
+@auth_required()
+def analyze_resume(resume_id):
+    """Analyze a uploaded resume using AI."""
+    try:
+        # Get resume
+        resume = Resume.query.get(resume_id)
+        if not resume:
+            return jsonify({'error': 'Resume not found'}), 404
+        
+        # Check if user has permission to analyze this resume
+        if resume.uploaded_by != current_user.id:
+            return jsonify({'error': 'Permission denied'}), 403
+        
+        # Get job description
+        job_description = JobDescription.query.get(resume.job_description_id)
+        if not job_description:
+            return jsonify({'error': 'Job description not found'}), 404
+        
+        # Initialize resume parser service
+        parser_service = ResumeParserService()
+        
+        # Read file content
+        with open(resume.file_path, 'rb') as f:
+            file_content = f.read()
+        
+        # Analyze resume
+        result = parser_service.process_resume_file(file_content, job_description.description)
+        
+        if not result['success']:
+            return jsonify({'error': 'Analysis failed', 'details': result['analysis']}), 500
+        
+        # Update resume with analysis results
+        analysis = result['analysis']
+        resume.extracted_text = analysis.get('extracted_text', '')
+        resume.analysis_result = analysis
+        resume.decision = result['decision']
+        resume.is_eligible = 'Eligible' in result['decision']
+        resume.analyzed_at = datetime.utcnow()
+        
+        # Extract skills match percentage if available
+        if 'Skills Match' in analysis:
+            try:
+                skills_match = analysis['Skills Match']
+                if isinstance(skills_match, str) and '%' in skills_match:
+                    skills_match = float(skills_match.replace('%', ''))
+                elif isinstance(skills_match, (int, float)):
+                    skills_match = float(skills_match)
+                else:
+                    skills_match = 0.0
+                resume.skills_match_percentage = skills_match
+            except (ValueError, TypeError):
+                resume.skills_match_percentage = 0.0
+        
+        db.session.commit()
+        
+        return jsonify({
+            'message': 'Analysis completed successfully',
+            'resume': resume.to_dict()
+        }), 200
+        
+    except Exception as e:
+        return jsonify({'error': f'Analysis failed: {str(e)}'}), 500
+
+
+@app.route('/api/resumes/<resume_id>', methods=['GET'])
+@auth_required()
+def get_resume(resume_id):
+    try:
+        resume = Resume.query.get(resume_id)
+        if not resume:
+            return jsonify({'error': 'Resume not found'}), 404
+        
+        # Check if user has permission to view this resume
+        if resume.uploaded_by != current_user.id:
+            return jsonify({'error': 'Permission denied'}), 403
+        
+        return jsonify({'resume': resume.to_dict()}), 200
+        
+    except Exception as e:
+        return jsonify({'error': f'Failed to retrieve resume: {str(e)}'}), 500
+
+
+@app.route('/api/resumes', methods=['GET'])
+@auth_required()
+def list_resumes():
+    """List all resumes uploaded by the current user."""
+    try:
+        page = request.args.get('page', 1, type=int)
+        per_page = request.args.get('per_page', 10, type=int)
+        
+        resumes = Resume.query.filter_by(uploaded_by=current_user.id)\
+                             .order_by(Resume.uploaded_at.desc())\
+                             .paginate(page=page, per_page=per_page, error_out=False)
+        
+        return jsonify({
+            'resumes': [resume.to_dict() for resume in resumes.items],
+            'total': resumes.total,
+            'pages': resumes.pages,
+            'current_page': page
+        }), 200
+        
+    except Exception as e:
+        return jsonify({'error': f'Failed to retrieve resumes: {str(e)}'}), 500
+
+
+
+@app.route('/api/job-descriptions', methods=['POST'])
+@auth_required()
+def create_job_description():
+    try:
+        data = request.get_json()
+        
+        if not data or not data.get('title') or not data.get('description'):
+            return jsonify({'error': 'Title and description are required'}), 400
+        
+        job_description = JobDescription(
+            title=data['title'],
+            description=data['description'],
+            requirements=data.get('requirements', ''),
+            created_by=current_user.id
+        )
+        
+        db.session.add(job_description)
+        db.session.commit()
+        
+        return jsonify({
+            'message': 'Job description created successfully',
+            'job_description': {
+                'id': str(job_description.id),
+                'title': job_description.title,
+                'description': job_description.description,
+                'requirements': job_description.requirements,
+                'created_at': job_description.created_at.isoformat()
+            }
+        }), 201
+        
+    except Exception as e:
+        return jsonify({'error': f'Failed to create job description: {str(e)}'}), 500
+
+
+@app.route('/api/job-descriptions', methods=['GET'])
+@auth_required()
+def list_job_descriptions():
+    try:
+        job_descriptions = JobDescription.query.filter_by(is_active=True)\
+                                             .order_by(JobDescription.created_at.desc())\
+                                             .all()
+        
+        return jsonify({
+            'job_descriptions': [{
+                'id': str(jd.id),
+                'title': jd.title,
+                'description': jd.description,
+                'requirements': jd.requirements,
+                'created_at': jd.created_at.isoformat(),
+                'created_by': str(jd.created_by)
+            } for jd in job_descriptions]
+        }), 200
+        
+    except Exception as e:
+        return jsonify({'error': f'Failed to retrieve job descriptions: {str(e)}'}), 500
+
+
+@app.route('/api/job-descriptions/<job_description_id>', methods=['GET'])
+@auth_required()
+def get_job_description(job_description_id):
+    """Get a specific job description."""
+    try:
+        job_description = JobDescription.query.get(job_description_id)
+        if not job_description:
+            return jsonify({'error': 'Job description not found'}), 404
+        
+        return jsonify({
+            'job_description': {
+                'id': str(job_description.id),
+                'title': job_description.title,
+                'description': job_description.description,
+                'requirements': job_description.requirements,
+                'created_at': job_description.created_at.isoformat(),
+                'created_by': str(job_description.created_by)
+            }
+        }), 200
+        
+    except Exception as e:
+        return jsonify({'error': f'Failed to retrieve job description: {str(e)}'}), 500
+
