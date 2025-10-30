@@ -180,6 +180,82 @@
         </div>
       </form>
     </div>
+
+    <!-- Demo Popover Trigger -->
+    <div class="fixed bottom-4 right-4 z-20">
+      <button
+        @click="showRoleSelector = !showRoleSelector"
+        class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors"
+        aria-label="Demo options"
+      >
+        <svg
+          class="w-5 h-5"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+          ></path>
+        </svg>
+      </button>
+      <div
+        v-show="showRoleSelector"
+        class="absolute bottom-8 right-0 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg p-3 w-48"
+        @click.stop
+      >
+        <p class="text-xs text-gray-600 dark:text-gray-400 mb-2 text-center">
+          Demo Role
+        </p>
+        <div class="flex flex-col gap-1">
+          <button
+            @click="
+              selectedRole = 'applicant';
+              showRoleSelector = false;
+            "
+            :class="[
+              'px-3 py-2 rounded-md text-sm font-medium transition-colors text-left',
+              selectedRole === 'applicant'
+                ? 'bg-primary text-white'
+                : 'hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300',
+            ]"
+          >
+            Applicant
+          </button>
+          <button
+            @click="
+              selectedRole = 'hr';
+              showRoleSelector = false;
+            "
+            :class="[
+              'px-3 py-2 rounded-md text-sm font-medium transition-colors text-left',
+              selectedRole === 'hr'
+                ? 'bg-primary text-white'
+                : 'hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300',
+            ]"
+          >
+            HR
+          </button>
+          <button
+            @click="
+              selectedRole = 'support';
+              showRoleSelector = false;
+            "
+            :class="[
+              'px-3 py-2 rounded-md text-sm font-medium transition-colors text-left',
+              selectedRole === 'support'
+                ? 'bg-primary text-white'
+                : 'hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300',
+            ]"
+          >
+            Support
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -197,6 +273,8 @@ export default {
       acceptTerms: false,
       loading: false,
       errorMessage: '',
+      selectedRole: 'hr',
+      showRoleSelector: false,
     };
   },
   methods: {
@@ -219,9 +297,24 @@ export default {
       setTimeout(() => {
         this.loading = false;
         const authStore = useAuthStore();
-        authStore.login({ name: this.name, email: this.email });
+        authStore.login({
+          name:
+            this.selectedRole === 'support'
+              ? 'Support Agent'
+              : this.selectedRole === 'hr'
+              ? 'HR Manager'
+              : this.name,
+          email: this.email,
+        });
+        authStore.setRole(this.selectedRole);
         // Simulate successful registration
-        this.$router.push('/profile-setup');
+        if (this.selectedRole === 'support') {
+          this.$router.push('/support-dashboard');
+        } else if (this.selectedRole === 'hr') {
+          this.$router.push('/jobs');
+        } else {
+          this.$router.push('/profile-setup');
+        }
       }, 1000);
     },
   },

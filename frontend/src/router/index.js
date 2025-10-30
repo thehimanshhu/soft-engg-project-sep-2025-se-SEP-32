@@ -44,31 +44,31 @@ const routes = [
     component: ProfileView,
   },
   {
-  path: '/dashboard',
-  name: 'Dashboard',
-  component: DashboardView,
+    path: '/dashboard',
+    name: 'Dashboard',
+    component: DashboardView,
   },
-    {
-     path: '/support-dashboard',
-     name: 'SupportDashboard',
-     component: SupportDashboardView,
-   },
-   {
-     path: '/support/tickets',
-     name: 'TicketList',
-     component: TicketListView,
-   },
-   {
-   path: '/support/tickets/:id',
-   name: 'TicketDetail',
-   component: TicketDetailView,
-   },
-     {
-      path: '/:pathMatch(.*)*',
-      name: 'NotFound',
-      component: NotFoundView,
-    },
-  ];
+  {
+    path: '/support-dashboard',
+    name: 'SupportDashboard',
+    component: SupportDashboardView,
+  },
+  {
+    path: '/support/tickets',
+    name: 'TicketList',
+    component: TicketListView,
+  },
+  {
+    path: '/support/tickets/:id',
+    name: 'TicketDetail',
+    component: TicketDetailView,
+  },
+  {
+    path: '/:pathMatch(.*)*',
+    name: 'NotFound',
+    component: NotFoundView,
+  },
+];
 
 const router = createRouter({
   history: createWebHistory(),
@@ -92,8 +92,12 @@ router.beforeEach((to, from, next) => {
   }
 
   // If logged in and trying to access login/register, redirect to appropriate dashboard
-  if (authStore.isLoggedIn && (to.path === '/login' || to.path === '/register')) {
-    if (authStore.isSupport) next('/support-dashboard');
+  if (
+    authStore.isLoggedIn &&
+    (to.path === '/login' || to.path === '/register')
+  ) {
+    if (authStore.isHR) next('/jobs');
+    else if (authStore.isSupport) next('/support-dashboard');
     else next('/dashboard');
     return;
   }
@@ -102,7 +106,11 @@ router.beforeEach((to, from, next) => {
   if (authStore.isLoggedIn) {
     // Applicants can access applicant routes and public routes
     if (authStore.role === 'applicant') {
-      if (applicantRoutes.includes(to.path) || publicRoutes.includes(to.path) || to.path === '/profile') {
+      if (
+        applicantRoutes.includes(to.path) ||
+        publicRoutes.includes(to.path) ||
+        to.path === '/profile'
+      ) {
         next();
         return;
       } else {
@@ -113,7 +121,11 @@ router.beforeEach((to, from, next) => {
 
     // Support can access support routes and public routes
     if (authStore.role === 'support') {
-      if (supportRoutes.some(route => to.path.startsWith(route)) || publicRoutes.includes(to.path) || to.path.startsWith('/support/tickets/')) {
+      if (
+        supportRoutes.some((route) => to.path.startsWith(route)) ||
+        publicRoutes.includes(to.path) ||
+        to.path.startsWith('/support/tickets/')
+      ) {
         next();
         return;
       } else {

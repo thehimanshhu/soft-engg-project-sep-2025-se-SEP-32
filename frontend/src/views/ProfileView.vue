@@ -3,7 +3,7 @@
     <AppHeader />
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-6">
-        Profile Settings
+        {{ authStore.isHR ? 'Profile' : 'Profile Settings' }}
       </h1>
       <div
         class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-6"
@@ -39,7 +39,7 @@
               {{ authStore.user.phone }}
             </p>
           </div>
-          <div>
+          <div v-if="!authStore.isHR">
             <label
               class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
               >Years of Experience</label
@@ -49,7 +49,7 @@
             </p>
           </div>
         </div>
-        <div class="mb-6">
+        <div v-if="!authStore.isHR" class="mb-6">
           <label
             class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
             >Skills</label
@@ -58,7 +58,7 @@
             {{ authStore.user.skills }}
           </p>
         </div>
-        <div class="mb-6">
+        <div v-if="!authStore.isHR" class="mb-6">
           <label
             class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
             >Professional Summary</label
@@ -68,6 +68,7 @@
           </p>
         </div>
         <button
+          v-if="!authStore.isHR"
           @click="updateResume"
           class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors"
         >

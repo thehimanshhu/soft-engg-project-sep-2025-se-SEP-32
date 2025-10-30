@@ -225,7 +225,7 @@ export default {
     return {
       email: '',
       password: '',
-      selectedRole: 'applicant',
+      selectedRole: 'hr',
       showRoleSelector: false,
       loading: false,
     };
@@ -259,6 +259,8 @@ export default {
         // Simulate successful login
         if (this.selectedRole === 'support') {
           this.$router.push('/support-dashboard');
+        } else if (this.selectedRole === 'hr') {
+          this.$router.push('/jobs');
         } else {
           this.$router.push('/profile-setup');
         }

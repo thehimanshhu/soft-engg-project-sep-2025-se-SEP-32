@@ -28,16 +28,16 @@
       </div>
       <nav class="hidden md:flex items-center gap-8">
         <router-link
-        v-if="authStore.isLoggedIn && !authStore.isSupport && !authStore.isHR"
-        class="text-sm font-medium leading-normal hover:text-primary dark:hover:text-primary font-display"
-        to="/dashboard"
-        >Dashboard</router-link
+          v-if="authStore.isLoggedIn && !authStore.isSupport && !authStore.isHR"
+          class="text-sm font-medium leading-normal hover:text-primary dark:hover:text-primary font-display"
+          to="/dashboard"
+          >Dashboard</router-link
         >
         <router-link
-        v-if="authStore.isLoggedIn && !authStore.isSupport"
-        class="text-sm font-medium leading-normal hover:text-primary dark:hover:text-primary font-display"
-        to="/jobs"
-        >Jobs</router-link
+          v-if="authStore.isLoggedIn && !authStore.isSupport"
+          class="text-sm font-medium leading-normal hover:text-primary dark:hover:text-primary font-display"
+          to="/jobs"
+          >Jobs</router-link
         >
         <router-link
           v-if="authStore.isSupport"
@@ -49,11 +49,13 @@
       <div v-if="!authStore.isLoggedIn" class="flex items-center gap-2">
         <router-link to="/login" class="btn-secondary"> Log In </router-link>
         <router-link to="/register" class="btn-primary">
-        <span class="flex flex-col sm:flex-row items-center gap-1 sm:gap-2 text-center sm:text-left">
-        <span>Get Started</span>
-        <span>for Free</span>
-        <ArrowRightIcon class="w-4 h-4 sm:ml-1" />
-        </span>
+          <span
+            class="flex flex-col sm:flex-row items-center gap-1 sm:gap-2 text-center sm:text-left"
+          >
+            <span>Get Started</span>
+            <span>for Free</span>
+            <ArrowRightIcon class="w-4 h-4 sm:ml-1" />
+          </span>
         </router-link>
       </div>
       <div v-else class="relative">
@@ -79,16 +81,22 @@
             v-if="!authStore.isSupport"
             to="/dashboard"
             @click="dropdownOpen = false"
-            class="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 font-display"
+            class="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 font-medium font-display"
           >
             <ViewGridIcon class="w-4 h-4" />
             Dashboard
           </router-link>
           <router-link
             v-if="!authStore.isSupport"
-            :to="authStore.hasProfile ? '/profile' : '/profile-setup'"
+            :to="
+              authStore.isHR
+                ? '/profile'
+                : authStore.hasProfile
+                ? '/profile'
+                : '/profile-setup'
+            "
             @click="dropdownOpen = false"
-            class="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 font-display"
+            class="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 font-medium font-display"
           >
             <UserIcon class="w-4 h-4" />
             Profile
@@ -97,14 +105,14 @@
             v-if="authStore.isSupport"
             to="/support-dashboard"
             @click="dropdownOpen = false"
-            class="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 font-display"
+            class="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 font-medium font-display"
           >
             <ViewGridIcon class="w-4 h-4" />
             Support Dashboard
           </router-link>
           <button
             @click="logout"
-            class="flex items-center gap-2 w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 font-display"
+            class="flex items-center gap-2 w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray- font-medium font-display"
           >
             <LogoutIcon class="w-4 h-4" />
             Logout
