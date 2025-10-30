@@ -8,6 +8,9 @@ import uuid
 from datetime import datetime
 from .models import db, Resume, JobDescription
 from .services.resume_parser import ResumeParserService, DEFAULT_JOB_DESCRIPTION
+from .services.jd_generator import JDGeneratorService
+from .services.invite_generator import InviteGeneratorService
+from .services.roster_scheduler import RosterSchedulerService
 
 @app.route('/ping')
 def ping():
@@ -274,3 +277,92 @@ def get_job_description(job_description_id):
     except Exception as e:
         return jsonify({'error': f'Failed to retrieve job description: {str(e)}'}), 500
 
+
+@app.route('/api/job-descriptions/generate', methods=['POST'])
+@auth_required()
+def generate_job_description():
+    try:
+        data = request.get_json() or {}
+
+        required_fields = ["title"]
+        missing = [f for f in required_fields if not data.get(f)]
+        if missing:
+            return jsonify({
+                'error': f"Missing required fields: {', '.join(missing)}"
+            }), 400
+
+        generator = JDGeneratorService()
+        jd_markdown = generator.generate(data)
+
+        return jsonify({
+            'generated_description': jd_markdown
+        }), 200
+    except ValueError as ve:
+        return jsonify({'error': str(ve)}), 400
+    except Exception as e:
+        return jsonify({'error': f'Failed to generate job description: {str(e)}'}), 500
+
+
+@app.route('/api/interviews/invite', methods=['POST'])
+@auth_required()
+def generate_interview_invite():
+    """Generate professional interview invite email text, meeting link, and ICS."""
+    try:
+        data = request.get_json() or {}
+
+        required = [
+            'candidate_name', 'candidate_email', 'role', 'start_datetime',
+            'end_datetime', 'organizer_email'
+        ]
+        missing = [k for k in required if not data.get(k)]
+        if missing:
+            return jsonify({'error': f"Missing required fields: {', '.join(missing)}"}), 400
+
+        generator = InviteGeneratorService()
+        result = generator.generate_invite(data)
+
+        return jsonify(result), 200
+    except ValueError as ve:
+        return jsonify({'error': str(ve)}), 400
+    except Exception as e:
+        return jsonify({'error': f'Failed to generate invite: {str(e)}'}), 500
+
+
+@app.route('/api/rosters/schedule', methods=['POST'])
+@auth_required()
+def schedule_roster():
+    """Create an interview roster for given candidates, interviewers, and time slots."""
+    try:
+        data = request.get_json() or {}
+
+        for key in ["candidates", "interviewers", "time_slots"]:
+            if not data.get(key):
+                return jsonify({'error': f"Missing required field: {key}"}), 400
+
+        scheduler = RosterSchedulerService()
+        result = scheduler.schedule(data)
+        return jsonify(result), 200
+    except ValueError as ve:
+        return jsonify({'error': str(ve)}), 400
+    except Exception as e:
+        return jsonify({'error': f'Failed to schedule roster: {str(e)}'}), 500
+
+
+@app.route('/api/rosters/reschedule', methods=['POST'])
+@auth_required()
+def reschedule_roster():
+    """Reschedule interview roster with updated constraints/time slots."""
+    try:
+        data = request.get_json() or {}
+
+        for key in ["candidates", "interviewers", "time_slots"]:
+            if not data.get(key):
+                return jsonify({'error': f"Missing required field: {key}"}), 400
+
+        scheduler = RosterSchedulerService()
+        result = scheduler.reschedule(data)
+        return jsonify(result), 200
+    except ValueError as ve:
+        return jsonify({'error': str(ve)}), 400
+    except Exception as e:
+        return jsonify({'error': f'Failed to reschedule roster: {str(e)}'}), 500
