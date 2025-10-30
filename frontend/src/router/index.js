@@ -3,6 +3,7 @@ import HomeView from '@/views/HomeView.vue';
 import JobsView from '@/views/JobsView.vue';
 import LoginView from '@/views/LoginView.vue';
 import RegisterView from '@/views/RegisterView.vue';
+import ProfileSetupView from '@/views/ProfileSetupView.vue';
 
 const routes = [
   {
@@ -24,6 +25,11 @@ const routes = [
     path: '/register',
     name: 'Register',
     component: RegisterView,
+  },
+  {
+    path: '/profile-setup',
+    name: 'ProfileSetup',
+    component: ProfileSetupView,
   },
 ];
 

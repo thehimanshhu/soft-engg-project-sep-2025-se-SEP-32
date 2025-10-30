@@ -117,7 +117,7 @@ export default {
       setTimeout(() => {
         this.loading = false;
         // Simulate successful login
-        this.$router.push('/');
+        this.$router.push('/profile-setup');
       }, 1000);
     },
   },
