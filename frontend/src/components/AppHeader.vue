@@ -6,9 +6,9 @@
       class="flex items-center justify-between h-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
     >
       <div class="flex items-center">
-        <router-link to="/" class="flex items-center">
+        <router-link to="/" class="flex items-baseline">
           <svg
-            class="w-8 h-8"
+            class="w-4 h-4 md:w-5 md:h-5 mr-2"
             viewBox="0 0 1000 1000"
             xmlns="http://www.w3.org/2000/svg"
             fill="none"
@@ -20,40 +20,40 @@
               clip-rule="evenodd"
             />
           </svg>
+          <span
+            class="text-2xl font-semibold text-black font-brand leading-extra-tight tracking-extra-tight"
+            >Genhire</span
+          >
         </router-link>
       </div>
       <nav class="hidden md:flex items-center gap-8">
         <router-link
           v-if="authStore.isLoggedIn && !authStore.isSupport"
-          class="text-sm font-medium leading-normal hover:text-primary dark:hover:text-primary"
+          class="text-sm font-medium leading-normal hover:text-primary dark:hover:text-primary font-display"
           to="/dashboard"
           >Dashboard</router-link
         >
         <router-link
           v-if="authStore.isLoggedIn && !authStore.isSupport"
-          class="text-sm font-medium leading-normal hover:text-primary dark:hover:text-primary"
+          class="text-sm font-medium leading-normal hover:text-primary dark:hover:text-primary font-display"
           to="/jobs"
           >Jobs</router-link
         >
         <router-link
           v-if="authStore.isSupport"
-          class="text-sm font-medium leading-normal hover:text-primary dark:hover:text-primary"
+          class="text-sm font-medium leading-normal hover:text-primary dark:hover:text-primary font-display"
           to="/support-dashboard"
           >Support Dashboard</router-link
         >
       </nav>
       <div v-if="!authStore.isLoggedIn" class="flex items-center gap-2">
-        <router-link
-          to="/login"
-          class="px-4 py-2 bg-transparent text-primary border border-primary rounded-lg hover:bg-primary/10 transition-colors text-sm font-medium"
-        >
-          Log In
-        </router-link>
-        <router-link
-          to="/register"
-          class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors text-sm font-medium"
-        >
-          Sign Up
+        <router-link to="/login" class="btn-secondary"> Log In </router-link>
+        <router-link to="/register" class="btn-primary">
+        <span class="flex flex-col sm:flex-row items-center gap-1 sm:gap-2 text-center sm:text-left">
+        <span>Get Started</span>
+        <span>for Free</span>
+        <ArrowRightIcon class="w-4 h-4 sm:ml-1" />
+        </span>
         </router-link>
       </div>
       <div v-else class="relative">
@@ -79,7 +79,7 @@
             v-if="!authStore.isSupport"
             to="/dashboard"
             @click="dropdownOpen = false"
-            class="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+            class="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 font-display"
           >
             <ViewGridIcon class="w-4 h-4" />
             Dashboard
@@ -88,7 +88,7 @@
             v-if="!authStore.isSupport"
             :to="authStore.hasProfile ? '/profile' : '/profile-setup'"
             @click="dropdownOpen = false"
-            class="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+            class="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 font-display"
           >
             <UserIcon class="w-4 h-4" />
             Profile
@@ -97,14 +97,14 @@
             v-if="authStore.isSupport"
             to="/support-dashboard"
             @click="dropdownOpen = false"
-            class="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+            class="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 font-display"
           >
             <ViewGridIcon class="w-4 h-4" />
             Support Dashboard
           </router-link>
           <button
             @click="logout"
-            class="flex items-center gap-2 w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+            class="flex items-center gap-2 w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 font-display"
           >
             <LogoutIcon class="w-4 h-4" />
             Logout
@@ -122,6 +122,7 @@ import {
   ArrowRightOnRectangleIcon as LogoutIcon,
   ChevronDownIcon,
   Squares2X2Icon as ViewGridIcon,
+  ArrowRightIcon,
 } from '@heroicons/vue/24/outline';
 
 export default {
@@ -131,6 +132,7 @@ export default {
     LogoutIcon,
     ChevronDownIcon,
     ViewGridIcon,
+    ArrowRightIcon,
   },
   data() {
     return {
