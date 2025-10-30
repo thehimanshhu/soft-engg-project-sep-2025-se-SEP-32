@@ -93,7 +93,8 @@ router.beforeEach((to, from, next) => {
 
   // If logged in and trying to access login/register, redirect to appropriate dashboard
   if (authStore.isLoggedIn && (to.path === '/login' || to.path === '/register')) {
-    next(authStore.isSupport ? '/support-dashboard' : '/dashboard');
+    if (authStore.isSupport) next('/support-dashboard');
+    else next('/dashboard');
     return;
   }
 

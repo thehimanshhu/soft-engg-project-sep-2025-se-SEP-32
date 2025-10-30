@@ -28,16 +28,16 @@
       </div>
       <nav class="hidden md:flex items-center gap-8">
         <router-link
-          v-if="authStore.isLoggedIn && !authStore.isSupport"
-          class="text-sm font-medium leading-normal hover:text-primary dark:hover:text-primary font-display"
-          to="/dashboard"
-          >Dashboard</router-link
+        v-if="authStore.isLoggedIn && !authStore.isSupport && !authStore.isHR"
+        class="text-sm font-medium leading-normal hover:text-primary dark:hover:text-primary font-display"
+        to="/dashboard"
+        >Dashboard</router-link
         >
         <router-link
-          v-if="authStore.isLoggedIn && !authStore.isSupport"
-          class="text-sm font-medium leading-normal hover:text-primary dark:hover:text-primary font-display"
-          to="/jobs"
-          >Jobs</router-link
+        v-if="authStore.isLoggedIn && !authStore.isSupport"
+        class="text-sm font-medium leading-normal hover:text-primary dark:hover:text-primary font-display"
+        to="/jobs"
+        >Jobs</router-link
         >
         <router-link
           v-if="authStore.isSupport"

@@ -23,6 +23,7 @@ export const useAuthStore = defineStore('authStore', {
       return 'U';
     },
     isSupport: (state) => state.role === 'support',
+    isHR: (state) => state.role === 'hr',
   },
   actions: {
     login(user) {
