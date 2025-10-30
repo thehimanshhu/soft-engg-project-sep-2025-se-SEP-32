@@ -7,6 +7,9 @@ import RegisterView from '@/views/RegisterView.vue';
 import ProfileSetupView from '@/views/ProfileSetupView.vue';
 import ProfileView from '@/views/ProfileView.vue';
 import DashboardView from '@/views/DashboardView.vue';
+import SupportDashboardView from '@/views/SupportDashboardView.vue';
+import TicketListView from '@/views/TicketListView.vue';
+import TicketDetailView from '@/views/TicketDetailView.vue';
 
 const routes = [
   {
@@ -40,11 +43,26 @@ const routes = [
     component: ProfileView,
   },
   {
-    path: '/dashboard',
-    name: 'Dashboard',
-    component: DashboardView,
+  path: '/dashboard',
+  name: 'Dashboard',
+  component: DashboardView,
   },
-];
+    {
+     path: '/support-dashboard',
+     name: 'SupportDashboard',
+     component: SupportDashboardView,
+   },
+   {
+     path: '/support/tickets',
+     name: 'TicketList',
+     component: TicketListView,
+   },
+   {
+     path: '/support/tickets/:id',
+     name: 'TicketDetail',
+     component: TicketDetailView,
+   },
+ ];
 
 const router = createRouter({
   history: createWebHistory(),
@@ -53,9 +71,14 @@ const router = createRouter({
 
 router.beforeEach((to, from, next) => {
   const authStore = useAuthStore();
-  const protectedRoutes = ['/dashboard', '/profile', '/profile-setup'];
+  const applicantRoutes = ['/dashboard', '/profile', '/profile-setup'];
+  const supportRoutes = ['/support-dashboard', '/support/tickets'];
 
-  if (protectedRoutes.includes(to.path) && !authStore.isLoggedIn) {
+  if (applicantRoutes.includes(to.path) && !authStore.isLoggedIn) {
+    next('/login');
+  } else if (supportRoutes.some(route => to.path.startsWith(route)) && !authStore.isSupport) {
+    next('/login');
+  } else if (to.path.startsWith('/support/tickets/') && !authStore.isSupport) {
     next('/login');
   } else {
     next();

@@ -2,23 +2,23 @@
   <div
     class="bg-background-light dark:bg-background-dark font-display text-[#6c757d] min-h-screen flex items-center justify-center px-4 sm:px-6 lg:px-8"
   >
-    <div class="max-w-md w-full space-y-8">
-      <div>
-        <h2
-          class="mt-6 text-center text-3xl font-extrabold text-gray-900 dark:text-white"
+    <div class="max-w-md w-full space-y-8 relative">
+    <div>
+    <h2
+    class="mt-6 text-center text-3xl font-extrabold text-gray-900 dark:text-white"
+    >
+    Sign in
+    </h2>
+        <p class="mt-4 text-center text-sm text-gray-600 dark:text-gray-400">
+        Or
+        <router-link
+        to="/register"
+        class="font-medium text-primary hover:text-primary/80"
         >
-          Sign in
-        </h2>
-        <p class="mt-2 text-center text-sm text-gray-600 dark:text-gray-400">
-          Or
-          <router-link
-            to="/register"
-            class="font-medium text-primary hover:text-primary/80"
-          >
-            Create a new account
-          </router-link>
+        Create a new account
+        </router-link>
         </p>
-      </div>
+        </div>
       <form
         ref="loginForm"
         class="mt-8 space-y-6"
@@ -79,6 +79,8 @@
           </div>
         </div>
 
+
+
         <div>
           <button
             type="submit"
@@ -89,19 +91,79 @@
           </button>
         </div>
       </form>
+
+    </div>
+
+    <!-- Demo Popover Trigger -->
+    <div class="fixed bottom-4 right-4 z-20">
+      <button
+        @click="showRoleSelector = !showRoleSelector"
+        class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors"
+        aria-label="Demo options"
+      >
+        <InformationCircleIcon class="w-5 h-5" />
+      </button>
+      <div
+        v-show="showRoleSelector"
+        class="absolute bottom-8 right-0 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg p-3 w-48"
+        @click.stop
+      >
+        <p class="text-xs text-gray-600 dark:text-gray-400 mb-2 text-center">Demo Role</p>
+        <div class="flex flex-col gap-1">
+          <button
+            @click="selectedRole = 'applicant'; showRoleSelector = false"
+            :class="[
+              'px-3 py-2 rounded-md text-sm font-medium transition-colors text-left',
+              selectedRole === 'applicant'
+                ? 'bg-primary text-white'
+                : 'hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300'
+            ]"
+          >
+            Applicant
+          </button>
+          <button
+            @click="selectedRole = 'hr'; showRoleSelector = false"
+            :class="[
+              'px-3 py-2 rounded-md text-sm font-medium transition-colors text-left',
+              selectedRole === 'hr'
+                ? 'bg-primary text-white'
+                : 'hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300'
+            ]"
+          >
+            HR
+          </button>
+          <button
+            @click="selectedRole = 'support'; showRoleSelector = false"
+            :class="[
+              'px-3 py-2 rounded-md text-sm font-medium transition-colors text-left',
+              selectedRole === 'support'
+                ? 'bg-primary text-white'
+                : 'hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300'
+            ]"
+          >
+            Support
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 </template>
 
 <script>
 import { useAuthStore } from '../stores/authStore';
+import { InformationCircleIcon } from '@heroicons/vue/24/outline';
 
 export default {
   name: 'LoginView',
+  components: {
+    InformationCircleIcon,
+  },
   data() {
     return {
       email: '',
       password: '',
+      selectedRole: 'applicant',
+      showRoleSelector: false,
       loading: false,
     };
   },
@@ -115,9 +177,14 @@ export default {
       setTimeout(() => {
         this.loading = false;
         const authStore = useAuthStore();
-        authStore.login({ name: 'Applicant', email: this.email });
+        authStore.login({ name: this.selectedRole === 'support' ? 'Support Agent' : this.selectedRole === 'hr' ? 'HR Manager' : 'Applicant', email: this.email });
+        authStore.setRole(this.selectedRole);
         // Simulate successful login
-        this.$router.push('/profile-setup');
+        if (this.selectedRole === 'support') {
+          this.$router.push('/support-dashboard');
+        } else {
+          this.$router.push('/profile-setup');
+        }
       }, 1000);
     },
   },

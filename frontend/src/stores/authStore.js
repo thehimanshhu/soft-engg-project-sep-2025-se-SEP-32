@@ -2,9 +2,10 @@ import { defineStore } from 'pinia';
 
 export const useAuthStore = defineStore('authStore', {
   state: () => ({
-    isLoggedIn: false,
-    hasProfile: false,
-    user: {
+    isLoggedIn: JSON.parse(localStorage.getItem('auth_isLoggedIn')) || false,
+    hasProfile: JSON.parse(localStorage.getItem('auth_hasProfile')) || false,
+    role: localStorage.getItem('auth_role') || 'applicant',
+    user: JSON.parse(localStorage.getItem('auth_user')) || {
       name: '',
       email: '',
       phone: '',
@@ -20,19 +21,29 @@ export const useAuthStore = defineStore('authStore', {
       }
       return 'U';
     },
+    isSupport: (state) => state.role === 'support',
   },
   actions: {
     login(user) {
       this.isLoggedIn = true;
       this.user = { ...this.user, ...user };
+      localStorage.setItem('auth_isLoggedIn', 'true');
+      localStorage.setItem('auth_user', JSON.stringify(this.user));
     },
     setProfile(profile) {
       this.hasProfile = true;
       this.user = { ...this.user, ...profile };
+      localStorage.setItem('auth_hasProfile', 'true');
+      localStorage.setItem('auth_user', JSON.stringify(this.user));
+    },
+    setRole(role) {
+      this.role = role;
+      localStorage.setItem('auth_role', role);
     },
     logout() {
       this.isLoggedIn = false;
       this.hasProfile = false;
+      this.role = 'applicant';
       this.user = {
         name: '',
         email: '',
@@ -41,6 +52,10 @@ export const useAuthStore = defineStore('authStore', {
         skills: '',
         summary: '',
       };
+      localStorage.removeItem('auth_isLoggedIn');
+      localStorage.removeItem('auth_hasProfile');
+      localStorage.removeItem('auth_role');
+      localStorage.removeItem('auth_user');
     },
   },
 });

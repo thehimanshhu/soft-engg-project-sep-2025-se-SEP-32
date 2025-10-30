@@ -2,7 +2,7 @@ import { defineStore } from 'pinia';
 
 export const useApplicationStore = defineStore('applicationStore', {
   state: () => ({
-    applications: [],
+    applications: JSON.parse(localStorage.getItem('applications')) || [],
   }),
   getters: {
     isApplied: (state) => (jobId) => {
@@ -27,14 +27,17 @@ export const useApplicationStore = defineStore('applicationStore', {
         appliedDate: new Date().toISOString(),
       };
       this.applications.push(application);
+      localStorage.setItem('applications', JSON.stringify(this.applications));
 
       // Simulate status progression
       setTimeout(() => {
         application.status = 'Under Review';
+        localStorage.setItem('applications', JSON.stringify(this.applications));
       }, 5000);
 
       setTimeout(() => {
         application.status = Math.random() > 0.5 ? 'Accepted' : 'Rejected';
+        localStorage.setItem('applications', JSON.stringify(this.applications));
       }, 10000);
     },
   },

@@ -12,16 +12,22 @@
       </div>
       <nav class="hidden md:flex items-center gap-8">
         <router-link
-          v-if="authStore.isLoggedIn"
+          v-if="authStore.isLoggedIn && !authStore.isSupport"
           class="text-sm font-medium leading-normal hover:text-primary dark:hover:text-primary"
           to="/dashboard"
           >Dashboard</router-link
         >
         <router-link
-          v-if="authStore.isLoggedIn"
+          v-if="authStore.isLoggedIn && !authStore.isSupport"
           class="text-sm font-medium leading-normal hover:text-primary dark:hover:text-primary"
           to="/jobs"
           >Jobs</router-link
+        >
+        <router-link
+          v-if="authStore.isSupport"
+          class="text-sm font-medium leading-normal hover:text-primary dark:hover:text-primary"
+          to="/support-dashboard"
+          >Support Dashboard</router-link
         >
       </nav>
       <div v-if="!authStore.isLoggedIn" class="flex items-center gap-2">
@@ -46,13 +52,17 @@
           <ChevronDownIcon class="w-4 h-4 text-gray-600 dark:text-gray-400" />
         </button>
         <div v-show="dropdownOpen" @click.stop class="absolute right-0 mt-2 w-48 bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 z-50">
-          <router-link to="/dashboard" @click="dropdownOpen = false" class="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">
+          <router-link v-if="!authStore.isSupport" to="/dashboard" @click="dropdownOpen = false" class="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">
             <ViewGridIcon class="w-4 h-4" />
             Dashboard
           </router-link>
-          <router-link :to="authStore.hasProfile ? '/profile' : '/profile-setup'" @click="dropdownOpen = false" class="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">
+          <router-link v-if="!authStore.isSupport" :to="authStore.hasProfile ? '/profile' : '/profile-setup'" @click="dropdownOpen = false" class="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">
             <UserIcon class="w-4 h-4" />
             Profile
+          </router-link>
+          <router-link v-if="authStore.isSupport" to="/support-dashboard" @click="dropdownOpen = false" class="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">
+            <ViewGridIcon class="w-4 h-4" />
+            Support Dashboard
           </router-link>
           <button @click="logout" class="flex items-center gap-2 w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">
             <LogoutIcon class="w-4 h-4" />
