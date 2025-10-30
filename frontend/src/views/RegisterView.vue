@@ -21,7 +21,7 @@
             </router-link>
           </p>
         </div>
-        <form class="mt-8 space-y-6" @submit.prevent="handleRegister">
+        <form ref="registerForm" class="mt-8 space-y-6" @submit.prevent="handleRegister">
           <div class="space-y-4">
             <div>
               <label
@@ -65,6 +65,7 @@
                 v-model="password"
                 placeholder="Enter your password"
                 required
+                minlength="6"
                 class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
               />
             </div>
@@ -113,9 +114,12 @@
               {{ loading ? 'Creating account...' : 'Create account' }}
             </button>
           </div>
-        </form>
-      </div>
-    </div>
+            <div v-if="errorMessage" class="mt-4 text-red-600 text-sm text-center">
+                {{ errorMessage }}
+                </div>
+         </form>
+       </div>
+     </div>
   </div>
 </template>
 
@@ -135,20 +139,24 @@ export default {
       confirmPassword: '',
       acceptTerms: false,
       loading: false,
+      errorMessage: '',
     };
   },
   methods: {
     handleRegister() {
+      if (!this.$refs.registerForm.checkValidity()) {
+        return;
+      }
       if (this.password !== this.confirmPassword) {
-        alert('Passwords do not match');
+        this.errorMessage = 'Passwords do not match.';
         return;
       }
       this.loading = true;
       // Simulate register process
       setTimeout(() => {
         this.loading = false;
-        // Handle register logic here
-        console.log('Register:', this.name, this.email, this.password);
+        // Simulate successful registration
+        this.$router.push('/');
       }, 1000);
     },
   },

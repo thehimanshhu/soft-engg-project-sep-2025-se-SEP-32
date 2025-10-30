@@ -21,7 +21,7 @@
             </router-link>
           </p>
         </div>
-        <form class="mt-8 space-y-6" @submit.prevent="handleLogin">
+        <form ref="loginForm" class="mt-8 space-y-6" @submit.prevent="handleLogin">
           <div class="space-y-4">
             <div>
               <label
@@ -86,9 +86,9 @@
               {{ loading ? 'Signing in...' : 'Sign in' }}
             </button>
           </div>
-        </form>
-      </div>
-    </div>
+          </form>
+       </div>
+     </div>
   </div>
 </template>
 
@@ -109,12 +109,15 @@ export default {
   },
   methods: {
     handleLogin() {
+      if (!this.$refs.loginForm.checkValidity()) {
+        return;
+      }
       this.loading = true;
       // Simulate login process
       setTimeout(() => {
         this.loading = false;
-        // Handle login logic here
-        console.log('Login:', this.email, this.password);
+        // Simulate successful login
+        this.$router.push('/');
       }, 1000);
     },
   },
