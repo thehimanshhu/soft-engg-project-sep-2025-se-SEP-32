@@ -11,11 +11,8 @@
               </h2>
             </div>
             <nav class="hidden md:flex items-center gap-8">
-              <a class="text-sm font-medium leading-normal hover:text-primary dark:hover:text-primary" href="#">For
-                Applicants</a>
-              <a class="text-sm font-medium leading-normal hover:text-primary dark:hover:text-primary" href="#">For
-                Recruiters</a>
-              
+              <a class="text-sm font-medium leading-normal hover:text-primary dark:hover:text-primary" href="#">For Applicants</a>
+              <a class="text-sm font-medium leading-normal hover:text-primary dark:hover:text-primary" href="#">For Recruiters</a>              
             </nav>
             <div class="flex items-center gap-2">
               <button
