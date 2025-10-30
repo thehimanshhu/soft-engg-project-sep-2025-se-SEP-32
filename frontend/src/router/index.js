@@ -10,6 +10,7 @@ import DashboardView from '@/views/DashboardView.vue';
 import SupportDashboardView from '@/views/SupportDashboardView.vue';
 import TicketListView from '@/views/TicketListView.vue';
 import TicketDetailView from '@/views/TicketDetailView.vue';
+import NotFoundView from '@/views/NotFoundView.vue';
 
 const routes = [
   {
@@ -58,11 +59,16 @@ const routes = [
      component: TicketListView,
    },
    {
-     path: '/support/tickets/:id',
-     name: 'TicketDetail',
-     component: TicketDetailView,
+   path: '/support/tickets/:id',
+   name: 'TicketDetail',
+   component: TicketDetailView,
    },
- ];
+     {
+      path: '/:pathMatch(.*)*',
+      name: 'NotFound',
+      component: NotFoundView,
+    },
+  ];
 
 const router = createRouter({
   history: createWebHistory(),
@@ -71,18 +77,53 @@ const router = createRouter({
 
 router.beforeEach((to, from, next) => {
   const authStore = useAuthStore();
+
+  // Public routes accessible to everyone
+  const publicRoutes = ['/', '/jobs', '/login', '/register'];
+
+  // Routes requiring authentication
   const applicantRoutes = ['/dashboard', '/profile', '/profile-setup'];
   const supportRoutes = ['/support-dashboard', '/support/tickets'];
 
-  if (applicantRoutes.includes(to.path) && !authStore.isLoggedIn) {
+  // If not logged in, only allow public routes
+  if (!authStore.isLoggedIn && !publicRoutes.includes(to.path)) {
     next('/login');
-  } else if (supportRoutes.some(route => to.path.startsWith(route)) && !authStore.isSupport) {
-    next('/login');
-  } else if (to.path.startsWith('/support/tickets/') && !authStore.isSupport) {
-    next('/login');
-  } else {
-    next();
+    return;
   }
+
+  // If logged in and trying to access login/register, redirect to appropriate dashboard
+  if (authStore.isLoggedIn && (to.path === '/login' || to.path === '/register')) {
+    next(authStore.isSupport ? '/support-dashboard' : '/dashboard');
+    return;
+  }
+
+  // For authenticated routes
+  if (authStore.isLoggedIn) {
+    // Applicants can access applicant routes and public routes
+    if (authStore.role === 'applicant') {
+      if (applicantRoutes.includes(to.path) || publicRoutes.includes(to.path) || to.path === '/profile') {
+        next();
+        return;
+      } else {
+        next('/'); // Redirect to home if trying to access unauthorized route
+        return;
+      }
+    }
+
+    // Support can access support routes and public routes
+    if (authStore.role === 'support') {
+      if (supportRoutes.some(route => to.path.startsWith(route)) || publicRoutes.includes(to.path) || to.path.startsWith('/support/tickets/')) {
+        next();
+        return;
+      } else {
+        next('/'); // Redirect to home if trying to access unauthorized route
+        return;
+      }
+    }
+  }
+
+  // Allow public routes
+  next();
 });
 
 export default router;
