@@ -80,6 +80,7 @@
 <script>
 import AppHeader from '../components/AppHeader.vue';
 import { useApplicationStore } from '../stores/applicationStore';
+import { useAuthStore } from '../stores/authStore';
 
 export default {
   name: 'JobsView',
@@ -188,6 +189,11 @@ export default {
       this.selectedJob = job;
     },
     applyToJob(job) {
+      const authStore = useAuthStore();
+      if (!authStore.isLoggedIn) {
+        this.$router.push('/login');
+        return;
+      }
       const applicationStore = useApplicationStore();
       applicationStore.addApplication(job);
       this.toast.message = `Application submitted for ${job.title} at ${job.company}!`;

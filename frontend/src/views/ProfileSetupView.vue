@@ -131,6 +131,12 @@ export default {
   components: {
     AppHeader,
   },
+  mounted() {
+    const authStore = useAuthStore();
+    if (authStore.hasProfile) {
+      this.$router.push('/profile');
+    }
+  },
   data() {
     return {
       uploadedFile: null,
@@ -186,7 +192,7 @@ export default {
     },
     submitProfile() {
       const authStore = useAuthStore();
-      authStore.login(this.profile);
+      authStore.setProfile(this.profile);
       // Simulate saving profile
       alert('Profile saved successfully!');
       this.$router.push('/jobs');
