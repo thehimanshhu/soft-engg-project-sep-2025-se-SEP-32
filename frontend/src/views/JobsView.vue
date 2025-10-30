@@ -19,7 +19,7 @@
         <div
           v-for="job in filteredJobs"
           :key="job.id"
-          class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow"
+          class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-6 transition-colors"
         >
           <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-2">{{ job.title }}</h2>
           <p class="text-gray-600 dark:text-gray-400 mb-1">{{ job.company }}</p>
@@ -39,7 +39,7 @@
 
       <!-- Job Detail Modal -->
       <div v-if="selectedJob" @click.self="selectedJob = null" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-        <div @click.stop class="bg-white dark:bg-gray-800 rounded-lg max-w-2xl w-full mx-4 flex flex-col max-h-[90vh]">
+        <div @click.stop class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 max-w-2xl w-full mx-4 flex flex-col max-h-[90vh]">
           <div class="p-6 overflow-y-auto flex-1">
             <h2 id="modal-title" class="text-2xl font-bold text-gray-900 dark:text-white mb-4">{{ selectedJob.title }}</h2>
             <p class="text-gray-600 dark:text-gray-400 mb-2">{{ selectedJob.company }} - {{ selectedJob.location }}</p>
@@ -86,6 +86,29 @@ export default {
   name: 'JobsView',
   components: {
     AppHeader,
+  },
+  computed: {
+    authStore() {
+      return useAuthStore();
+    },
+    filteredJobs() {
+      if (!this.searchQuery) {
+        return this.jobs;
+      }
+      const query = this.searchQuery.toLowerCase();
+      return this.jobs.filter(job =>
+        job.title.toLowerCase().includes(query) ||
+        job.company.toLowerCase().includes(query) ||
+        job.location.toLowerCase().includes(query) ||
+        job.description.toLowerCase().includes(query)
+      );
+    },
+    isApplied() {
+      return (jobId) => {
+        const applicationStore = useApplicationStore();
+        return applicationStore.isApplied(jobId);
+      };
+    }
   },
   mounted() {
     window.addEventListener('keydown', this.handleKeydown);
@@ -158,26 +181,6 @@ export default {
         }
       ]
     };
-  },
-  computed: {
-    filteredJobs() {
-      if (!this.searchQuery) {
-        return this.jobs;
-      }
-      const query = this.searchQuery.toLowerCase();
-      return this.jobs.filter(job =>
-        job.title.toLowerCase().includes(query) ||
-        job.company.toLowerCase().includes(query) ||
-        job.location.toLowerCase().includes(query) ||
-        job.description.toLowerCase().includes(query)
-      );
-    },
-    isApplied() {
-      return (jobId) => {
-        const applicationStore = useApplicationStore();
-        return applicationStore.isApplied(jobId);
-      };
-    }
   },
   methods: {
     handleKeydown(e) {

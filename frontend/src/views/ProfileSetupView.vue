@@ -20,18 +20,14 @@
             class="hidden"
           />
           <div v-if="!uploadedFile" class="space-y-4">
-            <svg class="mx-auto h-12 w-12 text-gray-400" stroke="currentColor" fill="none" viewBox="0 0 48 48">
-              <path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
-            </svg>
+            <DocumentAddIcon class="mx-auto h-12 w-12 text-gray-400" />
             <div>
               <p class="text-lg font-medium text-gray-900 dark:text-white">Drop your resume here, or <button @click="$refs.fileInput.click()" class="text-primary hover:text-primary/80">browse</button></p>
               <p class="text-sm text-gray-500 dark:text-gray-400">PDF files only</p>
             </div>
           </div>
           <div v-else class="space-y-4">
-            <svg class="mx-auto h-12 w-12 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-            </svg>
+            <CheckCircleIcon class="mx-auto h-12 w-12 text-green-500" />
             <p class="text-lg font-medium text-gray-900 dark:text-white">{{ uploadedFile.name }}</p>
             <p class="text-sm text-gray-500 dark:text-gray-400">{{ (uploadedFile.size / 1024 / 1024).toFixed(2) }} MB</p>
           </div>
@@ -48,7 +44,7 @@
       </div>
 
       <!-- Profile Form -->
-      <div v-if="profileGenerated" class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
+      <div v-if="profileGenerated" class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-6">
         <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-6">Your Profile Details</h2>
         <form @submit.prevent="submitProfile" class="space-y-6">
           <div class="grid md:grid-cols-2 gap-6">
@@ -124,12 +120,15 @@
 
 <script>
 import AppHeader from '../components/AppHeader.vue';
+import { DocumentPlusIcon as DocumentAddIcon, CheckCircleIcon } from '@heroicons/vue/24/outline';
 import { useAuthStore } from '../stores/authStore';
 
 export default {
   name: 'ProfileSetupView',
   components: {
     AppHeader,
+    DocumentAddIcon,
+    CheckCircleIcon,
   },
   mounted() {
     const authStore = useAuthStore();

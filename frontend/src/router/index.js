@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router';
+import { useAuthStore } from '@/stores/authStore';
 import HomeView from '@/views/HomeView.vue';
 import JobsView from '@/views/JobsView.vue';
 import LoginView from '@/views/LoginView.vue';
@@ -48,6 +49,17 @@ const routes = [
 const router = createRouter({
   history: createWebHistory(),
   routes,
+});
+
+router.beforeEach((to, from, next) => {
+  const authStore = useAuthStore();
+  const protectedRoutes = ['/dashboard', '/profile', '/profile-setup'];
+
+  if (protectedRoutes.includes(to.path) && !authStore.isLoggedIn) {
+    next('/login');
+  } else {
+    next();
+  }
 });
 
 export default router;
