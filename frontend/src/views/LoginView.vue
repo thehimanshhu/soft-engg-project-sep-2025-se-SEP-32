@@ -94,6 +94,7 @@
 
 <script>
 import AppHeader from '../components/AppHeader.vue';
+import { useAuthStore } from '../stores/authStore';
 
 export default {
   name: 'LoginView',
@@ -116,6 +117,8 @@ export default {
       // Simulate login process
       setTimeout(() => {
         this.loading = false;
+        const authStore = useAuthStore();
+        authStore.login({ name: 'Applicant', email: this.email });
         // Simulate successful login
         this.$router.push('/profile-setup');
       }, 1000);

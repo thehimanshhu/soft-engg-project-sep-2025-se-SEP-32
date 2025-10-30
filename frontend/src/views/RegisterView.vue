@@ -125,6 +125,7 @@
 
 <script>
 import AppHeader from '../components/AppHeader.vue';
+import { useAuthStore } from '../stores/authStore';
 
 export default {
   name: 'RegisterView',
@@ -155,6 +156,8 @@ export default {
       // Simulate register process
       setTimeout(() => {
         this.loading = false;
+        const authStore = useAuthStore();
+        authStore.login({ name: this.name, email: this.email });
         // Simulate successful registration
         this.$router.push('/profile-setup');
       }, 1000);

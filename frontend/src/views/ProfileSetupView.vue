@@ -124,6 +124,7 @@
 
 <script>
 import AppHeader from '../components/AppHeader.vue';
+import { useAuthStore } from '../stores/authStore';
 
 export default {
   name: 'ProfileSetupView',
@@ -184,6 +185,8 @@ export default {
       }, 2000);
     },
     submitProfile() {
+      const authStore = useAuthStore();
+      authStore.login(this.profile);
       // Simulate saving profile
       alert('Profile saved successfully!');
       this.$router.push('/jobs');
