@@ -197,6 +197,16 @@ export default {
         this.$router.push('/login');
         return;
       }
+      if (!authStore.hasProfile) {
+        this.$router.push('/profile-setup');
+        this.toast.message = 'Please complete your profile before applying for jobs.';
+        this.toast.show = true;
+        this.selectedJob = null;
+        setTimeout(() => {
+          this.toast.show = false;
+        }, 3000);
+        return;
+      }
       const applicationStore = useApplicationStore();
       applicationStore.addApplication(job);
       this.toast.message = `Application submitted for ${job.title} at ${job.company}!`;

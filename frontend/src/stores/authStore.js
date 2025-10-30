@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia';
+import { useApplicationStore } from './applicationStore';
 
 export const useAuthStore = defineStore('authStore', {
   state: () => ({
@@ -52,10 +53,9 @@ export const useAuthStore = defineStore('authStore', {
         skills: '',
         summary: '',
       };
-      localStorage.removeItem('auth_isLoggedIn');
-      localStorage.removeItem('auth_hasProfile');
-      localStorage.removeItem('auth_role');
-      localStorage.removeItem('auth_user');
+      localStorage.clear();
+      const appStore = useApplicationStore();
+      appStore.applications = [];
     },
   },
 });
