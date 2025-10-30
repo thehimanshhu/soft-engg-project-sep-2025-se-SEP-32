@@ -22,26 +22,21 @@
                   or hire top-tier talent.
                 </p>
                 <div class="mt-8 flex justify-center gap-4 flex-wrap">
-                  <button
-                    @click="goToJobs"
-                    class="flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-12 px-6 bg-primary text-white text-base font-bold leading-normal tracking-[0.015em] hover:bg-primary/90 transition-colors"
-                  >
-                    <span class="truncate">Find Your Dream Job</span>
-                  </button>
-                  <!-- <button
-                    class="flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-12 px-6 bg-accent dark:bg-gray-800 text-gray-800 dark:text-white hover:bg-gray-200 dark:hover:bg-gray-700 text-base font-bold leading-normal tracking-[0.015em] transition-colors"
-                  >
-                    <span class="truncate">Find Top Talent</span>
-                  </button> -->
-                </div>
+                   <button
+                     @click="goToJobs"
+                     class="flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-12 px-6 bg-primary text-white text-base font-bold leading-normal tracking-[0.015em] hover:bg-primary/90 transition-colors"
+                   >
+                     <span class="truncate">Find Your Dream Job</span>
+                   </button>
+                 </div>
               </div>
             </div>
           </section>
         </main>
-      </div>
-    </div>
-  </div>
-</template>
+        </div>
+     </div>
+        </div>
+        </template>
 
 <script>
 import AppHeader from '../components/AppHeader.vue';
