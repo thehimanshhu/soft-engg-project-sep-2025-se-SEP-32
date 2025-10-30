@@ -4,6 +4,7 @@ import JobsView from '@/views/JobsView.vue';
 import LoginView from '@/views/LoginView.vue';
 import RegisterView from '@/views/RegisterView.vue';
 import ProfileSetupView from '@/views/ProfileSetupView.vue';
+import DashboardView from '@/views/DashboardView.vue';
 
 const routes = [
   {
@@ -30,6 +31,11 @@ const routes = [
     path: '/profile-setup',
     name: 'ProfileSetup',
     component: ProfileSetupView,
+  },
+  {
+    path: '/dashboard',
+    name: 'Dashboard',
+    component: DashboardView,
   },
 ];
 

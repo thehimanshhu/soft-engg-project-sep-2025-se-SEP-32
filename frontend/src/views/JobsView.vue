@@ -26,7 +26,7 @@
           <p class="text-gray-500 dark:text-gray-500 mb-3">{{ job.location }}</p>
           <p class="text-sm text-gray-700 dark:text-gray-300 mb-4">{{ job.description.slice(0, 100) }}...</p>
           <div class="flex justify-between items-center">
-            <span class="text-lg font-bold text-primary">{{ job.salary }}</span>
+            <span class="text-lg font-bold text-primary">{{ formatSalary(job.salary) }}</span>
             <button
               @click="viewJobDetails(job)"
               class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors"
@@ -39,17 +39,19 @@
 
       <!-- Job Detail Modal -->
       <div v-if="selectedJob" @click.self="selectedJob = null" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-        <div @click.stop class="bg-white dark:bg-gray-800 rounded-lg p-6 max-w-2xl w-full mx-4 max-h-96 overflow-y-auto">
-          <h2 id="modal-title" class="text-2xl font-bold text-gray-900 dark:text-white mb-4">{{ selectedJob.title }}</h2>
-          <p class="text-gray-600 dark:text-gray-400 mb-2">{{ selectedJob.company }} - {{ selectedJob.location }}</p>
-          <p class="text-lg font-semibold text-primary mb-4">{{ selectedJob.salary }}</p>
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Job Description</h3>
-          <p class="text-gray-700 dark:text-gray-300 mb-4">{{ selectedJob.description }}</p>
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Requirements</h3>
-          <ul class="list-disc list-inside text-gray-700 dark:text-gray-300 mb-6">
-            <li v-for="req in selectedJob.requirements" :key="req">{{ req }}</li>
-          </ul>
-          <div class="flex justify-end gap-4">
+        <div @click.stop class="bg-white dark:bg-gray-800 rounded-lg max-w-2xl w-full mx-4 flex flex-col max-h-[90vh]">
+          <div class="p-6 overflow-y-auto flex-1">
+            <h2 id="modal-title" class="text-2xl font-bold text-gray-900 dark:text-white mb-4">{{ selectedJob.title }}</h2>
+            <p class="text-gray-600 dark:text-gray-400 mb-2">{{ selectedJob.company }} - {{ selectedJob.location }}</p>
+            <p class="text-lg font-semibold text-primary mb-4">{{ formatSalary(selectedJob.salary) }}</p>
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Job Description</h3>
+            <p class="text-gray-700 dark:text-gray-300 mb-4">{{ selectedJob.description }}</p>
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Requirements</h3>
+            <ul class="list-disc list-inside text-gray-700 dark:text-gray-300 mb-6">
+              <li v-for="req in selectedJob.requirements" :key="req">{{ req }}</li>
+            </ul>
+          </div>
+          <div class="p-6 border-t border-gray-200 dark:border-gray-700 flex justify-end gap-4">
             <button
               @click="selectedJob = null"
               class="px-4 py-2 bg-gray-300 dark:bg-gray-600 text-gray-800 dark:text-white rounded-lg hover:bg-gray-400 dark:hover:bg-gray-500 transition-colors"
@@ -58,12 +60,18 @@
             </button>
             <button
               @click="applyToJob(selectedJob)"
-              class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors"
+              :disabled="isApplied(selectedJob.id)"
+              class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
-              Apply Now
+              {{ isApplied(selectedJob.id) ? 'Already Applied' : 'Apply Now' }}
             </button>
           </div>
         </div>
+      </div>
+
+      <!-- Toast Notification -->
+      <div v-if="toast.show" class="fixed bottom-4 right-4 bg-green-500 text-white px-4 py-2 rounded-lg shadow-lg z-50">
+        {{ toast.message }}
       </div>
     </div>
   </div>
@@ -71,6 +79,7 @@
 
 <script>
 import AppHeader from '../components/AppHeader.vue';
+import { useApplicationStore } from '../stores/applicationStore';
 
 export default {
   name: 'JobsView',
@@ -87,6 +96,10 @@ export default {
     return {
       searchQuery: '',
       selectedJob: null,
+      toast: {
+        show: false,
+        message: '',
+      },
       jobs: [
         {
           id: 1,
@@ -157,6 +170,12 @@ export default {
         job.location.toLowerCase().includes(query) ||
         job.description.toLowerCase().includes(query)
       );
+    },
+    isApplied() {
+      return (jobId) => {
+        const applicationStore = useApplicationStore();
+        return applicationStore.isApplied(jobId);
+      };
     }
   },
   methods: {
@@ -169,9 +188,17 @@ export default {
       this.selectedJob = job;
     },
     applyToJob(job) {
-      // Simulate application
-      alert(`Application submitted for ${job.title} at ${job.company}!`);
+      const applicationStore = useApplicationStore();
+      applicationStore.addApplication(job);
+      this.toast.message = `Application submitted for ${job.title} at ${job.company}!`;
+      this.toast.show = true;
       this.selectedJob = null;
+      setTimeout(() => {
+        this.toast.show = false;
+      }, 3000);
+    },
+    formatSalary(salary) {
+      return salary.replace(/,00,000/g, 'L');
     }
   }
 };

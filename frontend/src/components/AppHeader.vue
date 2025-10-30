@@ -19,6 +19,11 @@
           to="/jobs"
           >Jobs</router-link
         >
+        <router-link
+          class="text-sm font-medium leading-normal hover:text-primary dark:hover:text-primary"
+          to="/dashboard"
+          >Dashboard</router-link
+        >
       </nav>
       <div class="flex items-center gap-2">
         <router-link
