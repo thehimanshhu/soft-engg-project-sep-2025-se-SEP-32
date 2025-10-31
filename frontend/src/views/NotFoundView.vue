@@ -24,14 +24,10 @@
         >
           404
         </h1>
-        <h2
-          class="mt-4 text-2xl font-semibold text-gray-700 dark:text-gray-300 font-display"
-        >
+        <h2 class="mt-4 heading-2">
           Page Not Found
         </h2>
-        <p
-          class="mt-4 text-gray-600 dark:text-gray-400 font-sans leading-relaxed"
-        >
+        <p class="mt-4 text-body">
           Sorry, the page you are looking for doesn't exist or has been moved.
         </p>
       </div>
@@ -39,7 +35,7 @@
       <div>
         <router-link
           to="/"
-          class="rounded-full flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden h-12 px-6 bg-primary text-white text-base font-bold font-display leading-normal tracking-[0.015em] hover:bg-primary/90 transition-colors"
+          class="btn-primary flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden h-12 px-6 text-base font-bold leading-normal tracking-[0.015em]"
         >
           <span class="truncate">Go Home</span>
         </router-link>
@@ -50,6 +46,6 @@
 
 <script>
 export default {
-  name: 'NotFoundView'
-}
+  name: 'NotFoundView',
+};
 </script>

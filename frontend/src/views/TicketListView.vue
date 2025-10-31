@@ -3,7 +3,9 @@
     <AppHeader />
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <div class="flex justify-between items-center mb-6">
-        <h1 class="text-3xl font-bold text-gray-900 dark:text-white">All Tickets</h1>
+        <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+          All Tickets
+        </h1>
         <button
           @click="groupSimilar"
           class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors"
@@ -27,29 +29,54 @@
           v-model="searchQuery"
           type="text"
           placeholder="Search tickets..."
-          class="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
+          class="input"
         />
       </div>
 
       <!-- Tickets List -->
-      <div v-if="!groupedView" class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
+      <div
+        v-if="!groupedView"
+        class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden"
+      >
         <table class="w-full">
           <thead class="bg-gray-50 dark:bg-gray-700">
             <tr>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Subject</th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Status</th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Tags</th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Created</th>
+              <th
+                class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider"
+              >
+                Subject
+              </th>
+              <th
+                class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider"
+              >
+                Status
+              </th>
+              <th
+                class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider"
+              >
+                Tags
+              </th>
+              <th
+                class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider"
+              >
+                Created
+              </th>
             </tr>
           </thead>
-          <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+          <tbody
+            class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700"
+          >
             <tr
               v-for="ticket in filteredTickets"
               :key="ticket.id"
               class="hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer"
               @click="$router.push(`/support/tickets/${ticket.id}`)"
             >
-              <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">{{ ticket.subject }}</td>
+              <td
+                class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white"
+              >
+                {{ ticket.subject }}
+              </td>
               <td class="px-6 py-4 whitespace-nowrap">
                 <span
                   class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full"
@@ -58,8 +85,16 @@
                   {{ ticket.status }}
                 </span>
               </td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">{{ ticket.tags.join(', ') }}</td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">{{ formatDate(ticket.created_at) }}</td>
+              <td
+                class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400"
+              >
+                {{ ticket.tags.join(', ') }}
+              </td>
+              <td
+                class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400"
+              >
+                {{ formatDate(ticket.created_at) }}
+              </td>
             </tr>
           </tbody>
         </table>
@@ -75,7 +110,9 @@
           :key="group"
           class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-6"
         >
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">{{ group }} ({{ tickets.length }} tickets)</h3>
+          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+            {{ group }} ({{ tickets.length }} tickets)
+          </h3>
           <div class="space-y-3">
             <div
               v-for="ticket in tickets"
@@ -85,8 +122,12 @@
             >
               <div class="flex justify-between items-start">
                 <div>
-                  <h4 class="font-semibold text-gray-900 dark:text-white">{{ ticket.subject }}</h4>
-                  <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">{{ ticket.description.slice(0, 100) }}...</p>
+                  <h4 class="font-semibold text-gray-900 dark:text-white">
+                    {{ ticket.subject }}
+                  </h4>
+                  <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">
+                    {{ ticket.description.slice(0, 100) }}...
+                  </p>
                   <div class="flex items-center gap-2 mt-2">
                     <span
                       class="px-2 py-1 text-xs rounded-full"
@@ -96,7 +137,9 @@
                     </span>
                   </div>
                 </div>
-                <div class="text-right text-sm text-gray-500 dark:text-gray-400">
+                <div
+                  class="text-right text-sm text-gray-500 dark:text-gray-400"
+                >
                   {{ formatDate(ticket.created_at) }}
                 </div>
               </div>
@@ -141,14 +184,15 @@ export default {
     filteredTickets() {
       let tickets = this.ticketStore.getTickets;
       if (this.statusFilter) {
-        tickets = tickets.filter(t => t.status === this.statusFilter);
+        tickets = tickets.filter((t) => t.status === this.statusFilter);
       }
       if (this.searchQuery) {
         const query = this.searchQuery.toLowerCase();
-        tickets = tickets.filter(t =>
-          t.subject.toLowerCase().includes(query) ||
-          t.description.toLowerCase().includes(query) ||
-          t.tags.some(tag => tag.toLowerCase().includes(query))
+        tickets = tickets.filter(
+          (t) =>
+            t.subject.toLowerCase().includes(query) ||
+            t.description.toLowerCase().includes(query) ||
+            t.tags.some((tag) => tag.toLowerCase().includes(query))
         );
       }
       return tickets;

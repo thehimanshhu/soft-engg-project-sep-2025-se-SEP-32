@@ -4,8 +4,8 @@
   >
     <div class="max-w-md w-full space-y-8 relative">
       <div>
-        <div class="flex justify-center">
-          <svg
+        <router-link to="/" class="flex justify-center cursor-pointer">
+        <svg
             class="w-10 h-10"
             viewBox="0 0 1000 1000"
             xmlns="http://www.w3.org/2000/svg"
@@ -18,20 +18,13 @@
               clip-rule="evenodd"
             />
           </svg>
-        </div>
-        <h2
-          class="mt-6 text-center text-3xl font-extrabold text-gray-900 dark:text-white font-display leading-extra-tight tracking-extra-tight"
-        >
+        </router-link>
+        <h2 class="mt-6 text-center heading-1">
           Sign in
         </h2>
-        <p
-          class="mt-4 text-center text-sm text-gray-600 dark:text-gray-400 font-sans leading-relaxed"
-        >
+        <p class="mt-4 text-center text-sm text-body">
           Or
-          <router-link
-            to="/register"
-            class="font-medium text-primary hover:text-primary/80"
-          >
+          <router-link to="/register" class="font-medium link">
             Create a new account
           </router-link>
         </p>
@@ -54,7 +47,7 @@
               v-model="email"
               placeholder="Enter your email"
               required
-              class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
+              class="input"
             />
           </div>
           <div>
@@ -69,7 +62,7 @@
               v-model="password"
               placeholder="Enter your password"
               required
-              class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
+              class="input"
             />
           </div>
         </div>
@@ -119,7 +112,7 @@
           <div class="mt-6">
             <button
               @click="loginWithGoogle"
-              class="w-full flex justify-center items-center py-2 px-4 border border-gray-300 dark:border-gray-600 rounded-full bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 transition-colors font-medium"
+              class="btn-secondary w-full flex justify-center items-center"
             >
               <svg class="w-5 h-5" viewBox="0 0 24 24">
                 <path
@@ -170,7 +163,7 @@
               showRoleSelector = false;
             "
             :class="[
-              'px-3 py-2 rounded-md text-sm font-medium transition-colors text-left',
+              'px-3 py-2 rounded-lg text-sm font-medium transition-colors text-left',
               selectedRole === 'applicant'
                 ? 'bg-primary text-white'
                 : 'hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300',
@@ -184,7 +177,7 @@
               showRoleSelector = false;
             "
             :class="[
-              'px-3 py-2 rounded-md text-sm font-medium transition-colors text-left',
+              'px-3 py-2 rounded-lg text-sm font-medium transition-colors text-left',
               selectedRole === 'hr'
                 ? 'bg-primary text-white'
                 : 'hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300',
@@ -198,7 +191,7 @@
               showRoleSelector = false;
             "
             :class="[
-              'px-3 py-2 rounded-md text-sm font-medium transition-colors text-left',
+              'px-3 py-2 rounded-lg text-sm font-medium transition-colors text-left',
               selectedRole === 'support'
                 ? 'bg-primary text-white'
                 : 'hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300',

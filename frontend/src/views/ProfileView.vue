@@ -2,13 +2,11 @@
   <div class="bg-background-light dark:bg-background-dark min-h-screen">
     <AppHeader />
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-6">
-        {{ authStore.isHR ? 'Profile' : 'Profile Settings' }}
+      <h1 class="heading-1 mb-6">
+      {{ authStore.isHR ? 'Profile' : 'Profile Settings' }}
       </h1>
-      <div
-        class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-6"
-      >
-        <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+      <div class="card">
+      <h2 class="heading-3 mb-4">
           Your Information
         </h2>
         <div class="grid md:grid-cols-2 gap-6 mb-6">
@@ -70,7 +68,7 @@
         <button
           v-if="!authStore.isHR"
           @click="updateResume"
-          class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors"
+          class="btn-primary"
         >
           Update Resume
         </button>

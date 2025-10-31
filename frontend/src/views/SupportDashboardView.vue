@@ -2,19 +2,19 @@
   <div class="bg-background-light dark:bg-background-dark min-h-screen">
     <AppHeader />
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-6">Support Dashboard</h1>
+      <h1 class="heading-1 mb-6">Support Dashboard</h1>
 
       <div class="grid md:grid-cols-3 gap-6 mb-8">
-        <div class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-6">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Total Tickets</h3>
+        <div class="card">
+        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Total Tickets</h3>
           <p class="text-3xl font-bold text-primary">{{ totalTickets }}</p>
         </div>
-        <div class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-6">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Open Tickets</h3>
+        <div class="card">
+        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Open Tickets</h3>
           <p class="text-3xl font-bold text-yellow-600">{{ openTickets }}</p>
         </div>
-        <div class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-6">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Resolved Tickets</h3>
+        <div class="card">
+        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Resolved Tickets</h3>
           <p class="text-3xl font-bold text-green-600">{{ resolvedTickets }}</p>
         </div>
       </div>

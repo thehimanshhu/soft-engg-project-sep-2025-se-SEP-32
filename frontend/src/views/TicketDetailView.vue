@@ -12,11 +12,18 @@
           </button>
         </div>
 
-        <div class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-6 mb-6">
-          <h1 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">{{ ticket.subject }}</h1>
+        <div
+          class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-6 mb-6"
+        >
+          <h1 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">
+            {{ ticket.subject }}
+          </h1>
           <div class="grid md:grid-cols-2 gap-4 mb-4">
             <div>
-              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Status</label>
+              <label
+                class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+                >Status</label
+              >
               <select
                 v-model="editableStatus"
                 class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
@@ -27,34 +34,33 @@
               </select>
             </div>
             <div>
-              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Assigned To</label>
-              <input
-                v-model="editableAssignedTo"
-                type="text"
-                class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
-              />
+              <label
+                class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+                >Assigned To</label
+              >
+              <input v-model="editableAssignedTo" type="text" class="input" />
             </div>
           </div>
           <div class="mb-4">
-            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Tags (comma-separated)</label>
-            <input
-              v-model="editableTags"
-              type="text"
-              class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
-            />
+            <label
+              class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+              >Tags (comma-separated)</label
+            >
+            <input v-model="editableTags" type="text" class="input" />
           </div>
-          <button
-            @click="updateTicket"
-            class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors"
-          >
+          <button @click="updateTicket" class="btn-primary">
             Update Ticket
           </button>
         </div>
 
-        <div class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-6">
-          <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">Description</h2>
-          <p class="text-gray-700 dark:text-gray-300 mb-4">{{ ticket.description }}</p>
-          <div class="text-sm text-gray-500 dark:text-gray-400">
+        <div class="card">
+        <h2 class="heading-3 mb-4">
+            Description
+        </h2>
+        <p class="text-body mb-4">
+          {{ ticket.description }}
+        </p>
+        <div class="text-sm text-muted">
             <p>Created: {{ formatDate(ticket.created_at) }}</p>
             <p>Last Updated: {{ formatDate(ticket.updated_at) }}</p>
             <p>User ID: {{ ticket.user_id }}</p>
@@ -111,7 +117,10 @@ export default {
       const updates = {
         status: this.editableStatus,
         assigned_to: this.editableAssignedTo || null,
-        tags: this.editableTags.split(',').map(tag => tag.trim()).filter(tag => tag),
+        tags: this.editableTags
+          .split(',')
+          .map((tag) => tag.trim())
+          .filter((tag) => tag),
       };
       ticketStore.updateTicket(parseInt(this.$route.params.id), updates);
       // Could show success message

@@ -3,16 +3,16 @@
     <AppHeader />
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <h1
-        v-if="!authStore.isHR"
-        class="text-3xl font-bold text-gray-900 dark:text-white mb-6 font-display leading-extra-tight tracking-extra-tight"
+      v-if="!authStore.isHR"
+      class="heading-1 mb-6"
       >
-        Find Your Dream Job
+      Find Your Dream Job
       </h1>
       <h1
-        v-else
-        class="text-3xl font-bold text-gray-900 dark:text-white mb-6 font-display leading-extra-tight tracking-extra-tight"
+      v-else
+      class="heading-1 mb-6"
       >
-        Manage Job Postings
+      Manage Job Postings
       </h1>
 
       <!-- HR Create Button -->
@@ -28,7 +28,7 @@
           v-model="searchQuery"
           type="text"
           placeholder="Search jobs by title, company, or location..."
-          class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
+          class="input"
         />
       </div>
 
@@ -242,12 +242,7 @@
                       type="text"
                       required
                       placeholder="e.g. Software Engineer"
-                      :class="[
-                        'w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white',
-                        errors.title
-                          ? 'border-red-500'
-                          : 'border-gray-300 dark:border-gray-600',
-                      ]"
+                      :class="['input', errors.title ? 'border-red-500' : '']"
                     />
                     <p v-if="errors.title" class="text-red-500 text-sm mt-1">
                       {{ errors.title }}
@@ -265,12 +260,7 @@
                       type="text"
                       required
                       placeholder="e.g. Senior, Junior"
-                      :class="[
-                        'w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white',
-                        errors.level
-                          ? 'border-red-500'
-                          : 'border-gray-300 dark:border-gray-600',
-                      ]"
+                      :class="['input', errors.level ? 'border-red-500' : '']"
                     />
                     <p v-if="errors.level" class="text-red-500 text-sm mt-1">
                       {{ errors.level }}
@@ -289,10 +279,8 @@
                       required
                       placeholder="e.g. Engineering"
                       :class="[
-                        'w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white',
-                        errors.department
-                          ? 'border-red-500'
-                          : 'border-gray-300 dark:border-gray-600',
+                        'input',
+                        errors.department ? 'border-red-500' : '',
                       ]"
                     />
                     <p
@@ -315,10 +303,8 @@
                       required
                       placeholder="e.g. New York, NY"
                       :class="[
-                        'w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent bg-white dark:bg-gray-200 text-gray-900 dark:text-white',
-                        errors.location
-                          ? 'border-red-500'
-                          : 'border-gray-300 dark:border-gray-600',
+                        'input',
+                        errors.location ? 'border-red-500' : '',
                       ]"
                     />
                     <p v-if="errors.location" class="text-red-500 text-sm mt-1">

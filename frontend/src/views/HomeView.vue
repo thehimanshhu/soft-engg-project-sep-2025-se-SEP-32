@@ -28,7 +28,7 @@
                 <div class="mt-8 flex justify-center gap-4 flex-wrap">
                   <button
                     @click="goToJobs"
-                    class="btn-primary rounded-full flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden h-12 px-6 bg-primary text-white text-base font-bold leading-normal tracking-[0.015em] hover:bg-primary/90 transition-colors"
+                    class="btn-primary flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden h-12 px-6 bg-primary text-white text-base font-bold leading-normal tracking-[0.015em] hover:bg-primary/90 transition-colors"
                   >
                     <span class="truncate">Find Your Dream Job</span>
                   </button>

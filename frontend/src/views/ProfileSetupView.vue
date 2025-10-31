@@ -2,8 +2,13 @@
   <div class="bg-background-light dark:bg-background-dark min-h-screen">
     <AppHeader />
     <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-6">Complete Your Profile</h1>
-      <p class="text-gray-600 dark:text-gray-400 mb-8">Upload your resume to get started. Our AI will help extract and fill your profile details.</p>
+      <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-6">
+        Complete Your Profile
+      </h1>
+      <p class="text-gray-600 dark:text-gray-400 mb-8">
+        Upload your resume to get started. Our AI will help extract and fill
+        your profile details.
+      </p>
 
       <!-- File Upload Section -->
       <div class="mb-8">
@@ -22,21 +27,35 @@
           <div v-if="!uploadedFile" class="space-y-4">
             <DocumentAddIcon class="mx-auto h-12 w-12 text-gray-400" />
             <div>
-              <p class="text-lg font-medium text-gray-900 dark:text-white">Drop your resume here, or <button @click="$refs.fileInput.click()" class="text-primary hover:text-primary/80">browse</button></p>
-              <p class="text-sm text-gray-500 dark:text-gray-400">PDF files only</p>
+              <p class="text-lg font-medium text-gray-900 dark:text-white">
+                Drop your resume here, or
+                <button
+                  @click="$refs.fileInput.click()"
+                  class="text-primary hover:text-primary/80"
+                >
+                  browse
+                </button>
+              </p>
+              <p class="text-sm text-gray-500 dark:text-gray-400">
+                PDF files only
+              </p>
             </div>
           </div>
           <div v-else class="space-y-4">
             <CheckCircleIcon class="mx-auto h-12 w-12 text-green-500" />
-            <p class="text-lg font-medium text-gray-900 dark:text-white">{{ uploadedFile.name }}</p>
-            <p class="text-sm text-gray-500 dark:text-gray-400">{{ (uploadedFile.size / 1024 / 1024).toFixed(2) }} MB</p>
+            <p class="text-lg font-medium text-gray-900 dark:text-white">
+              {{ uploadedFile.name }}
+            </p>
+            <p class="text-sm text-muted">
+            {{ (uploadedFile.size / 1024 / 1024).toFixed(2) }} MB
+            </p>
           </div>
         </div>
         <div v-if="uploadedFile" class="mt-4 flex justify-center">
           <button
             @click="generateProfile"
             :disabled="generating"
-            class="px-6 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            class="btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {{ generating ? 'Extracting...' : 'Generate Profile from Resume' }}
           </button>
@@ -44,59 +63,82 @@
       </div>
 
       <!-- Profile Form -->
-      <div v-if="profileGenerated" class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-6">
-        <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-6">Your Profile Details</h2>
+      <div
+      v-if="profileGenerated"
+      class="card"
+      >
+      <h2 class="heading-3">
+          Your Profile Details
+        </h2>
         <form @submit.prevent="submitProfile" class="space-y-6">
           <div class="grid md:grid-cols-2 gap-6">
             <div>
-              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Full Name</label>
+              <label
+                class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+                >Full Name</label
+              >
               <input
                 v-model="profile.name"
                 type="text"
                 required
-                class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                class="input"
               />
             </div>
             <div>
-              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Email</label>
+              <label
+                class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+                >Email</label
+              >
               <input
                 v-model="profile.email"
                 type="email"
                 required
-                class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                class="input"
               />
             </div>
             <div>
-              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Phone</label>
+              <label
+                class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+                >Phone</label
+              >
               <input
                 v-model="profile.phone"
                 type="tel"
                 required
-                class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                class="input"
               />
             </div>
             <div>
-              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Years of Experience</label>
+              <label
+                class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+                >Years of Experience</label
+              >
               <input
                 v-model.number="profile.experience"
                 type="number"
                 min="0"
                 required
-                class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                class="input"
               />
             </div>
           </div>
           <div>
-            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Skills (comma-separated)</label>
+            <label
+              class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+              >Skills (comma-separated)</label
+            >
             <input
               v-model="profile.skills"
               type="text"
               required
-              class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+              class="input"
             />
           </div>
           <div>
-            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Professional Summary</label>
+            <label
+              class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+              >Professional Summary</label
+            >
             <textarea
               v-model="profile.summary"
               rows="4"
@@ -120,7 +162,10 @@
 
 <script>
 import AppHeader from '../components/AppHeader.vue';
-import { DocumentPlusIcon as DocumentAddIcon, CheckCircleIcon } from '@heroicons/vue/24/outline';
+import {
+  DocumentPlusIcon as DocumentAddIcon,
+  CheckCircleIcon,
+} from '@heroicons/vue/24/outline';
 import { useAuthStore } from '../stores/authStore';
 
 export default {
@@ -183,7 +228,8 @@ export default {
           phone: '+91 98765 43210',
           experience: 3,
           skills: 'JavaScript, Vue.js, Node.js, Python, SQL',
-          summary: 'Experienced full-stack developer with 3 years in web technologies. Passionate about creating efficient and user-friendly applications.',
+          summary:
+            'Experienced full-stack developer with 3 years in web technologies. Passionate about creating efficient and user-friendly applications.',
         };
         this.profileGenerated = true;
         this.generating = false;
