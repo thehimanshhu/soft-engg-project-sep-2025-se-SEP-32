@@ -8,6 +8,7 @@ import ProfileSetupView from '@/views/ProfileSetupView.vue';
 import ProfileView from '@/views/ProfileView.vue';
 import DashboardView from '@/views/DashboardView.vue';
 import SupportDashboardView from '@/views/SupportDashboardView.vue';
+import HRDashboardView from '@/views/HRDashboardView.vue';
 import TicketListView from '@/views/TicketListView.vue';
 import TicketDetailView from '@/views/TicketDetailView.vue';
 import NotFoundView from '@/views/NotFoundView.vue';
@@ -47,6 +48,11 @@ const routes = [
     path: '/dashboard',
     name: 'Dashboard',
     component: DashboardView,
+  },
+  {
+    path: '/hr-dashboard',
+    name: 'HRDashboard',
+    component: HRDashboardView,
   },
   {
     path: '/support-dashboard',
@@ -96,7 +102,7 @@ router.beforeEach((to, from, next) => {
     authStore.isLoggedIn &&
     (to.path === '/login' || to.path === '/register')
   ) {
-    if (authStore.isHR) next('/jobs');
+    if (authStore.isHR) next('/hr-dashboard');
     else if (authStore.isSupport) next('/support-dashboard');
     else next('/dashboard');
     return;
@@ -115,6 +121,21 @@ router.beforeEach((to, from, next) => {
         return;
       } else {
         next('/'); // Redirect to home if trying to access unauthorized route
+        return;
+      }
+    }
+
+    // HR can access HR dashboard, jobs page and public routes
+    if (authStore.role === 'hr') {
+      if (
+        to.path === '/hr-dashboard' ||
+        to.path === '/jobs' ||
+        publicRoutes.includes(to.path)
+      ) {
+        next();
+        return;
+      } else {
+        next('/hr-dashboard'); // Redirect to HR dashboard for HR
         return;
       }
     }
