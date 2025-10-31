@@ -27,6 +27,15 @@ module.exports = {
         xl: '0.75rem',
         full: '9999px',
       },
+      keyframes: {
+        reveal: {
+          '0%': { transform: 'translateY(0)' },
+          '100%': { transform: 'translateY(-100%)' },
+        },
+      },
+      animation: {
+        reveal: 'reveal .2s ease forwards',
+      },
     },
   },
   plugins: [
