@@ -37,15 +37,15 @@ module.exports = {
             {},
         },
         '.btn-secondary': {
-          '@apply rounded-lg border border-gray-300 dark:border-gray-700 px-4 py-2 h-10 text-sm font-semibold font-display text-gray-900 dark:text-white hover:bg-gray-50 dark:hover:bg-gray-800':
+          '@apply rounded-lg border border-gray-200 dark:border-gray-700 px-4 py-2 h-10 text-sm font-semibold font-display text-gray-900 dark:text-white hover:bg-gray-50 dark:hover:bg-gray-800':
             {},
         },
         '.input': {
-          '@apply w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent bg-white dark:bg-gray-800 text-gray-900 dark:text-white':
+          '@apply w-full px-3 py-2 border border-gray-200 dark:border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent bg-white dark:bg-gray-800 text-gray-900 dark:text-white':
             {},
         },
         '.textarea': {
-          '@apply w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent bg-white dark:bg-gray-800 text-gray-900 dark:text-white':
+          '@apply w-full px-3 py-2 border border-gray-200 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent bg-white dark:bg-gray-800 text-gray-900 dark:text-white':
             {},
         },
         '.heading-1': {
@@ -57,28 +57,24 @@ module.exports = {
             {},
         },
         '.heading-3': {
-          '@apply text-xl font-semibold text-gray-900 dark:text-white mb-6':
-            {},
+          '@apply text-xl font-semibold text-gray-900 dark:text-white mb-6': {},
         },
         '.text-body': {
           '@apply text-gray-600 dark:text-gray-400 font-sans leading-relaxed':
             {},
         },
         '.text-muted': {
-          '@apply text-gray-500 dark:text-gray-400':
-            {},
+          '@apply text-gray-500 dark:text-gray-400': {},
         },
         '.card': {
           '@apply bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-6':
             {},
         },
         '.badge': {
-          '@apply px-2 py-1 text-xs rounded-full':
-            {},
+          '@apply px-2 py-1 text-xs rounded-full': {},
         },
         '.link': {
-          '@apply text-primary hover:text-primary/80':
-            {},
+          '@apply text-primary hover:text-primary/80': {},
         },
       });
     },

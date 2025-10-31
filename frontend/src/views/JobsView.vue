@@ -2,18 +2,8 @@
   <div class="bg-background-light dark:bg-background-dark min-h-screen">
     <AppHeader />
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <h1
-      v-if="!authStore.isHR"
-      class="heading-1 mb-6"
-      >
-      Find Your Dream Job
-      </h1>
-      <h1
-      v-else
-      class="heading-1 mb-6"
-      >
-      Manage Job Postings
-      </h1>
+      <h1 v-if="!authStore.isHR" class="heading-1 mb-6">Find Your Dream Job</h1>
+      <h1 v-else class="heading-1 mb-6">Manage Job Postings</h1>
 
       <!-- HR Create Button -->
       <div v-if="authStore.isHR" class="mb-6">
@@ -35,30 +25,45 @@
       <!-- Jobs List for Applicants -->
       <div
         v-if="!authStore.isHR"
-        class="grid gap-6 md:grid-cols-2 lg:grid-cols-3"
+        class="grid gap-6 md:grid-cols-2 lg:grid-cols-3 items-stretch"
       >
         <div
           v-for="job in filteredJobs"
           :key="job.id"
-          class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-6 transition-colors"
+          class="flex flex-col justify-between bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-6 transition-all duration-200 h-full hover:border-primary/50 hover:bg-gray-50 dark:hover:bg-gray-750"
         >
-          <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-2">
-            {{ job.title }}
-          </h2>
-          <p class="text-gray-600 dark:text-gray-400 mb-1">{{ job.company }}</p>
-          <p class="text-gray-500 dark:text-gray-500 mb-3">
-            {{ job.location }}
-          </p>
-          <p
-            class="text-sm text-gray-700 dark:text-gray-300 mb-4 font-sans leading-relaxed"
+          <div>
+            <h2
+              class="text-lg font-semibold text-gray-900 dark:text-white mb-1"
+            >
+              {{ job.title }}
+            </h2>
+            <p
+              class="text-sm text-gray-600 dark:text-gray-400 mb-1 font-medium"
+            >
+              {{ job.company }}
+            </p>
+            <p class="text-xs text-gray-500 dark:text-gray-500 mb-4">
+              {{ job.location }}
+            </p>
+
+            <p
+              class="text-sm text-gray-700 dark:text-gray-300 leading-relaxed mb-6 line-clamp-3"
+            >
+              {{ job.description }}
+            </p>
+          </div>
+
+          <div
+            class="flex justify-between items-center border-t border-gray-100 dark:border-gray-700 pt-4 mt-auto"
           >
-            {{ job.description.slice(0, 100) }}...
-          </p>
-          <div class="flex justify-between items-center">
-            <span class="text-lg font-bold text-primary">{{
-              formatSalary(job.salary)
-            }}</span>
-            <button @click="viewJobDetails(job)" class="btn-secondary">
+            <span class="text-base font-semibold text-primary">
+              {{ formatSalary(job.salary) }}
+            </span>
+            <button
+              @click="viewJobDetails(job)"
+              class="text-sm font-medium text-primary hover:text-primary/80 border border-primary/30 hover:border-primary/50 rounded-md px-3 py-1.5 transition-colors"
+            >
               View Details
             </button>
           </div>
@@ -93,19 +98,22 @@
               >
                 Salary
               </th>
-              <th
-                class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider"
-              >
-                Actions
+              <!-- hidden actions for alignment -->
+              <th class="px-6 py-3">
+                <span class="sr-only">Actions</span>
               </th>
             </tr>
           </thead>
           <tbody
             class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700"
           >
-            <tr v-for="job in filteredJobs" :key="job.id">
+            <tr
+              v-for="job in filteredJobs"
+              :key="job.id"
+              @click="viewJobDetails(job)"
+            >
               <td
-                class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white"
+                class="cursor-pointer transition-colors px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white"
               >
                 {{ job.title }}
               </td>
@@ -124,7 +132,65 @@
               >
                 {{ formatSalary(job.salary) }}
               </td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+              <td
+                class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium"
+                @click.stop
+              >
+                <Menu as="div" class="relative inline-block text-left">
+                  <MenuButton
+                    class="inline-flex justify-center w-full rounded-md p-1 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 focus:outline-none"
+                  >
+                    <!-- vertical kebab -->
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      class="h-5 w-5"
+                      viewBox="0 0 24 24"
+                      fill="currentColor"
+                    >
+                      <circle cx="12" cy="5" r="1.5" />
+                      <circle cx="12" cy="12" r="1.5" />
+                      <circle cx="12" cy="19" r="1.5" />
+                    </svg>
+                  </MenuButton>
+
+                  <Transition
+                    enter-active-class="transition ease-out duration-100"
+                    enter-from-class="transform opacity-0 scale-95"
+                    enter-to-class="transform opacity-100 scale-100"
+                    leave-active-class="transition ease-in duration-75"
+                    leave-from-class="transform opacity-100 scale-100"
+                    leave-to-class="transform opacity-0 scale-95"
+                  >
+                    <MenuItems
+                      class="absolute right-0 z-10 mt-2 w-32 origin-top-right rounded-md border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 focus:outline-none px-2 py-1 shadow-sm"
+                    >
+                      <div class="py-1">
+                        <MenuItem>
+                          <button
+                            @click="editJob(job)"
+                            class="flex w-full items-center gap-2 text-left px-2 py-2 text-sm text-grey-600 dark:text-grey-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-md"
+                          >
+                            <PencilIcon class="w-4 h-4" />
+                            Edit
+                          </button>
+                        </MenuItem>
+                        <MenuItem>
+                          <button
+                            @click="deleteJob(job.id)"
+                            class="flex w-full items-center gap-2 text-left px-2 py-2 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-700 rounded-md"
+                          >
+                            <TrashIcon class="w-4 h-4" />
+
+                            Delete
+                          </button>
+                        </MenuItem>
+                      </div>
+                    </MenuItems>
+                  </Transition>
+                </Menu>
+              </td>
+
+              <!-- <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
                 <button
                   @click="viewJobDetails(job)"
                   class="text-primary hover:text-primary-dark mr-4"
@@ -137,7 +203,7 @@
                 >
                   Edit
                 </button>
-              </td>
+              </td> -->
             </tr>
           </tbody>
         </table>
@@ -199,6 +265,7 @@
               Close
             </button>
             <button
+              v-if="!authStore.isHR"
               @click="applyToJob(selectedJob)"
               :disabled="isApplied(selectedJob.id)"
               class="btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
@@ -392,11 +459,19 @@
 import AppHeader from '../components/AppHeader.vue';
 import { useApplicationStore } from '../stores/applicationStore';
 import { useAuthStore } from '../stores/authStore';
+import { Menu, MenuButton, MenuItems, MenuItem } from '@headlessui/vue';
+import { PencilIcon, TrashIcon } from '@heroicons/vue/24/outline';
 
 export default {
   name: 'JobsView',
   components: {
     AppHeader,
+    Menu,
+    MenuButton,
+    MenuItems,
+    MenuItem,
+    PencilIcon,
+    TrashIcon,
   },
   computed: {
     authStore() {
@@ -704,7 +779,16 @@ If you are passionate about technology and want to make an impact, we encourage 
       alert('Edit functionality coming soon!');
     },
     formatSalary(salary) {
-      return salary.replace(/,00,000/g, 'L');
+      return salary
+        .split('-')
+        .map((s) => {
+          const n = parseInt(s.replace(/[^\d]/g, ''), 10);
+          if (isNaN(n)) return s.trim();
+          if (n >= 100000)
+            return (n / 100000).toFixed(n % 100000 === 0 ? 0 : 1) + 'L';
+          return s.trim();
+        })
+        .join(' - ');
     },
   },
 };
