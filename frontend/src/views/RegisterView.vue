@@ -1,12 +1,12 @@
 <template>
   <div
-    class="bg-background-light dark:bg-background-dark font-display text-[#6c757d] min-h-screen flex items-center justify-center px-4 sm:px-6 lg:px-8"
+    class="bg-background-light dark:bg-background-dark font-display text-[#6c757d] min-h-screen flex items-center justify-center px-4 sm:px-6 lg:px-8 pb-24"
   >
     <div class="max-w-md w-full space-y-8">
       <div>
         <router-link to="/" class="flex justify-center cursor-pointer">
-        <svg
-            class="w-12 h-12"
+          <svg
+            class="w-10 h-10"
             viewBox="0 0 1000 1000"
             xmlns="http://www.w3.org/2000/svg"
             fill="none"
@@ -19,9 +19,7 @@
             />
           </svg>
         </router-link>
-        <h2 class="mt-6 text-center heading-1">
-          Create your account
-        </h2>
+        <h2 class="mt-6 text-center heading-1">Create your account</h2>
         <p class="mt-2 text-center text-sm text-body">
           Already have an account?
           <router-link to="/login" class="font-medium link">

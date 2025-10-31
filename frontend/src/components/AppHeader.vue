@@ -1,7 +1,5 @@
 <template>
-  <header
-    class="sticky top-0 z-10 bg-background-light/80 dark:bg-background-dark/80 backdrop-blur-sm"
-  >
+  <header class="sticky top-0 z-10 backdrop-blur-sm">
     <div
       class="flex items-center justify-between h-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
     >
@@ -34,6 +32,12 @@
           >Dashboard</router-link
         >
         <router-link
+          v-if="authStore.isHR"
+          class="text-sm font-medium leading-normal hover:text-primary dark:hover:text-primary font-display"
+          to="/hr-dashboard"
+          >Dashboard</router-link
+        >
+        <router-link
           v-if="authStore.isLoggedIn && !authStore.isSupport"
           class="text-sm font-medium leading-normal hover:text-primary dark:hover:text-primary font-display"
           to="/jobs"
@@ -47,13 +51,17 @@
         >
       </nav>
       <div v-if="!authStore.isLoggedIn" class="flex items-center gap-2">
-        <router-link to="/login" class="btn-secondary"> Log In </router-link>
-        <router-link to="/register" class="btn-primary">
+        <router-link to="/login" class="btn-secondary bg-white/30">
+          Log In
+        </router-link>
+        <router-link to="/register" class="btn-primary hover:bg-blue-600 group">
           <span
             class="flex flex-col sm:flex-row items-center gap-1 sm:gap-2 text-center sm:text-left"
           >
             <span>Get Started</span>
-            <ArrowRightIcon class="w-4 h-4 sm:ml-1" />
+            <ArrowRightIcon
+              class="w-4 h-4 sm:ml-1 transition-transform duration-200 ease-in-out group-hover:translate-x-1"
+            />
           </span>
         </router-link>
       </div>
@@ -77,8 +85,17 @@
           class="absolute right-0 mt-2 w-40 bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 z-50 p-2"
         >
           <router-link
-            v-if="!authStore.isSupport"
+            v-if="!authStore.isSupport && !authStore.isHR"
             to="/dashboard"
+            @click="dropdownOpen = false"
+            class="flex items-center gap-2 px-2 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 font-medium font-display rounded-md"
+          >
+            <ViewGridIcon class="w-4 h-4" />
+            Dashboard
+          </router-link>
+          <router-link
+            v-if="authStore.isHR"
+            to="/hr-dashboard"
             @click="dropdownOpen = false"
             class="flex items-center gap-2 px-2 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 font-medium font-display rounded-md"
           >
