@@ -74,13 +74,13 @@
           ref="dropdown"
           v-show="dropdownOpen"
           @click.stop
-          class="absolute right-0 mt-2 w-48 bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 z-50 p-2"
+          class="absolute right-0 mt-2 w-40 bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 z-50 p-2"
         >
           <router-link
             v-if="!authStore.isSupport"
             to="/dashboard"
             @click="dropdownOpen = false"
-            class="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 font-medium font-display rounded-md"
+            class="flex items-center gap-2 px-2 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 font-medium font-display rounded-md"
           >
             <ViewGridIcon class="w-4 h-4" />
             Dashboard
@@ -95,7 +95,7 @@
                 : '/profile-setup'
             "
             @click="dropdownOpen = false"
-            class="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 font-medium font-display rounded-md"
+            class="flex items-center gap-2 px-2 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 font-medium font-display rounded-md"
           >
             <UserIcon class="w-4 h-4" />
             Profile
@@ -104,14 +104,14 @@
             v-if="authStore.isSupport"
             to="/support-dashboard"
             @click="dropdownOpen = false"
-            class="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 font-medium font-display rounded-md"
+            class="flex items-center gap-2 px-2 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 font-medium font-display rounded-md"
           >
             <ViewGridIcon class="w-4 h-4" />
-            Support Dashboard
+            Dashboard
           </router-link>
           <button
             @click="logout"
-            class="flex items-center gap-2 w-full text-left px-4 py-2 text-sm text-red-700 dark:text-red-300 hover:bg-red-50 dark:hover:bg-red- font-medium font-display rounded-md"
+            class="flex items-center gap-2 w-full text-left px-2 py-2 text-sm text-red-700 dark:text-red-300 hover:bg-red-50 dark:hover:bg-red- font-medium font-display rounded-md"
           >
             <LogoutIcon class="w-4 h-4" />
             Logout

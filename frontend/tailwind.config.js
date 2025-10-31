@@ -42,11 +42,11 @@ module.exports = {
     function ({ addComponents }) {
       addComponents({
         '.btn-primary': {
-          '@apply rounded-lg bg-blue-600 px-4 py-2 h-10 text-sm font-semibold font-display text-white shadow-sm hover:bg-blue-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600':
+          '@apply rounded-lg bg-blue-600 px-4 py-2 h-10 text-sm font-semibold font-display text-white shadow-sm hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 dark:focus:ring-offset-gray-800':
             {},
         },
         '.btn-secondary': {
-          '@apply rounded-lg border border-gray-200 dark:border-gray-700 px-4 py-2 h-10 text-sm font-semibold font-display text-gray-900 dark:text-white hover:bg-gray-50 dark:hover:bg-gray-800':
+          '@apply rounded-lg border border-gray-200 dark:border-gray-700 px-4 py-2 h-10 text-sm font-semibold font-display text-gray-900 dark:text-white hover:bg-gray-50 dark:hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-2 dark:focus:ring-offset-gray-800':
             {},
         },
         '.input': {

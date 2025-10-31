@@ -30,7 +30,7 @@
         <div
           v-for="job in filteredJobs"
           :key="job.id"
-          class="flex flex-col justify-between bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-6 transition-all duration-200 h-full hover:border-primary/50 hover:bg-gray-50 dark:hover:bg-gray-750"
+          class="flex flex-col justify-between bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-6 transition-all duration-200 h-full hover:border-gray-300 hover:bg-gray-50 dark:hover:bg-gray-750"
         >
           <div>
             <h2
@@ -62,7 +62,7 @@
             </span>
             <button
               @click="viewJobDetails(job)"
-              class="text-sm font-medium text-primary hover:text-primary/80 border border-primary/30 hover:border-primary/50 rounded-md px-3 py-1.5 transition-colors"
+              class="btn-secondary hover:border-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
             >
               View Details
             </button>
@@ -108,9 +108,10 @@
             class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700"
           >
             <tr
-              v-for="job in filteredJobs"
+              v-for="(job, index) in filteredJobs"
               :key="job.id"
               @click="viewJobDetails(job)"
+              class="hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer"
             >
               <td
                 class="cursor-pointer transition-colors px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white"
@@ -138,7 +139,7 @@
               >
                 <Menu as="div" class="relative inline-block text-left">
                   <MenuButton
-                    class="inline-flex justify-center w-full rounded-md p-1 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 focus:outline-none"
+                    class="inline-flex justify-center w-full rounded-md p-1 text-gray-400 hover:text-gray-700 hover:bg-gray-100 dark:text-gray-400 dark:hover:text-gray-200 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-1 dark:focus:ring-offset-gray-800"
                   >
                     <!-- vertical kebab -->
                     <svg
@@ -162,13 +163,17 @@
                     leave-to-class="transform opacity-0 scale-95"
                   >
                     <MenuItems
-                      class="absolute right-0 z-10 mt-2 w-32 origin-top-right rounded-md border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 focus:outline-none px-2 py-1 shadow-sm"
+                      :class="
+                        index >= filteredJobs.length - 2
+                          ? 'absolute right-0 bottom-full mb-2 w-32 origin-bottom-right rounded-md border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 focus:outline-none px-2 py-1 shadow-sm'
+                          : 'absolute right-0 z-10 mt-2 w-32 origin-top-right rounded-md border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 focus:outline-none px-2 py-1 shadow-sm'
+                      "
                     >
                       <div class="py-1">
                         <MenuItem>
                           <button
                             @click="editJob(job)"
-                            class="flex w-full items-center gap-2 text-left px-2 py-2 text-sm text-grey-600 dark:text-grey-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-md"
+                            class="flex w-full items-center gap-2 text-left px-2 py-2 text-sm text-grey-600 dark:text-grey-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-md font-display"
                           >
                             <PencilIcon class="w-4 h-4" />
                             Edit
@@ -177,7 +182,7 @@
                         <MenuItem>
                           <button
                             @click="deleteJob(job.id)"
-                            class="flex w-full items-center gap-2 text-left px-2 py-2 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-700 rounded-md"
+                            class="flex w-full items-center gap-2 text-left px-2 py-2 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-700 rounded-md font-display"
                           >
                             <TrashIcon class="w-4 h-4" />
 
