@@ -1,6 +1,6 @@
 <template>
   <div
-    class="bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-sky-100 to-white dark:bg-background-dark font-display text-[#6c757d]"
+    class="relative overflow-x-hidden bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-sky-100 to-white dark:bg-background-dark font-display text-[#6c757d]"
   >
     <div
       aria-hidden="true"
@@ -15,8 +15,10 @@
     >
       <div class="layout-container flex h-full grow flex-col">
         <AppHeader />
-        <main class="flex-1">
-          <section class="py-28 md:py-40">
+        <main class="flex-1 flex">
+          <section
+            class="w-full flex flex-col justify-center items-center py-20"
+          >
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div class="text-center">
                 <a
@@ -47,7 +49,7 @@
                   with Opportunity
                 </h1>
                 <p
-                  class="mt-4 font-sans font-normal text-black/50 mx-auto text-lg leading-7 tracking-wide"
+                  class="mt-4 font-sans font-light text-black/50 mx-auto text-lg leading-7 tracking-wide"
                   style="max-width: 652px"
                 >
                   Effortlessly connect with top talent or discover your dream
@@ -57,7 +59,7 @@
                 <div class="mt-8 flex justify-center gap-4 flex-wrap">
                   <button
                     @click="goToJobs"
-                    class="btn-primary flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden h-12 px-6 bg-primary text-white text-base font-bold leading-normal tracking-[0.015em] hover:bg-primary/90 transition-colors"
+                    class="btn-primary flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden h-12 px-6 bg-primary text-white text-base leading-normal tracking-[0.015em] transition-colors"
                   >
                     <span class="truncate">Find Your Dream Job</span>
                   </button>

@@ -54,7 +54,7 @@
         <router-link to="/login" class="btn-secondary bg-white/30">
           Log In
         </router-link>
-        <router-link to="/register" class="btn-primary hover:bg-blue-600 group">
+        <router-link to="/register" class="btn-primary group">
           <span
             class="flex flex-col sm:flex-row items-center gap-1 sm:gap-2 text-center sm:text-left"
           >
@@ -126,6 +126,7 @@
             <ViewGridIcon class="w-4 h-4" />
             Dashboard
           </router-link>
+          <div class="my-1 border-t border-gray-200 dark:border-gray-700"></div>
           <button
             @click="logout"
             class="flex items-center gap-2 w-full text-left px-2 py-2 text-sm text-red-700 dark:text-red-300 hover:bg-red-50 dark:hover:bg-red- font-medium font-display rounded-md"

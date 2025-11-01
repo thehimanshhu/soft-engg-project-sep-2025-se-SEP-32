@@ -6,8 +6,8 @@ module.exports = {
     extend: {
       colors: {
         primary: '#2563eb',
-        'background-light': '#ffffff',
-        'background-dark': '#101922',
+        'background-light': '#fcfcfc',
+        'background-dark': '#161616',
         accent: '#f8f9fa',
       },
       fontFamily: {
@@ -32,16 +32,16 @@ module.exports = {
           '0%': { transform: 'translateY(0)' },
           '100%': { transform: 'translateY(-100%)' },
         },
-        'blob': {
-                  '0%': { transform: 'translate(0px, 0px) scale(1)' },
-                  '33%': { transform: 'translate(30px, -50px) scale(1.1)' },
-                  '66%': { transform: 'translate(-20px, 20px) scale(0.9)' },
-                  '100%': { transform: 'translate(0px, 0px) scale(1)' },
-                }
+        blob: {
+          '0%': { transform: 'translate(0px, 0px) scale(1)' },
+          '33%': { transform: 'translate(30px, -50px) scale(1.1)' },
+          '66%': { transform: 'translate(-20px, 20px) scale(0.9)' },
+          '100%': { transform: 'translate(0px, 0px) scale(1)' },
+        },
       },
       animation: {
         reveal: 'reveal .2s ease forwards',
-        'blob': 'blob 7s infinite',
+        blob: 'blob 7s infinite',
       },
     },
   },
@@ -49,7 +49,7 @@ module.exports = {
     function ({ addComponents }) {
       addComponents({
         '.btn-primary': {
-          '@apply rounded-lg bg-blue-600 px-4 py-2 h-10 text-sm font-semibold font-display text-white shadow-sm hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 dark:focus:ring-offset-gray-800':
+          '@apply rounded-lg bg-blue-600 px-4 py-2 h-10 text-sm font-semibold font-display text-white shadow-sm hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 dark:focus:ring-offset-gray-800':
             {},
         },
         '.btn-secondary': {

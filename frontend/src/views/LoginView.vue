@@ -1,8 +1,8 @@
 <template>
   <div
-    class="bg-background-light dark:bg-background-dark font-display text-[#6c757d] min-h-screen flex items-center justify-center px-4 sm:px-6 lg:px-8 pb-24"
+    class="bg-background-light dark:bg-background-dark font-display text-[#6c757d] min-h-screen grid place-items-center px-4 sm:px-6 lg:px-8 py-24"
   >
-    <div class="max-w-md w-full space-y-8 relative">
+    <div class="max-w-md w-full space-y-8 relative my-auto">
       <div>
         <router-link to="/" class="flex justify-center cursor-pointer">
           <svg
