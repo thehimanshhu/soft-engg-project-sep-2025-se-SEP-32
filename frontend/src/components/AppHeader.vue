@@ -7,9 +7,10 @@
     >
       <div class="relative inline-flex items-center gap-2 overflow-visible">
         <button
+          v-if="hasMobileMenuItems"
           ref="mobileMenuButton"
           @click="toggleMobileMenu"
-          class="md:hidden flex items-center justify-center w-8 h-8 hover:bg-white dark:hover:bg-gray-800 rounded-full transition-colors"
+          class="sm:hidden flex items-center justify-center w-8 h-8 hover:bg-white dark:hover:bg-gray-800 rounded-full transition-colors"
         >
           <Menu class="w-5 h-5 text-gray-600" />
         </button>
@@ -33,6 +34,7 @@
           >
         </router-link>
         <div
+          v-if="hasMobileMenuItems"
           ref="mobileMenu"
           v-show="mobileMenuOpen"
           @click.stop
@@ -225,6 +227,14 @@ export default {
   computed: {
     authStore() {
       return useAuthStore();
+    },
+    hasMobileMenuItems() {
+      return (
+        (this.authStore.isLoggedIn && !this.authStore.isSupport && !this.authStore.isHR) ||
+        this.authStore.isHR ||
+        (this.authStore.isLoggedIn && !this.authStore.isSupport) ||
+        this.authStore.isSupport
+      );
     },
   },
   mounted() {
