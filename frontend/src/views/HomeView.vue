@@ -16,19 +16,19 @@
       <div class="layout-container flex h-full grow flex-col">
         <AppHeader />
         <main class="flex-1 flex">
-          <section
-            class="w-full flex flex-col justify-center items-center py-20"
-          >
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <section class="w-full flex flex-col justify-center items-center">
+            <div
+              class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 -translate-y-16"
+            >
               <div class="text-center">
                 <a
                   href="https://github.com/22f3002094/soft-engg-project-sep-2025-se-SEP-32"
                   target="_blank"
                   rel="noopener"
-                  class="group mb-8 inline-flex items-center justify-center px-4 py-1 bg-white/60 backdrop-blur-sm rounded-full text-sm font-medium text-gray-800 ring-1 ring-gray-900/10 hover:ring-gray-900/20 hover:bg-white/80 transition-all shadow-sm"
+                  class="group mb-8 inline-flex items-center justify-center px-4 py-1 bg-white/60 backdrop-blur-sm rounded-full text-sm font-medium text-gray-800 border border-gray-900/10 hover:border-gray-900/20 hover:bg-white/80 transition-all shadow-[0_4px_6px_rgb(37,99,235,0.08)]"
                 >
                   <svg
-                    class="w-4 h-4 mr-2"
+                    class="w-4 h-4 mr-2 overflow-visible"
                     fill="currentColor"
                     viewBox="0 0 24 24"
                     aria-hidden="true"
@@ -59,9 +59,14 @@
                 <div class="mt-8 flex justify-center gap-4 flex-wrap">
                   <button
                     @click="goToJobs"
-                    class="btn-primary flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden h-12 px-6 bg-primary text-white text-base leading-normal tracking-[0.015em] transition-colors"
+                    class="btn-primary group flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden h-12 px-6 bg-primary text-white text-base leading-normal tracking-[0.015em] transition-colors"
                   >
-                    <span class="truncate">Find Your Dream Job</span>
+                    <span class="flex items-center gap-2 whitespace-nowrap">
+                      <span class="truncate">Find Your Dream Job</span>
+                      <ArrowRightIcon
+                        class="w-4 h-4 flex-shrink-0 transition-transform group-hover:translate-x-1"
+                      />
+                    </span>
                   </button>
                 </div>
               </div>
@@ -75,11 +80,13 @@
 
 <script>
 import AppHeader from '../components/AppHeader.vue';
+import { ArrowRightIcon } from '@heroicons/vue/24/outline';
 
 export default {
   name: 'HomeView',
   components: {
     AppHeader,
+    ArrowRightIcon,
   },
   methods: {
     goToJobs() {

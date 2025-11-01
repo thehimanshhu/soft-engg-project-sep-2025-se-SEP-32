@@ -6,7 +6,7 @@
       <div>
         <router-link to="/" class="flex justify-center cursor-pointer">
           <svg
-            class="w-10 h-10"
+            class="w-10 h-10 overflow-visible"
             viewBox="0 0 1000 1000"
             xmlns="http://www.w3.org/2000/svg"
             fill="none"
@@ -276,24 +276,42 @@ export default {
     };
   },
   methods: {
+    _handleLoginSuccess(authStore) {
+      authStore.setRole(this.selectedRole);
+
+      if (this.selectedRole === 'support') {
+        this.$router.push('/support-dashboard');
+      } else if (this.selectedRole === 'hr') {
+        this.$router.push('/jobs');
+      } else {
+        this.$router.push('/profile-setup');
+      }
+    },
+
     loginWithGoogle() {
       this.googleLoading = true;
       const authStore = useAuthStore();
 
       setTimeout(() => {
-        authStore.login({ name: 'Google User', email: 'user@gmail.com' });
-        // this.googleLoading = false;
-        this.$router.push('/profile-setup');
+        const name =
+          this.selectedRole === 'support'
+            ? 'Support Agent'
+            : this.selectedRole === 'hr'
+            ? 'HR Manager'
+            : 'Google User';
+
+        authStore.login({ name: name, email: 'user@gmail.com' });
+
+        this._handleLoginSuccess(authStore);
       }, 1000);
     },
+
     handleLogin() {
       if (!this.$refs.loginForm.checkValidity()) {
         return;
       }
       this.loading = true;
-      // Simulate login process
       setTimeout(() => {
-        // this.loading = false;
         const authStore = useAuthStore();
         authStore.login({
           name:
@@ -304,15 +322,8 @@ export default {
               : 'Applicant',
           email: this.email,
         });
-        authStore.setRole(this.selectedRole);
-        // Simulate successful login
-        if (this.selectedRole === 'support') {
-          this.$router.push('/support-dashboard');
-        } else if (this.selectedRole === 'hr') {
-          this.$router.push('/jobs');
-        } else {
-          this.$router.push('/profile-setup');
-        }
+
+        this._handleLoginSuccess(authStore);
       }, 1000);
     },
   },

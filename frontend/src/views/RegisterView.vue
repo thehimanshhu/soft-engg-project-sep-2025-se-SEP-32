@@ -6,7 +6,7 @@
       <div>
         <router-link to="/" class="flex justify-center cursor-pointer">
           <svg
-            class="w-10 h-10"
+            class="w-10 h-10 overflow-visible"
             viewBox="0 0 1000 1000"
             xmlns="http://www.w3.org/2000/svg"
             fill="none"
@@ -238,24 +238,44 @@ export default {
       confirmPassword: '',
       acceptTerms: false,
       loading: false,
-      googleLoading: false, // <-- [ADDED] New loading state for Google
+      googleLoading: false,
       errorMessage: '',
       selectedRole: 'hr',
       showRoleSelector: false,
     };
   },
   methods: {
-    registerWithGoogle() {
-      this.googleLoading = true; // <-- [CHANGED] Set loading to true
-      const authStore = useAuthStore();
+    _handleRegistrationSuccess(authStore) {
+      authStore.setRole(this.selectedRole);
 
-      // [CHANGED] Added setTimeout to simulate network delay
-      setTimeout(() => {
-        authStore.login({ name: 'Google User', email: 'user@gmail.com' });
-        // No need to set googleLoading back to false, we are navigating away
+      if (this.selectedRole === 'support') {
+        this.$router.push('/support-dashboard');
+      } else if (this.selectedRole === 'hr') {
+        this.$router.push('/jobs');
+      } else {
         this.$router.push('/profile-setup');
+      }
+    },
+
+    registerWithGoogle() {
+      this.googleLoading = true;
+      const authStore = useAuthStore();
+      setTimeout(() => {
+        const name =
+          this.selectedRole === 'support'
+            ? 'Support Agent'
+            : this.selectedRole === 'hr'
+            ? 'HR Manager'
+            : 'Google User';
+
+        authStore.login({
+          name: name,
+          email: 'user@gmail.com', // Mock Google email
+        });
+        this._handleRegistrationSuccess(authStore);
       }, 1000);
     },
+
     handleRegister() {
       if (!this.$refs.registerForm.checkValidity()) {
         return;
@@ -266,9 +286,7 @@ export default {
       }
       this.loading = true;
 
-      // Simulate register process
       setTimeout(() => {
-        // [REMOVED] this.loading = false; // <-- Removed this line to prevent flicker
         const authStore = useAuthStore();
         authStore.login({
           name:
@@ -279,16 +297,7 @@ export default {
               : this.name,
           email: this.email,
         });
-        authStore.setRole(this.selectedRole);
-
-        // Simulate successful registration
-        if (this.selectedRole === 'support') {
-          this.$router.push('/support-dashboard');
-        } else if (this.selectedRole === 'hr') {
-          this.$router.push('/jobs');
-        } else {
-          this.$router.push('/profile-setup');
-        }
+        this._handleRegistrationSuccess(authStore);
       }, 1000);
     },
   },

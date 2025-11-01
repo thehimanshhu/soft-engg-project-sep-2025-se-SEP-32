@@ -1,12 +1,12 @@
 <template>
   <header class="sticky top-0 z-10 backdrop-blur-sm">
     <div
-      class="flex items-center justify-between h-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
+      class="flex items-center justify-between h-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 select-none subpixel-antialiased"
     >
-      <div class="flex items-center">
-        <router-link to="/" class="flex items-baseline">
+      <div class="inline-flex items-center gap-2 overflow-visible">
+        <router-link to="/" class="flex items-center">
           <svg
-            class="w-4 h-4 md:w-5 md:h-5 mr-2"
+            class="w-5 h-5 mr-1 overflow-visible relative top-[1px]"
             viewBox="0 0 1000 1000"
             xmlns="http://www.w3.org/2000/svg"
             fill="none"
@@ -19,7 +19,7 @@
             />
           </svg>
           <span
-            class="text-2xl font-semibold text-black font-brand leading-extra-tight tracking-extra-tight"
+            class="hidden sm:inline text-2xl font-semibold text-black font-brand leading-none tracking-extra-tight overflow-visible"
             >Genhire</span
           >
         </router-link>
@@ -51,19 +51,23 @@
         >
       </nav>
       <div v-if="!authStore.isLoggedIn" class="flex items-center gap-2">
-        <router-link to="/login" class="btn-secondary bg-white/30">
+        <router-link
+          to="/login"
+          class="btn-secondary bg-white/30 h-10 flex items-center justify-center whitespace-nowrap px-4"
+        >
           Log In
         </router-link>
-        <router-link to="/register" class="btn-primary group">
-          <span
-            class="flex flex-col sm:flex-row items-center gap-1 sm:gap-2 text-center sm:text-left"
-          >
+        <!-- <router-link
+          to="/register"
+          class="btn-primary group h-10 flex items-center justify-center whitespace-nowrap px-4"
+        >
+          <span class="flex items-center gap-2 whitespace-nowrap">
             <span>Get Started</span>
             <ArrowRightIcon
-              class="w-4 h-4 sm:ml-1 transition-transform duration-200 ease-in-out group-hover:translate-x-1"
+              class="w-4 h-4 flex-shrink-0 transition-transform group-hover:translate-x-1"
             />
           </span>
-        </router-link>
+        </router-link> -->
       </div>
       <div v-else class="relative">
         <button
@@ -147,7 +151,6 @@ import {
   ArrowRightOnRectangleIcon as LogoutIcon,
   ChevronDownIcon,
   Squares2X2Icon as ViewGridIcon,
-  ArrowRightIcon,
 } from '@heroicons/vue/24/outline';
 
 export default {
@@ -157,7 +160,6 @@ export default {
     LogoutIcon,
     ChevronDownIcon,
     ViewGridIcon,
-    ArrowRightIcon,
   },
   data() {
     return {
