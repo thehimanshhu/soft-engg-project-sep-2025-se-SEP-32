@@ -175,7 +175,7 @@
                             @click="editJob(job)"
                             class="flex w-full items-center gap-2 text-left px-2 py-2 text-sm text-grey-600 dark:text-grey-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-md font-display"
                           >
-                            <PencilIcon class="w-4 h-4" />
+                            <Pencil class="w-4 h-4" />
                             Edit
                           </button>
                         </MenuItem>
@@ -184,7 +184,7 @@
                             @click="deleteJob(job.id)"
                             class="flex w-full items-center gap-2 text-left px-2 py-2 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-700 rounded-md font-display"
                           >
-                            <TrashIcon class="w-4 h-4" />
+                            <Trash2 class="w-4 h-4" />
 
                             Delete
                           </button>
@@ -465,7 +465,7 @@ import AppHeader from '../components/AppHeader.vue';
 import { useApplicationStore } from '../stores/applicationStore';
 import { useAuthStore } from '../stores/authStore';
 import { Menu, MenuButton, MenuItems, MenuItem } from '@headlessui/vue';
-import { PencilIcon, TrashIcon } from '@heroicons/vue/24/outline';
+import { Pencil, Trash2 } from 'lucide-vue-next';
 
 export default {
   name: 'JobsView',
@@ -475,8 +475,8 @@ export default {
     MenuButton,
     MenuItems,
     MenuItem,
-    PencilIcon,
-    TrashIcon,
+    Pencil,
+    Trash2,
   },
   computed: {
     authStore() {

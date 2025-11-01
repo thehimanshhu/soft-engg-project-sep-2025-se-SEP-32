@@ -42,12 +42,12 @@
             </div>
           </div>
           <div v-else class="space-y-4">
-            <CheckCircleIcon class="mx-auto h-12 w-12 text-green-500" />
+            <CheckCircle class="mx-auto h-12 w-12 text-green-500" />
             <p class="text-lg font-medium text-gray-900 dark:text-white">
               {{ uploadedFile.name }}
             </p>
             <p class="text-sm text-muted">
-            {{ (uploadedFile.size / 1024 / 1024).toFixed(2) }} MB
+              {{ (uploadedFile.size / 1024 / 1024).toFixed(2) }} MB
             </p>
           </div>
         </div>
@@ -63,13 +63,8 @@
       </div>
 
       <!-- Profile Form -->
-      <div
-      v-if="profileGenerated"
-      class="card"
-      >
-      <h2 class="heading-3">
-          Your Profile Details
-        </h2>
+      <div v-if="profileGenerated" class="card">
+        <h2 class="heading-3">Your Profile Details</h2>
         <form @submit.prevent="submitProfile" class="space-y-6">
           <div class="grid md:grid-cols-2 gap-6">
             <div>
@@ -162,10 +157,7 @@
 
 <script>
 import AppHeader from '../components/AppHeader.vue';
-import {
-  DocumentPlusIcon as DocumentAddIcon,
-  CheckCircleIcon,
-} from '@heroicons/vue/24/outline';
+import { FilePlus as DocumentAddIcon, CheckCircle } from 'lucide-vue-next';
 import { useAuthStore } from '../stores/authStore';
 
 export default {
@@ -173,7 +165,7 @@ export default {
   components: {
     AppHeader,
     DocumentAddIcon,
-    CheckCircleIcon,
+    CheckCircle,
   },
   mounted() {
     const authStore = useAuthStore();

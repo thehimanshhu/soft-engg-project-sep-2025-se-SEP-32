@@ -3,3 +3,8 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Fix Lucide icons stroke scaling on zoom */
+svg path {
+  vector-effect: non-scaling-stroke;
+}

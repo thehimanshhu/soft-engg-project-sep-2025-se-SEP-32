@@ -63,7 +63,7 @@
                   >
                     <span class="flex items-center gap-2 whitespace-nowrap">
                       <span class="truncate">Find Your Dream Job</span>
-                      <ArrowRightIcon
+                      <ArrowRight
                         class="w-4 h-4 flex-shrink-0 transition-transform group-hover:translate-x-1"
                       />
                     </span>
@@ -80,13 +80,13 @@
 
 <script>
 import AppHeader from '../components/AppHeader.vue';
-import { ArrowRightIcon } from '@heroicons/vue/24/outline';
+import { ArrowRight } from 'lucide-vue-next';
 
 export default {
   name: 'HomeView',
   components: {
     AppHeader,
-    ArrowRightIcon,
+    ArrowRight,
   },
   methods: {
     goToJobs() {

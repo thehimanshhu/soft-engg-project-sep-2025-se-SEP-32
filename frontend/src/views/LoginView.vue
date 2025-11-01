@@ -197,7 +197,7 @@
         class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors"
         aria-label="Demo options"
       >
-        <InformationCircleIcon class="w-5 h-5" />
+        <Info class="w-5 h-5" />
       </button>
       <div
         v-show="showRoleSelector"
@@ -258,12 +258,12 @@
 
 <script>
 import { useAuthStore } from '../stores/authStore';
-import { InformationCircleIcon } from '@heroicons/vue/24/outline';
+import { Info } from 'lucide-vue-next';
 
 export default {
   name: 'LoginView',
   components: {
-    InformationCircleIcon,
+    Info,
   },
   data() {
     return {

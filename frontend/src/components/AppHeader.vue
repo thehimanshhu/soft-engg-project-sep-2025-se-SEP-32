@@ -1,12 +1,21 @@
 <template>
-  <header class="sticky top-0 z-10 backdrop-blur-sm">
+  <header
+    class="sticky top-0 z-10 backdrop-blur-sm bg-white/10 dark:bg-gray-900/70"
+  >
     <div
       class="flex items-center justify-between h-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 select-none subpixel-antialiased"
     >
-      <div class="inline-flex items-center gap-2 overflow-visible">
+      <div class="relative inline-flex items-center gap-2 overflow-visible">
+        <button
+          ref="mobileMenuButton"
+          @click="toggleMobileMenu"
+          class="md:hidden flex items-center justify-center w-8 h-8 hover:bg-white dark:hover:bg-gray-800 rounded-full transition-colors"
+        >
+          <Menu class="w-5 h-5 text-gray-600" />
+        </button>
         <router-link to="/" class="flex items-center">
           <svg
-            class="w-5 h-5 mr-1 overflow-visible relative top-[1px]"
+            class="w-5 h-5 mr-1 overflow-visible"
             viewBox="0 0 1000 1000"
             xmlns="http://www.w3.org/2000/svg"
             fill="none"
@@ -19,10 +28,54 @@
             />
           </svg>
           <span
-            class="hidden sm:inline text-2xl font-semibold text-black font-brand leading-none tracking-extra-tight overflow-visible"
+            class="hidden sm:inline text-2xl font-semibold text-black font-brand leading-none tracking-extra-tight overflow-visible relative -[1px]"
             >Genhire</span
           >
         </router-link>
+        <div
+          ref="mobileMenu"
+          v-show="mobileMenuOpen"
+          @click.stop
+          class="absolute top-full left-0 mt-2 w-48 bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 z-50 p-2"
+        >
+          <router-link
+            v-if="
+              authStore.isLoggedIn && !authStore.isSupport && !authStore.isHR
+            "
+            to="/dashboard"
+            @click="mobileMenuOpen = false"
+            class="flex items-center gap-2 px-2 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 font-medium font-display rounded-md"
+          >
+            <!-- <LayoutDashboard class="w-4 h-4" /> -->
+            Dashboard
+          </router-link>
+          <router-link
+            v-if="authStore.isHR"
+            to="/hr-dashboard"
+            @click="mobileMenuOpen = false"
+            class="flex items-center gap-2 px-2 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 font-medium font-display rounded-md"
+          >
+            <!-- <LayoutDashboard class="w-4 h-4" /> -->
+            Dashboard
+          </router-link>
+          <router-link
+            v-if="authStore.isLoggedIn && !authStore.isSupport"
+            to="/jobs"
+            @click="mobileMenuOpen = false"
+            class="flex items-center gap-2 px-2 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 font-medium font-display rounded-md"
+          >
+            Jobs
+          </router-link>
+          <router-link
+            v-if="authStore.isSupport"
+            to="/support-dashboard"
+            @click="mobileMenuOpen = false"
+            class="flex items-center gap-2 px-2 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 font-medium font-display rounded-md"
+          >
+            <LayoutDashboard class="w-4 h-4" />
+            Support Dashboard
+          </router-link>
+        </div>
       </div>
       <nav class="hidden md:flex items-center gap-8">
         <router-link
@@ -73,14 +126,14 @@
         <button
           ref="dropdownButton"
           @click="toggleDropdown"
-          class="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+          class="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-white dark:hover:bg-gray-800 transition-colors"
         >
           <div
             class="w-8 h-8 bg-primary text-white rounded-full flex items-center justify-center text-sm font-bold"
           >
             {{ authStore.userInitials }}
           </div>
-          <ChevronDownIcon class="w-4 h-4 text-gray-600 dark:text-gray-400" />
+          <ChevronDown class="w-4 h-4 text-gray-600 dark:text-gray-400" />
         </button>
         <div
           ref="dropdown"
@@ -94,7 +147,7 @@
             @click="dropdownOpen = false"
             class="flex items-center gap-2 px-2 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 font-medium font-display rounded-md"
           >
-            <ViewGridIcon class="w-4 h-4" />
+            <LayoutDashboard class="w-4 h-4" />
             Dashboard
           </router-link>
           <router-link
@@ -103,7 +156,7 @@
             @click="dropdownOpen = false"
             class="flex items-center gap-2 px-2 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 font-medium font-display rounded-md"
           >
-            <ViewGridIcon class="w-4 h-4" />
+            <LayoutDashboard class="w-4 h-4" />
             Dashboard
           </router-link>
           <router-link
@@ -118,7 +171,7 @@
             @click="dropdownOpen = false"
             class="flex items-center gap-2 px-2 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 font-medium font-display rounded-md"
           >
-            <UserIcon class="w-4 h-4" />
+            <User class="w-4 h-4" />
             Profile
           </router-link>
           <router-link
@@ -127,15 +180,15 @@
             @click="dropdownOpen = false"
             class="flex items-center gap-2 px-2 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 font-medium font-display rounded-md"
           >
-            <ViewGridIcon class="w-4 h-4" />
+            <LayoutDashboard class="w-4 h-4" />
             Dashboard
           </router-link>
           <div class="my-1 border-t border-gray-200 dark:border-gray-700"></div>
           <button
             @click="logout"
-            class="flex items-center gap-2 w-full text-left px-2 py-2 text-sm text-red-700 dark:text-red-300 hover:bg-red-50 dark:hover:bg-red- font-medium font-display rounded-md"
+            class="flex items-center gap-2 w-full text-left px-2 py-2 text-sm text-red-700 dark:text-red-300 hover:bg-red-50 dark:hover:bg-red-900 font-medium font-display rounded-md"
           >
-            <LogoutIcon class="w-4 h-4" />
+            <LogOut class="w-4 h-4" />
             Logout
           </button>
         </div>
@@ -147,23 +200,26 @@
 <script>
 import { useAuthStore } from '../stores/authStore';
 import {
-  UserIcon,
-  ArrowRightOnRectangleIcon as LogoutIcon,
-  ChevronDownIcon,
-  Squares2X2Icon as ViewGridIcon,
-} from '@heroicons/vue/24/outline';
+  User,
+  LogOut,
+  ChevronDown,
+  LayoutDashboard,
+  Menu,
+} from 'lucide-vue-next';
 
 export default {
   name: 'AppHeader',
   components: {
-    UserIcon,
-    LogoutIcon,
-    ChevronDownIcon,
-    ViewGridIcon,
+    User,
+    LogOut,
+    ChevronDown,
+    LayoutDashboard,
+    Menu,
   },
   data() {
     return {
       dropdownOpen: false,
+      mobileMenuOpen: false,
     };
   },
   computed: {
@@ -181,6 +237,9 @@ export default {
     toggleDropdown() {
       this.dropdownOpen = !this.dropdownOpen;
     },
+    toggleMobileMenu() {
+      this.mobileMenuOpen = !this.mobileMenuOpen;
+    },
     handleClickOutside(event) {
       if (
         this.dropdownOpen &&
@@ -189,6 +248,14 @@ export default {
         !this.$refs.dropdownButton.contains(event.target)
       ) {
         this.dropdownOpen = false;
+      }
+      if (
+        this.mobileMenuOpen &&
+        this.$refs.mobileMenu &&
+        !this.$refs.mobileMenu.contains(event.target) &&
+        !this.$refs.mobileMenuButton.contains(event.target)
+      ) {
+        this.mobileMenuOpen = false;
       }
     },
     logout() {
