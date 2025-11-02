@@ -1,13 +1,11 @@
 <template>
   <div class="bg-background-light dark:bg-background-dark min-h-screen">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-8">
       <h1 class="heading-1 mb-6">
-      {{ authStore.isHR ? 'Profile' : 'Profile Settings' }}
+        {{ authStore.isHR ? 'Profile' : 'Profile Settings' }}
       </h1>
-      <div class="card">
-      <h2 class="heading-3 mb-4">
-          Your Information
-        </h2>
+      <div>
+        <h2 class="heading-3 mb-4">Your Information</h2>
         <div class="grid md:grid-cols-2 gap-6 mb-6">
           <div>
             <label

@@ -58,7 +58,7 @@
               collapsed ? 'cursor-e-resize' : 'cursor-w-resize',
             ]"
           >
-            <PanelLeft class="w-5 h-5 text-neutral-500 dark:text-neutral-400" />
+            <PanelLeft class="w-5 h-5 text-neutral-400 dark:text-neutral-400" />
           </button>
         </transition>
       </div>
@@ -69,16 +69,16 @@
               :to="item.to"
               :title="collapsed ? '' : item.label"
               :class="[
-                'flex items-center rounded-md text-[14px] font-medium gap-3 px-3 py-2 w-full justify-start font-display transition-colors',
+                'flex items-center rounded-full gap-2.5 px-3 py-2.5 transition-colors font-display text-sm',
                 activeItem === item.key
-                  ? 'bg-gray-200/60 dark:bg-neutral-800 text-black-900 dark:text-white'
-                  : 'hover:bg-neutral-100 dark:hover:bg-neutral-800 text-black-700 dark:text-neutral-300',
+                  ? 'bg-gray-200 dark:bg-neutral-800 text-neutral-900 dark:text-white'
+                  : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100/60 dark:hover:bg-neutral-800/60',
               ]"
             >
               <component
                 :is="item.icon"
-                class="w-5 h-5 shrink-0"
-                stroke-width="1.5"
+                class="w-5 h-5 shrink-0 ml-[1.5px]"
+                stroke-width="1.75"
               />
               <span v-if="!collapsed">{{ item.label }}</span>
             </router-link>

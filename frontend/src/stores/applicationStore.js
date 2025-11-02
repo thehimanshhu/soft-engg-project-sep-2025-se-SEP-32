@@ -2,68 +2,7 @@ import { defineStore } from 'pinia';
 
 export const useApplicationStore = defineStore('applicationStore', {
   state: () => ({
-    applications: JSON.parse(localStorage.getItem('applications')) || [
-    {
-    id: '1',
-    job: {
-    id: 1,
-    title: 'Frontend Developer',
-    location: 'Bangalore, Karnataka',
-    },
-    status: 'Under Review',
-    appliedDate: '2024-01-15T10:00:00.000Z',
-    },
-    {
-      id: '2',
-    job: {
-      id: 2,
-    title: 'Backend Engineer',
-    location: 'Mumbai, Maharashtra',
-    },
-    status: 'Pending',
-    appliedDate: '2024-01-14T09:30:00.000Z',
-    },
-    {
-      id: '3',
-      job: {
-      id: 3,
-      title: 'Full Stack Developer',
-    location: 'Pune, Maharashtra',
-    },
-    status: 'Accepted',
-    appliedDate: '2024-01-13T14:20:00.000Z',
-    },
-    {
-    id: '4',
-      job: {
-        id: 4,
-      title: 'UI/UX Designer',
-      location: 'Noida, Uttar Pradesh',
-    },
-    status: 'Rejected',
-    appliedDate: '2024-01-12T11:15:00.000Z',
-    },
-    {
-    id: '5',
-    job: {
-        id: 5,
-        title: 'DevOps Engineer',
-      location: 'Hyderabad, Telangana',
-    },
-    status: 'Under Review',
-    appliedDate: '2024-01-11T16:45:00.000Z',
-    },
-    {
-    id: '6',
-    job: {
-      id: 6,
-        title: 'Data Analyst',
-        location: 'Chennai, Tamil Nadu',
-    },
-    status: 'Pending',
-    appliedDate: '2024-01-10T08:30:00.000Z',
-    },
-    ],
+    applications: JSON.parse(localStorage.getItem('applications')) || [],
   }),
   getters: {
     isApplied: (state) => (jobId) => {

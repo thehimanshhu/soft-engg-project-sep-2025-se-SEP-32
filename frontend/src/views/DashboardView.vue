@@ -2,105 +2,133 @@
   <div class="bg-background-light dark:bg-background-dark min-h-screen">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-8">
       <div class="flex justify-between items-center mb-8">
-        <h1 class="heading-1">Application Dashboard</h1>
+        <h1 class="heading-1">Application</h1>
         <button @click="showTicketModal = true" class="btn-primary">
           Contact Support
         </button>
       </div>
 
       <div
-        class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden"
+        class="bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-600 overflow-hidden"
       >
-        <!-- Table Header -->
-        <div
-          class="bg-gray-50 dark:bg-gray-700 px-6 py-4 border-b border-gray-200 dark:border-gray-700"
-        >
-          <div
-            class="grid grid-cols-3 gap-4 text-sm font-medium text-gray-500 dark:text-gray-300"
-          >
-            <div>Job Title</div>
-            <div>Applied Date</div>
-            <div>Status</div>
-          </div>
-        </div>
+        <table class="w-full border-collapse">
+          <thead class="bg-gray-50 border-b border-gray-200 dark:bg-gray-700">
+            <tr>
+              <th
+                class="px-6 py-3 text-left text-xs font-medium text-neutral-500 dark:text-gray-300"
+              >
+                Job Title
+              </th>
+              <th
+                class="px-6 py-3 text-left text-xs font-medium text-neutral-500 dark:text-gray-300"
+              >
+                Applied Date
+              </th>
+              <th
+                class="px-6 py-3 text-left text-xs font-medium text-neutral-500 dark:text-gray-300"
+              >
+                Status
+              </th>
+              <th class="px-6 py-3"><span class="sr-only">Actions</span></th>
+            </tr>
+          </thead>
 
-        <!-- Table Rows -->
-        <div
-          v-for="(application, index) in applications"
-          :key="application.id"
-          class="border-b border-gray-200 dark:border-gray-700 last:border-b-0"
-        >
-          <div class="px-6 py-4">
-            <div class="flex items-center justify-between">
-              <div class="grid grid-cols-3 gap-4 flex-1 items-center">
-                <div class="text-sm font-medium text-gray-900 dark:text-white">
+          <tbody
+            class="bg-white dark:bg-gray-800 divide-y divide-gray-100 dark:divide-gray-700"
+          >
+            <template v-if="applications.length === 0">
+              <tr class="h-[360px]">
+                <td
+                  colspan="4"
+                  class="text-center text-neutral-600 dark:text-gray-400 align-middle"
+                >
+                  No applications yet. Start by applying to some jobs!
+                </td>
+              </tr>
+            </template>
+
+            <template v-else>
+              <tr
+                v-for="(application, index) in applications"
+                :key="application.id"
+                class="hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer transition-colors duration-75 h-[56px]"
+              >
+                <td
+                  class="px-6 py-3 text-sm font-medium text-neutral-700 dark:text-white"
+                >
                   {{ application.job.title }}
-                </div>
-                <div class="text-sm text-gray-500 dark:text-gray-400">
+                </td>
+
+                <td
+                  class="px-6 py-3 text-sm text-neutral-600 dark:text-gray-300"
+                >
                   {{ formatDate(application.appliedDate) }}
-                </div>
-                <div class="flex items-center justify-between">
-                  <span :class="statusClasses(application.status)">
+                </td>
+
+                <td class="px-6 py-3 text-sm">
+                  <span
+                    :class="[
+                      'inline-flex px-2 py-1 text-xs font-medium rounded-full',
+                      statusClasses(application.status),
+                    ]"
+                  >
                     {{ application.status }}
                   </span>
-                  <Menu as="div" class="relative inline-block text-left ml-4">
-                    <MenuButton
-                      class="inline-flex justify-center rounded-md p-1 text-gray-400 hover:text-gray-700 hover:bg-gray-100 dark:text-gray-400 dark:hover:text-gray-200 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-1 dark:focus:ring-offset-gray-800"
-                    >
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        class="h-5 w-5"
-                        viewBox="0 0 24 24"
-                        fill="currentColor"
-                      >
-                        <circle cx="12" cy="5" r="1.5" />
-                        <circle cx="12" cy="12" r="1.5" />
-                        <circle cx="12" cy="19" r="1.5" />
-                      </svg>
-                    </MenuButton>
+                </td>
 
-                    <MenuItems
-                      :class="
-                        index >= applications.length - 2
-                          ? 'absolute right-0 bottom-full mb-2 z-50 w-32 origin-bottom-right rounded-md border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 focus:outline-none px-2 py-1 shadow-sm'
-                          : 'absolute right-0 z-50 mt-2 w-32 origin-top-right rounded-md border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 focus:outline-none px-2 py-1 shadow-sm'
-                      "
-                    >
-                      <div class="py-1">
-                        <MenuItem>
-                          <button
-                            @click="withdrawApplication(application.id)"
-                            class="flex w-full items-center gap-2 text-left px-2 py-2 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-700 rounded-md font-display"
-                          >
-                            <svg
-                              class="w-4 h-4"
-                              fill="none"
-                              stroke="currentColor"
-                              viewBox="0 0 24 24"
+                <td
+                  class="px-6 py-3 text-right text-sm font-medium w-[64px]"
+                  @click.stop
+                >
+                  <div class="relative inline-block">
+                    <Menu as="div" class="relative">
+                      <MenuButton
+                        class="inline-flex items-center justify-center w-8 h-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 text-neutral-600 dark:text-gray-400 focus:outline-none"
+                      >
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          class="h-4 w-4"
+                          viewBox="0 0 24 24"
+                          fill="currentColor"
+                        >
+                          <circle cx="12" cy="5" r="1.5" />
+                          <circle cx="12" cy="12" r="1.5" />
+                          <circle cx="12" cy="19" r="1.5" />
+                        </svg>
+                      </MenuButton>
+                      <transition
+                        enter-active-class="transition ease-out duration-100"
+                        enter-from-class="opacity-0 scale-95"
+                        enter-to-class="opacity-100 scale-100"
+                        leave-active-class="transition ease-in duration-75"
+                        leave-from-class="opacity-100 scale-100"
+                        leave-to-class="opacity-0 scale-95"
+                      >
+                        <MenuItems
+                          :class="[
+                            'absolute z-[100] bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl shadow-lg p-2 w-32',
+                            index >= applications.length - 2
+                              ? 'bottom-full right-0 mb-2'
+                              : 'top-full right-0 -mt-2',
+                          ]"
+                        >
+                          <MenuItem>
+                            <button
+                              @click="withdrawApplication(application.id)"
+                              class="flex w-full items-center gap-2 text-left px-3 py-2 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-700 rounded-lg"
                             >
-                              <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                stroke-width="2"
-                                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
-                              ></path>
-                            </svg>
-                            Withdraw
-                          </button>
-                        </MenuItem>
-                      </div>
-                    </MenuItems>
-                  </Menu>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div v-if="applications.length === 0" class="text-center py-12">
-          <p class="text-muted">
-            No applications yet. Start by applying to some jobs!
-          </p>
-        </div>
+                              <Trash2 class="w-4 h-4" /> Withdraw
+                            </button>
+                          </MenuItem>
+                        </MenuItems>
+                      </transition>
+                    </Menu>
+                  </div>
+                </td>
+              </tr>
+            </template>
+          </tbody>
+        </table>
       </div>
 
       <!-- Ticket Creation Modal -->
@@ -161,6 +189,7 @@
 import { useApplicationStore } from '../stores/applicationStore';
 import { useTicketStore } from '../stores/ticketStore';
 import { Menu, MenuButton, MenuItems, MenuItem } from '@headlessui/vue';
+import { Trash2 } from 'lucide-vue-next';
 
 export default {
   name: 'DashboardView',
@@ -169,6 +198,7 @@ export default {
     MenuButton,
     MenuItems,
     MenuItem,
+    Trash2,
   },
   data() {
     return {
@@ -190,15 +220,15 @@ export default {
     statusClasses(status) {
       switch (status) {
         case 'Pending':
-          return 'badge bg-yellow-100 text-yellow-800';
+          return 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200';
         case 'Under Review':
-          return 'badge bg-blue-100 text-blue-800';
+          return 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200';
         case 'Accepted':
-          return 'badge bg-green-100 text-green-800';
+          return 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200';
         case 'Rejected':
-          return 'badge bg-red-100 text-red-800';
+          return 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200';
         default:
-          return 'badge bg-gray-100 text-gray-800';
+          return 'bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200';
       }
     },
     withdrawApplication(applicationId) {

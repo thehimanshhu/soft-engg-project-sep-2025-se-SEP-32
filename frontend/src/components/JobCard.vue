@@ -6,13 +6,11 @@
     >
       <div>
         <h2
-          class="text-lg font-semibold text-gray-700 dark:text-white mb-1"
+          class="text-lg font-semibold text-gray-700 dark:text-white mb-1 font-display tracking-tight"
         >
           {{ job.title }}
         </h2>
-        <p
-          class="text-sm text-gray-500 dark:text-gray-400 mb-1 font-medium"
-        >
+        <p class="text-sm text-gray-500 dark:text-gray-400 mb-1 font-medium">
           {{ job.company }}
         </p>
         <p class="text-xs text-gray-500 dark:text-gray-500 mb-4">
@@ -29,9 +27,7 @@
       <div
         class="flex items-center border-t border-gray-100 dark:border-gray-700 pt-4 mt-auto"
       >
-        <span
-          class="text-sm text-gray-600 dark:text-gray-400 font-medium"
-        >
+        <span class="text-sm text-gray-600 dark:text-gray-400 font-medium">
           {{ formatSalary(job.salary) }}
         </span>
         <ChevronRight
@@ -48,18 +44,18 @@ import { formatSalary } from '@/utils/formatters';
 
 export default {
   name: 'JobCard',
-components: {
-  ChevronRight,
-},
-props: {
-  job: {
-  type: Object,
-required: true,
-},
-},
-emits: ['view-details'],
-methods: {
-  formatSalary,
-},
+  components: {
+    ChevronRight,
+  },
+  props: {
+    job: {
+      type: Object,
+      required: true,
+    },
+  },
+  emits: ['view-details'],
+  methods: {
+    formatSalary,
+  },
 };
 </script>

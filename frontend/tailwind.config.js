@@ -25,10 +25,10 @@ module.exports = {
         black: '#111111',
       },
       fontFamily: {
-        sans: ['Inter', 'sans-serif'],
+        sans: ['Inter Tight', 'sans-serif'],
         display: ['Inter Tight', 'sans-serif'],
         brand: ['Figtree', 'sans-serif'],
-        mono: ['MD IO', 'IBM Plex Mono', 'monospace'],
+        mono: ['IBM Plex Mono', 'monospace'],
       },
       fontFeatureSettings: {
         ss01: true,

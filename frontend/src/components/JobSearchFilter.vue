@@ -16,11 +16,11 @@
     <div class="sm:w-40 relative" v-if="isHR">
       <Listbox v-model="statusFilter">
         <ListboxButton
-          class="input flex items-center justify-between rounded-full focus:bg-gray-100 dark:focus:bg-gray-800 transition-colors duration-150"
+          class="input flex items-center justify-between rounded-full focus:bg-gray-100 text-neutral-700 dark:focus:bg-gray-800 transition-colors duration-150"
         >
           {{
             statusFilter === 'all'
-              ? 'All Status'
+              ? 'All'
               : statusFilter.charAt(0).toUpperCase() + statusFilter.slice(1)
           }}
           <svg
