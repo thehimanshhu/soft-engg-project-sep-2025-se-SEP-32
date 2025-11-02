@@ -94,8 +94,9 @@
         <!-- Actions -->
         <div class="flex gap-3 mt-10">
           <button
+            v-if="!authStore.isHR"
             @click="applyToJob(job)"
-            :disabled="authStore.isHR || isApplied(job.id)"
+            :disabled="isApplied(job.id)"
             class="btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {{
