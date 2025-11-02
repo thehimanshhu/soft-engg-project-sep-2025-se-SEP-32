@@ -13,7 +13,7 @@
         v-else
         class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
       >
-        <h1 class="heading-1">Manage Job Postings</h1>
+        <h1 class="heading-1">Job Postings</h1>
         <button
           @click="openCreateModal"
           class="btn-primary flex items-center whitespace-nowrap"

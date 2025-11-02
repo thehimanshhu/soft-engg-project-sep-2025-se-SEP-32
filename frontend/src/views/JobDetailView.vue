@@ -1,7 +1,6 @@
 <template>
   <div class="bg-background-light dark:bg-background-dark min-h-screen">
     <div
-      v-if="authStore.isLoggedIn"
       class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-8"
     >
       <!-- Back Button -->
@@ -90,7 +89,7 @@
       <!-- Action Buttons -->
       <div class="flex justify-start gap-3 mt-6">
         <button
-          v-if="!authStore.isHR"
+          v-if="authStore.isLoggedIn && !authStore.isHR"
           @click="applyToJob(job)"
           :disabled="isApplied(job.id)"
           class="btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
@@ -124,14 +123,6 @@ import jobsData from '@/assets/jobs.json';
 
 export default {
   name: 'JobDetailView',
-  beforeRouteEnter(to, from, next) {
-    const authStore = useAuthStore();
-    if (!authStore.isLoggedIn) {
-      next('/login');
-    } else {
-      next();
-    }
-  },
   computed: {
     authStore() {
       return useAuthStore();

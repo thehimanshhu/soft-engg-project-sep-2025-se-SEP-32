@@ -38,7 +38,8 @@
         v-if="
           !authStore.isLoggedIn &&
           route.name !== 'Login' &&
-          route.name !== 'Register'
+          route.name !== 'Register' &&
+          route.name !== 'JobDetail'
         "
         @toggle-sidebar="sidebarStore.setOpen(!sidebarStore.open)"
       />

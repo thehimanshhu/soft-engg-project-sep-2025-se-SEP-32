@@ -121,7 +121,8 @@ router.beforeEach((to, from, next) => {
       if (
         applicantRoutes.includes(to.path) ||
         publicRoutes.includes(to.path) ||
-        to.path === '/profile'
+        to.path === '/profile' ||
+        to.path.startsWith('/jobs/')
       ) {
         next();
         return;

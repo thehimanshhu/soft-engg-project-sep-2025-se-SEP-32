@@ -3,9 +3,9 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-8">
       <div class="flex justify-between items-center mb-8">
         <h1 class="heading-1">Dashboard</h1>
-        <button @click="$router.push('/jobs')" class="btn-primary">
+        <!-- <button @click="$router.push('/jobs')" class="btn-primary">
           Manage Jobs
-        </button>
+        </button> -->
       </div>
 
       <!-- Statistics Section -->
@@ -66,10 +66,10 @@
       <!-- Recent Applications -->
       <h2 class="heading-2 mb-6">Recent Applications</h2>
       <div
-        class="bg-white dark:bg-gray-800 rounded-2xl border border-neutral-100 dark:border-neutral-800 overflow-hidden"
+        class="bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-600 overflow-hidden"
       >
         <table class="w-full border-collapse">
-          <thead>
+          <thead class="bg-gray-50 border-b border-gray-200 dark:bg-gray-700">
             <tr>
               <th
                 class="px-6 py-3 text-left text-xs font-medium text-neutral-500 dark:text-gray-300"
@@ -79,12 +79,7 @@
               <th
                 class="px-6 py-3 text-left text-xs font-medium text-neutral-500 dark:text-gray-300"
               >
-                Job Title
-              </th>
-              <th
-                class="px-6 py-3 text-left text-xs font-medium text-neutral-500 dark:text-gray-300"
-              >
-                Company
+                Title
               </th>
               <th
                 class="px-6 py-3 text-left text-xs font-medium text-neutral-500 dark:text-gray-300"
@@ -98,12 +93,14 @@
               </th>
             </tr>
           </thead>
-          <tbody class="bg-white dark:bg-gray-800">
+          <tbody
+            class="bg-white dark:bg-gray-800 divide-y divide-gray-100 dark:divide-gray-700"
+          >
             <template v-if="recentApplications.length === 0">
-              <tr>
+              <tr class="h-[360px]">
                 <td
                   colspan="5"
-                  class="px-6 py-12 text-center text-neutral-600 dark:text-gray-400"
+                  class="text-center text-neutral-600 dark:text-gray-400 align-middle"
                 >
                   No recent applications
                 </td>
@@ -113,32 +110,35 @@
               <tr
                 v-for="application in recentApplications"
                 :key="application.id"
-                class="hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer transition-colors duration-75"
+                class="hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer transition-colors duration-75 h-[56px]"
               >
                 <td
-                  class="px-6 py-4 text-sm font-medium text-neutral-700 dark:text-white"
+                  class="px-6 py-3 text-sm font-medium text-neutral-700 dark:text-white truncate hover:link"
                 >
                   {{ application.applicantName }}
                 </td>
                 <td
-                  class="px-6 py-4 text-sm text-neutral-600 dark:text-gray-300"
+                  class="px-6 py-3 text-sm text-neutral-600 dark:text-gray-300"
                 >
                   {{ application.jobTitle }}
                 </td>
                 <td
-                  class="px-6 py-4 text-sm text-neutral-600 dark:text-gray-300"
-                >
-                  {{ application.company }}
-                </td>
-                <td
-                  class="px-6 py-4 text-sm text-neutral-600 dark:text-gray-300"
+                  class="px-6 py-3 text-sm text-neutral-600 dark:text-gray-300"
                 >
                   {{ formatDate(application.appliedDate) }}
                 </td>
-                <td class="px-6 py-4 text-sm">
+                <td class="px-6 py-3 text-sm">
                   <span
-                    :class="getStatusClass(application.status)"
-                    class="badge"
+                    :class="[
+                      'inline-flex px-2 py-1 text-xs font-medium rounded-full',
+                      application.status === 'Accepted'
+                        ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200'
+                        : application.status === 'Rejected'
+                        ? 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200'
+                        : application.status === 'Under Review'
+                        ? 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200'
+                        : 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200',
+                    ]"
                   >
                     {{ application.status }}
                   </span>
@@ -153,6 +153,8 @@
 </template>
 
 <script>
+import recentApplications from '@/assets/recentApplications.json';
+
 export default {
   name: 'HRDashboardView',
   data() {
@@ -163,51 +165,12 @@ export default {
         pendingReviews: 8,
         activeCandidates: 15,
       },
-      recentApplications: [
-        {
-          id: 1,
-          applicantName: 'John Doe',
-          jobTitle: 'Frontend Developer',
-          company: 'Infosys',
-          appliedDate: '2024-01-15',
-          status: 'Under Review',
-        },
-        {
-          id: 2,
-          applicantName: 'Jane Smith',
-          jobTitle: 'Backend Engineer',
-          company: 'TCS',
-          appliedDate: '2024-01-14',
-          status: 'Pending',
-        },
-        {
-          id: 3,
-          applicantName: 'Bob Johnson',
-          jobTitle: 'Full Stack Developer',
-          company: 'Wipro',
-          appliedDate: '2024-01-13',
-          status: 'Accepted',
-        },
-      ],
+      recentApplications,
     };
   },
   methods: {
     formatDate(dateString) {
       return new Date(dateString).toLocaleDateString();
-    },
-    getStatusClass(status) {
-      switch (status) {
-        case 'Accepted':
-          return 'badge bg-green-100 text-green-800';
-        case 'Rejected':
-          return 'badge bg-red-100 text-red-800';
-        case 'Under Review':
-          return 'badge bg-blue-100 text-blue-800';
-        case 'Pending':
-          return 'badge bg-yellow-100 text-yellow-800';
-        default:
-          return 'badge bg-gray-100 text-gray-800';
-      }
     },
   },
 };
