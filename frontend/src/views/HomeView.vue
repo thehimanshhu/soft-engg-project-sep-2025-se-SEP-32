@@ -11,10 +11,9 @@
       class="absolute right-0 bottom-1/4 h-96 w-96 bg-indigo-200 rounded-full opacity-50 filter blur-3xl animate-blob animation-delay-4000"
     ></div>
     <div
-      class="relative flex h-auto min-h-screen w-full flex-col group/design-root overflow-x-hidden"
+      class="relative flex h-auto min-h-screen w-full flex-col group/design-root overflow-x-hidden pt-16"
     >
       <div class="layout-container flex h-full grow flex-col">
-        <AppHeader />
         <main class="flex-1 flex">
           <section class="w-full flex flex-col justify-center items-center">
             <div
@@ -79,13 +78,12 @@
 </template>
 
 <script>
-import AppHeader from '../components/AppHeader.vue';
+// import App from '@/App.vue';
 import { ArrowRight } from 'lucide-vue-next';
 
 export default {
   name: 'HomeView',
   components: {
-    AppHeader,
     ArrowRight,
   },
   methods: {

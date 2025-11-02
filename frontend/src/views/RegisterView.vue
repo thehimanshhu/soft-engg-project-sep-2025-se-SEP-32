@@ -106,7 +106,7 @@
           />
           <label
             for="terms"
-            class="ml-2 block text-sm text-gray-900 dark:text-gray-300"
+            class="ml-2 block text-sm text-gray-700 dark:text-gray-300"
           >
             I agree to the
             <a href="#" class="text-primary hover:text-primary/80"
@@ -167,7 +167,7 @@
               @click="registerWithGoogle"
               :disabled="googleLoading"
               type="button"
-              class="btn-secondary w-full flex justify-center items-center"
+              class="btn-secondary bg-white w-full flex justify-center items-center"
             >
               <template v-if="googleLoading">
                 <svg

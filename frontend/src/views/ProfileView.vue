@@ -1,7 +1,6 @@
 <template>
   <div class="bg-background-light dark:bg-background-dark min-h-screen">
-    <AppHeader />
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-8">
       <h1 class="heading-1 mb-6">
       {{ authStore.isHR ? 'Profile' : 'Profile Settings' }}
       </h1>
@@ -78,14 +77,10 @@
 </template>
 
 <script>
-import AppHeader from '../components/AppHeader.vue';
 import { useAuthStore } from '../stores/authStore';
 
 export default {
   name: 'ProfileView',
-  components: {
-    AppHeader,
-  },
   computed: {
     authStore() {
       return useAuthStore();

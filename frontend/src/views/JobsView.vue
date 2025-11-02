@@ -1,13 +1,18 @@
 <template>
   <div class="bg-background-light dark:bg-background-dark min-h-screen">
-    <AppHeader />
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <h1 v-if="!authStore.isHR" class="heading-1 mb-6">Find Your Dream Job</h1>
+    <div
+      :class="[
+        'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8',
+        !authStore.isLoggedIn ? 'pt-16' : 'pt-5',
+      ]"
+    >
+      <h1 v-if="!authStore.isHR" class="heading-1 mb-6">Jobs</h1>
       <h1 v-else class="heading-1 mb-6">Manage Job Postings</h1>
 
       <!-- HR Create Button -->
       <div v-if="authStore.isHR" class="mb-6">
-        <button @click="openCreateModal" class="btn-primary">
+        <button @click="openCreateModal" class="btn-primary flex items-center">
+          <Plus class="w-4 h-4 mr-2" />
           Create New Job
         </button>
       </div>
@@ -30,43 +35,47 @@
         <div
           v-for="job in filteredJobs"
           :key="job.id"
-          class="flex flex-col justify-between bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-6 transition-all duration-200 h-full hover:border-gray-300 hover:bg-gray-50 dark:hover:bg-gray-750"
+          class="card flex flex-col justify-between h-full min-h-[250px] group"
         >
-          <div>
-            <h2
-              class="text-lg font-semibold text-gray-900 dark:text-white mb-1"
-            >
-              {{ job.title }}
-            </h2>
-            <p
-              class="text-sm text-gray-600 dark:text-gray-400 mb-1 font-medium"
-            >
-              {{ job.company }}
-            </p>
-            <p class="text-xs text-gray-500 dark:text-gray-500 mb-4">
-              {{ job.location }}
-            </p>
-
-            <p
-              class="text-sm text-gray-700 dark:text-gray-300 leading-relaxed mb-6 line-clamp-3"
-            >
-              {{ job.description }}
-            </p>
-          </div>
-
-          <div
-            class="flex justify-between items-center border-t border-gray-100 dark:border-gray-700 pt-4 mt-auto"
+          <button
+            @click="viewJobDetails(job)"
+            class="w-full h-full text-left focus:outline-none"
           >
-            <span class="text-base font-semibold text-primary">
-              {{ formatSalary(job.salary) }}
-            </span>
-            <button
-              @click="viewJobDetails(job)"
-              class="btn-secondary hover:border-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+            <div>
+              <h2
+                class="text-lg font-semibold text-gray-700 dark:text-white mb-1"
+              >
+                {{ job.title }}
+              </h2>
+              <p
+                class="text-sm text-gray-500 dark:text-gray-400 mb-1 font-medium"
+              >
+                {{ job.company }}
+              </p>
+              <p class="text-xs text-gray-500 dark:text-gray-500 mb-4">
+                {{ job.location }}
+              </p>
+
+              <p
+                class="text-sm text-gray-700 dark:text-gray-300 leading-relaxed mb-6 line-clamp-3"
+              >
+                {{ job.description }}
+              </p>
+            </div>
+
+            <div
+              class="flex items-center border-t border-gray-100 dark:border-gray-700 pt-4 mt-auto"
             >
-              View Details
-            </button>
-          </div>
+              <span
+                class="text-sm text-gray-600 dark:text-gray-400 font-medium"
+              >
+                {{ formatSalary(job.salary) }}
+              </span>
+              <ChevronRight
+                class="w-4 h-4 text-gray-400 ml-auto opacity-0 group-hover:opacity-100 transition-opacity"
+              />
+            </div>
+          </button>
         </div>
       </div>
 
@@ -163,17 +172,18 @@
                     leave-to-class="transform opacity-0 scale-95"
                   >
                     <MenuItems
-                      :class="
+                      :class="[
+                        'absolute right-0 z-10 w-32 border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 focus:outline-none shadow-lg rounded-2xl transition-all p-2',
                         index >= filteredJobs.length - 2
-                          ? 'absolute right-0 bottom-full mb-2 w-32 origin-bottom-right rounded-md border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 focus:outline-none px-2 py-1 shadow-sm'
-                          : 'absolute right-0 z-10 mt-2 w-32 origin-top-right rounded-md border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 focus:outline-none px-2 py-1 shadow-sm'
-                      "
+                          ? 'bottom-full origin-bottom-right'
+                          : ' origin-top-right ',
+                      ]"
                     >
-                      <div class="py-1">
+                      <div class="">
                         <MenuItem>
                           <button
                             @click="editJob(job)"
-                            class="flex w-full items-center gap-2 text-left px-2 py-2 text-sm text-grey-600 dark:text-grey-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-md font-display"
+                            class="flex w-full items-center gap-2 text-left px-2 py-2 text-sm text-neutral-600 dark:text-grey-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-xl"
                           >
                             <Pencil class="w-4 h-4" />
                             Edit
@@ -182,7 +192,7 @@
                         <MenuItem>
                           <button
                             @click="deleteJob(job.id)"
-                            class="flex w-full items-center gap-2 text-left px-2 py-2 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-700 rounded-md font-display"
+                            class="flex w-full items-center gap-2 text-left px-2 py-2 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-700 rounded-xl"
                           >
                             <Trash2 class="w-4 h-4" />
 
@@ -218,50 +228,59 @@
       <div
         v-if="selectedJob"
         @click.self="selectedJob = null"
-        class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50"
+        class="fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm flex items-center justify-center z-50"
         role="dialog"
         aria-modal="true"
         aria-labelledby="modal-title"
       >
         <div
           @click.stop
-          class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 max-w-2xl w-full mx-4 flex flex-col max-h-[90vh]"
+          class="bg-gray-50 dark:bg-gray-900 rounded-2xl max-w-2xl w-full mx-4 flex flex-col max-h-[90vh] border border-gray-200 dark:border-gray-700"
         >
-          <div class="p-6 overflow-y-auto flex-1">
+          <div class="p-8 overflow-y-auto flex-1">
             <h2
               id="modal-title"
-              class="text-2xl font-bold text-gray-900 dark:text-white mb-4 font-display leading-extra-tight tracking-extra-tight"
+              class="text-xl font-bold text-gray-900 dark:text-white mb-8 font-display leading-extra-tight tracking-extra-tight"
             >
               {{ selectedJob.title }}
             </h2>
-            <p class="text-gray-600 dark:text-gray-400 mb-2 font-sans">
-              {{ selectedJob.company }} - {{ selectedJob.location }}
-            </p>
-            <p class="text-lg font-semibold text-primary mb-4 font-sans">
-              {{ formatSalary(selectedJob.salary) }}
-            </p>
+            <hr class="mb-8 border-gray-200 dark:border-gray-700" />
+            <div class="flex flex-col gap-4 mb-8">
+              <div class="text-gray-600 dark:text-gray-400 font-sans text-sm">
+                {{ selectedJob.company }} • {{ selectedJob.location }}
+              </div>
+              <div
+                class="text-base font-semibold text-gray-700 dark:text-gray-300 font-sans"
+              >
+                {{ formatSalary(selectedJob.salary) }}
+              </div>
+            </div>
+            <hr class="mb-8 border-gray-200 dark:border-gray-700" />
             <h3
-              class="text-lg font-semibold text-gray-900 dark:text-white mb-2 font-display leading-extra-tight tracking-extra-tight"
+              class="text-base font-semibold text-gray-900 dark:text-white mb-6 font-display leading-extra-tight tracking-extra-tight"
             >
               Job Description
             </h3>
             <p
-              class="text-gray-700 dark:text-gray-300 mb-4 font-sans leading-relaxed"
+              class="text-gray-700 dark:text-gray-300 mb-8 font-sans leading-relaxed text-sm"
             >
               {{ selectedJob.description }}
             </p>
+            <hr class="mb-8 border-gray-200 dark:border-gray-700" />
             <h3
-              class="text-lg font-semibold text-gray-900 dark:text-white mb-2 font-display leading-extra-tight tracking-extra-tight"
+              class="text-base font-semibold text-gray-900 dark:text-white mb-6 font-display leading-extra-tight tracking-extra-tight"
             >
               Requirements
             </h3>
-            <ul
-              class="list-disc list-inside text-gray-700 dark:text-gray-300 mb-6 font-sans"
-            >
-              <li v-for="req in selectedJob.requirements" :key="req">
+            <div class="flex flex-wrap gap-2 mb-8">
+              <span
+                v-for="req in selectedJob.requirements"
+                :key="req"
+                class="bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 px-3 py-1 rounded-full text-sm font-sans"
+              >
                 {{ req }}
-              </li>
-            </ul>
+              </span>
+            </div>
           </div>
           <div
             class="p-6 border-t border-gray-200 dark:border-gray-700 flex justify-end gap-4"
@@ -291,7 +310,7 @@
       >
         <div
           @click.stop
-          class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto"
+          class="bg-gray-50 dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700 max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto"
         >
           <div class="p-6">
             <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">
@@ -461,22 +480,22 @@
 </template>
 
 <script>
-import AppHeader from '../components/AppHeader.vue';
 import { useApplicationStore } from '../stores/applicationStore';
 import { useAuthStore } from '../stores/authStore';
 import { Menu, MenuButton, MenuItems, MenuItem } from '@headlessui/vue';
-import { Pencil, Trash2 } from 'lucide-vue-next';
+import { Pencil, Trash2, Plus, ChevronRight } from 'lucide-vue-next';
 
 export default {
   name: 'JobsView',
   components: {
-    AppHeader,
     Menu,
     MenuButton,
     MenuItems,
     MenuItem,
     Pencil,
     Trash2,
+    Plus,
+    ChevronRight,
   },
   computed: {
     authStore() {
@@ -790,8 +809,8 @@ If you are passionate about technology and want to make an impact, we encourage 
           const n = parseInt(s.replace(/[^\d]/g, ''), 10);
           if (isNaN(n)) return s.trim();
           if (n >= 100000)
-            return (n / 100000).toFixed(n % 100000 === 0 ? 0 : 1) + 'L';
-          return s.trim();
+            return '₹' + (n / 100000).toFixed(n % 100000 === 0 ? 0 : 1) + 'L';
+          return '₹' + n;
         })
         .join(' - ');
     },

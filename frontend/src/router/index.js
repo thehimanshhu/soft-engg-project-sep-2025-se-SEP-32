@@ -97,10 +97,10 @@ router.beforeEach((to, from, next) => {
     return;
   }
 
-  // If logged in and trying to access login/register, redirect to appropriate dashboard
+  // If logged in and trying to access login/register or home, redirect to appropriate dashboard
   if (
     authStore.isLoggedIn &&
-    (to.path === '/login' || to.path === '/register')
+    (to.path === '/login' || to.path === '/register' || to.path === '/')
   ) {
     if (authStore.isHR) next('/hr-dashboard');
     else if (authStore.isSupport) next('/support-dashboard');
@@ -111,7 +111,7 @@ router.beforeEach((to, from, next) => {
   // For authenticated routes
   if (authStore.isLoggedIn) {
     // Applicants can access applicant routes and public routes
-    if (authStore.role === 'applicant') {
+    if (authStore.role === 'Applicant') {
       if (
         applicantRoutes.includes(to.path) ||
         publicRoutes.includes(to.path) ||

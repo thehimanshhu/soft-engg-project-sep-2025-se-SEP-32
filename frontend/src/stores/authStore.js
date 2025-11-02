@@ -5,7 +5,7 @@ export const useAuthStore = defineStore('authStore', {
   state: () => ({
     isLoggedIn: JSON.parse(localStorage.getItem('auth_isLoggedIn')) || false,
     hasProfile: JSON.parse(localStorage.getItem('auth_hasProfile')) || false,
-    role: localStorage.getItem('auth_role') || 'applicant',
+    role: localStorage.getItem('auth_role') || 'Applicant',
     user: JSON.parse(localStorage.getItem('auth_user')) || {
       name: '',
       email: '',
@@ -18,18 +18,24 @@ export const useAuthStore = defineStore('authStore', {
   getters: {
     userInitials: (state) => {
       if (state.user.name) {
-        return state.user.name.split(' ').map(n => n[0]).join('').toUpperCase();
+        return state.user.name
+          .split(' ')
+          .map((n) => n[0])
+          .join('')
+          .toUpperCase();
       }
       return 'U';
     },
-    isSupport: (state) => state.role === 'support',
-    isHR: (state) => state.role === 'hr',
+    isSupport: (state) => state.role === 'Support',
+    isHR: (state) => state.role === 'HR',
   },
   actions: {
-    login(user) {
+    login(user, role = 'Applicant') {
       this.isLoggedIn = true;
+      this.role = role;
       this.user = { ...this.user, ...user };
       localStorage.setItem('auth_isLoggedIn', 'true');
+      localStorage.setItem('auth_role', role);
       localStorage.setItem('auth_user', JSON.stringify(this.user));
     },
     setProfile(profile) {
@@ -45,7 +51,7 @@ export const useAuthStore = defineStore('authStore', {
     logout() {
       this.isLoggedIn = false;
       this.hasProfile = false;
-      this.role = 'applicant';
+      this.role = 'Applicant';
       this.user = {
         name: '',
         email: '',

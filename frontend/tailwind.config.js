@@ -6,14 +6,32 @@ module.exports = {
     extend: {
       colors: {
         primary: '#2563eb',
-        'background-light': '#fcfcfc',
-        'background-dark': '#161616',
-        accent: '#f8f9fa',
+        'background-light': '#ffffff',
+        'background-dark': '#1a1a1a',
+        accent: '#f9f9f9',
+        gray: {
+          50: '#fafafa',
+          100: '#f0f0f0',
+          200: '#ebebeb',
+          300: '#dadada',
+          400: '#bcbcbc',
+          500: '#9e9e9e',
+          600: '#6f6f6f',
+          700: '#4b4b4b',
+          800: '#2e2e2e',
+          900: '#1a1a1a',
+        },
+        white: '#ffffff',
+        black: '#111111',
       },
       fontFamily: {
         sans: ['Inter', 'sans-serif'],
-        display: ['Plus Jakarta Sans', 'sans-serif'],
-        brand: ['Plus Jakarta Sans', 'sans-serif'],
+        display: ['Inter Tight', 'sans-serif'],
+        brand: ['Figtree', 'sans-serif'],
+        mono: ['MD IO', 'IBM Plex Mono', 'monospace'],
+      },
+      fontFeatureSettings: {
+        ss01: true,
       },
       lineHeight: {
         'extra-tight': '1.1',
@@ -22,7 +40,7 @@ module.exports = {
         'extra-tight': '-0.02em',
       },
       borderRadius: {
-        DEFAULT: '0.25rem',
+        DEFAULT: '0.375rem',
         lg: '0.5rem',
         xl: '0.75rem',
         full: '9999px',
@@ -48,33 +66,36 @@ module.exports = {
   plugins: [
     function ({ addComponents }) {
       addComponents({
+        '.btn-base': {
+          '@apply h-10 px-4 text-sm font-medium font-display rounded-full transition-colors duration-150 focus:outline-none':
+            {},
+        },
         '.btn-primary': {
-          '@apply rounded-lg bg-blue-600 px-4 py-2 h-10 text-sm font-semibold font-display text-white shadow-sm hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 dark:focus:ring-offset-gray-800':
+          '@apply btn-base bg-primary text-white dark:bg-gray-100 dark:text-gray-900 hover:bg-blue-800 dark:hover:bg-gray-200 focus:ring-1 focus:ring-gray-400/40':
             {},
         },
         '.btn-secondary': {
-          '@apply rounded-lg border border-gray-200 dark:border-gray-700 px-4 py-2 h-10 text-sm font-semibold font-display text-gray-900 dark:text-white hover:bg-gray-50 dark:hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-2 dark:focus:ring-offset-gray-800':
+          '@apply btn-base border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 focus:ring-1 focus:ring-gray-400/40':
             {},
         },
         '.input': {
-          '@apply w-full px-3 py-2 border border-gray-200 dark:border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent bg-white dark:bg-gray-800 text-gray-900 dark:text-white':
+          '@apply w-full h-10 px-3 text-sm rounded-full bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 text-gray-900 dark:text-gray-100 placeholder-gray-400 border border-transparent focus:outline-none focus:border-gray-600 focus:ring-1 focus:ring-gray-600 dark:focus:border-gray-500 dark:focus:ring-gray-500':
             {},
         },
         '.textarea': {
-          '@apply w-full px-3 py-2 border border-gray-200 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent bg-white dark:bg-gray-800 text-gray-900 dark:text-white':
+          '@apply w-full px-3 py-2 text-sm rounded-md bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 text-gray-900 dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-300/60 transition-all duration-200':
+            {},
+        },
+        '.heading-1, .heading-2, .heading-3': {
+          '@apply text-gray-700 dark:text-gray-200 font-display tracking-extra-tight':
             {},
         },
         '.heading-1': {
-          '@apply text-3xl font-extrabold text-gray-900 dark:text-white font-display leading-extra-tight tracking-extra-tight':
-            {},
+          '@apply text-3xl font-semibold leading-extra-tight': {},
         },
-        '.heading-2': {
-          '@apply text-2xl font-semibold text-gray-700 dark:text-gray-300 font-display':
-            {},
-        },
-        '.heading-3': {
-          '@apply text-xl font-semibold text-gray-900 dark:text-white mb-6': {},
-        },
+        '.heading-2': { '@apply text-2xl font-medium': {} },
+        '.heading-3': { '@apply text-xl font-medium mb-4': {} },
+
         '.text-body': {
           '@apply text-gray-600 dark:text-gray-400 font-sans leading-relaxed':
             {},
@@ -83,14 +104,15 @@ module.exports = {
           '@apply text-gray-500 dark:text-gray-400': {},
         },
         '.card': {
-          '@apply bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-6':
+          '@apply bg-gray-100 dark:bg-gray-700 rounded-2xl p-6 hover:bg-gray-200 dark:hover:bg-gray-800 transition-colors duration-200':
             {},
         },
         '.badge': {
           '@apply px-2 py-1 text-xs rounded-full': {},
         },
         '.link': {
-          '@apply text-primary hover:text-primary/80': {},
+          '@apply underline decoration-gray-400/60 hover:decoration-gray-700 text-gray-800 dark:text-gray-200 hover:text-gray-900 dark:hover:text-gray-100 transition-colors duration-150':
+            {},
         },
       });
     },

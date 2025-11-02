@@ -1,22 +1,22 @@
 <template>
   <header
-    class="sticky top-0 z-10 backdrop-blur-sm bg-white/10 dark:bg-gray-900/70"
+    class="fixed top-0 left-0 right-0 z-10 bg-transparent backdrop-blur-sm"
   >
     <div
       class="flex items-center justify-between h-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 select-none subpixel-antialiased"
     >
-      <div class="relative inline-flex items-center gap-2 overflow-visible">
+      <div class="flex items-center gap-2">
         <button
-          v-if="hasMobileMenuItems"
-          ref="mobileMenuButton"
-          @click="toggleMobileMenu"
-          class="sm:hidden flex items-center justify-center w-8 h-8 hover:bg-white dark:hover:bg-gray-800 rounded-full transition-colors"
+          @click="$emit('toggle-sidebar')"
+          class="md:hidden flex items-center justify-center w-8 h-8 hover:bg-white dark:hover:bg-gray-800 rounded-full transition-all duration-200"
         >
-          <Menu class="w-5 h-5 text-gray-600" />
+          <MenuIcon
+            class="w-5 h-5 text-gray-400 hover:text-gray-700 transition-colors duration-200"
+          />
         </button>
         <router-link to="/" class="flex items-center">
           <svg
-            class="w-5 h-5 mr-1 overflow-visible"
+            class="w-6 h-6 mr-2 overflow-visible"
             viewBox="0 0 1000 1000"
             xmlns="http://www.w3.org/2000/svg"
             fill="none"
@@ -29,88 +29,18 @@
             />
           </svg>
           <span
-            class="hidden sm:inline text-2xl font-semibold text-black font-brand leading-none tracking-extra-tight overflow-visible relative -[1px]"
-            >Genhire</span
+            class="opacity-0 sm:opacity-100 text-2xl text-black/90 font-brand leading-none tracking-ultra-tight overflow-visible relative -top-[3px] transition-opacity duration-300"
+            ><span class="font-normal text-black/60">gen</span
+            ><span class="font-semibold">hire</span></span
           >
         </router-link>
-        <div
-          v-if="hasMobileMenuItems"
-          ref="mobileMenu"
-          v-show="mobileMenuOpen"
-          @click.stop
-          class="absolute top-full left-0 mt-2 w-48 bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 z-50 p-2"
-        >
-          <router-link
-            v-if="
-              authStore.isLoggedIn && !authStore.isSupport && !authStore.isHR
-            "
-            to="/dashboard"
-            @click="mobileMenuOpen = false"
-            class="flex items-center gap-2 px-2 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 font-medium font-display rounded-md"
-          >
-            <!-- <LayoutDashboard class="w-4 h-4" /> -->
-            Dashboard
-          </router-link>
-          <router-link
-            v-if="authStore.isHR"
-            to="/hr-dashboard"
-            @click="mobileMenuOpen = false"
-            class="flex items-center gap-2 px-2 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 font-medium font-display rounded-md"
-          >
-            <!-- <LayoutDashboard class="w-4 h-4" /> -->
-            Dashboard
-          </router-link>
-          <router-link
-            v-if="authStore.isLoggedIn && !authStore.isSupport"
-            to="/jobs"
-            @click="mobileMenuOpen = false"
-            class="flex items-center gap-2 px-2 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 font-medium font-display rounded-md"
-          >
-            Jobs
-          </router-link>
-          <router-link
-            v-if="authStore.isSupport"
-            to="/support-dashboard"
-            @click="mobileMenuOpen = false"
-            class="flex items-center gap-2 px-2 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 font-medium font-display rounded-md"
-          >
-            <LayoutDashboard class="w-4 h-4" />
-            Support Dashboard
-          </router-link>
-        </div>
       </div>
-      <nav class="hidden md:flex items-center gap-8">
-        <router-link
-          v-if="authStore.isLoggedIn && !authStore.isSupport && !authStore.isHR"
-          class="text-sm font-medium leading-normal hover:text-primary dark:hover:text-primary font-display"
-          to="/dashboard"
-          >Dashboard</router-link
-        >
-        <router-link
-          v-if="authStore.isHR"
-          class="text-sm font-medium leading-normal hover:text-primary dark:hover:text-primary font-display"
-          to="/hr-dashboard"
-          >Dashboard</router-link
-        >
-        <router-link
-          v-if="authStore.isLoggedIn && !authStore.isSupport"
-          class="text-sm font-medium leading-normal hover:text-primary dark:hover:text-primary font-display"
-          to="/jobs"
-          >Jobs</router-link
-        >
-        <router-link
-          v-if="authStore.isSupport"
-          class="text-sm font-medium leading-normal hover:text-primary dark:hover:text-primary font-display"
-          to="/support-dashboard"
-          >Support Dashboard</router-link
-        >
-      </nav>
       <div v-if="!authStore.isLoggedIn" class="flex items-center gap-2">
         <router-link
           to="/login"
-          class="btn-secondary bg-white/30 h-10 flex items-center justify-center whitespace-nowrap px-4"
+          class="btn-secondary bg-white/30 h-10 flex items-center font-medium justify-center whitespace-nowrap px-4"
         >
-          Log In
+          Sign In
         </router-link>
         <!-- <router-link
           to="/register"
@@ -124,76 +54,63 @@
           </span>
         </router-link> -->
       </div>
-      <div v-else class="relative">
-        <button
-          ref="dropdownButton"
-          @click="toggleDropdown"
-          class="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-white dark:hover:bg-gray-800 transition-colors"
-        >
-          <div
-            class="w-8 h-8 bg-primary text-white rounded-full flex items-center justify-center text-sm font-bold"
+      <div v-else class="flex items-center gap-2">
+        <Menu as="div" class="relative">
+          <MenuButton
+            class="flex items-center gap-2 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors m-2 p-2"
           >
-            {{ authStore.userInitials }}
-          </div>
-          <ChevronDown class="w-4 h-4 text-gray-600 dark:text-gray-400" />
-        </button>
-        <div
-          ref="dropdown"
-          v-show="dropdownOpen"
-          @click.stop
-          class="absolute right-0 mt-2 w-40 bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 z-50 p-2"
-        >
-          <router-link
-            v-if="!authStore.isSupport && !authStore.isHR"
-            to="/dashboard"
-            @click="dropdownOpen = false"
-            class="flex items-center gap-2 px-2 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 font-medium font-display rounded-md"
+            <div
+              class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-sm font-bold text-white"
+            >
+              {{ authStore.userInitials }}
+            </div>
+            <ChevronDown
+              class="w-4 h-4 text-neutral-600 dark:text-neutral-400"
+            />
+          </MenuButton>
+
+          <transition
+            enter-active-class="transition duration-100 ease-out"
+            enter-from-class="scale-95 opacity-0"
+            enter-to-class="scale-100 opacity-100"
+            leave-active-class="transition duration-75 ease-in"
+            leave-from-class="scale-100 opacity-100"
+            leave-to-class="scale-95 opacity-0"
           >
-            <LayoutDashboard class="w-4 h-4" />
-            Dashboard
-          </router-link>
-          <router-link
-            v-if="authStore.isHR"
-            to="/hr-dashboard"
-            @click="dropdownOpen = false"
-            class="flex items-center gap-2 px-2 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 font-medium font-display rounded-md"
-          >
-            <LayoutDashboard class="w-4 h-4" />
-            Dashboard
-          </router-link>
-          <router-link
-            v-if="!authStore.isSupport"
-            :to="
-              authStore.isHR
-                ? '/profile'
-                : authStore.hasProfile
-                ? '/profile'
-                : '/profile-setup'
-            "
-            @click="dropdownOpen = false"
-            class="flex items-center gap-2 px-2 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 font-medium font-display rounded-md"
-          >
-            <User class="w-4 h-4" />
-            Profile
-          </router-link>
-          <router-link
-            v-if="authStore.isSupport"
-            to="/support-dashboard"
-            @click="dropdownOpen = false"
-            class="flex items-center gap-2 px-2 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 font-medium font-display rounded-md"
-          >
-            <LayoutDashboard class="w-4 h-4" />
-            Dashboard
-          </router-link>
-          <div class="my-1 border-t border-gray-200 dark:border-gray-700"></div>
-          <button
-            @click="logout"
-            class="flex items-center gap-2 w-full text-left px-2 py-2 text-sm text-red-700 dark:text-red-300 hover:bg-red-50 dark:hover:bg-red-900 font-medium font-display rounded-md"
-          >
-            <LogOut class="w-4 h-4" />
-            Logout
-          </button>
-        </div>
+            <MenuItems
+              class="absolute right-0 mt-2 w-40 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 rounded-lg shadow-lg py-1.5 z-50 p-2"
+            >
+              <MenuItem v-slot="{ active }">
+                <router-link
+                  to="/profile"
+                  :class="[
+                    'flex items-center gap-3 px-3 py-2 text-sm rounded-md',
+                    active
+                      ? 'bg-neutral-100 dark:bg-neutral-800'
+                      : 'text-neutral-700 dark:text-neutral-300',
+                  ]"
+                >
+                  <User class="w-4 h-4" />
+                  <span>Profile</span>
+                </router-link>
+              </MenuItem>
+              <MenuItem v-slot="{ active }">
+                <button
+                  @click="logout"
+                  :class="[
+                    'flex items-center w-full gap-3 px-3 py-2 text-sm rounded-md',
+                    active
+                      ? 'bg-red-50 dark:bg-red-900/20'
+                      : 'text-red-600 dark:text-red-400',
+                  ]"
+                >
+                  <LogOut class="w-4 h-4" />
+                  <span>Logout</span>
+                </button>
+              </MenuItem>
+            </MenuItems>
+          </transition>
+        </Menu>
       </div>
     </div>
   </header>
@@ -201,78 +118,35 @@
 
 <script>
 import { useAuthStore } from '../stores/authStore';
-import {
-  User,
-  LogOut,
-  ChevronDown,
-  LayoutDashboard,
-  Menu,
-} from 'lucide-vue-next';
+import { Menu, MenuButton, MenuItems, MenuItem } from '@headlessui/vue';
+import { Menu as MenuIcon, User, LogOut, ChevronDown } from 'lucide-vue-next';
 
 export default {
   name: 'AppHeader',
   components: {
+    Menu,
+    MenuButton,
+    MenuItems,
+    MenuItem,
+    MenuIcon,
     User,
     LogOut,
     ChevronDown,
-    LayoutDashboard,
-    Menu,
   },
-  data() {
-    return {
-      dropdownOpen: false,
-      mobileMenuOpen: false,
-    };
-  },
+  emits: ['toggle-sidebar'],
+
   computed: {
     authStore() {
       return useAuthStore();
     },
-    hasMobileMenuItems() {
-      return (
-        (this.authStore.isLoggedIn && !this.authStore.isSupport && !this.authStore.isHR) ||
-        this.authStore.isHR ||
-        (this.authStore.isLoggedIn && !this.authStore.isSupport) ||
-        this.authStore.isSupport
-      );
-    },
-  },
-  mounted() {
-    document.addEventListener('click', this.handleClickOutside);
-  },
-  beforeUnmount() {
-    document.removeEventListener('click', this.handleClickOutside);
   },
   methods: {
-    toggleDropdown() {
-      this.dropdownOpen = !this.dropdownOpen;
-    },
-    toggleMobileMenu() {
-      this.mobileMenuOpen = !this.mobileMenuOpen;
-    },
-    handleClickOutside(event) {
-      if (
-        this.dropdownOpen &&
-        this.$refs.dropdown &&
-        !this.$refs.dropdown.contains(event.target) &&
-        !this.$refs.dropdownButton.contains(event.target)
-      ) {
-        this.dropdownOpen = false;
-      }
-      if (
-        this.mobileMenuOpen &&
-        this.$refs.mobileMenu &&
-        !this.$refs.mobileMenu.contains(event.target) &&
-        !this.$refs.mobileMenuButton.contains(event.target)
-      ) {
-        this.mobileMenuOpen = false;
-      }
-    },
     logout() {
       this.authStore.logout();
-      this.dropdownOpen = false;
       this.$router.push('/');
     },
   },
 };
 </script>
+
+<style scoped></style>

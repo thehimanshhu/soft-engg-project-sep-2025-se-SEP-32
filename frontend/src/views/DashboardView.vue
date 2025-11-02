@@ -1,7 +1,6 @@
 <template>
   <div class="bg-background-light dark:bg-background-dark min-h-screen">
-    <AppHeader />
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-8">
       <div class="flex justify-between items-center mb-8">
         <h1 class="heading-1">Application Dashboard</h1>
         <button @click="showTicketModal = true" class="btn-primary">
@@ -141,7 +140,6 @@
 </template>
 
 <script>
-import AppHeader from '../components/AppHeader.vue';
 import { useApplicationStore } from '../stores/applicationStore';
 import { useTicketStore } from '../stores/ticketStore';
 import { Menu, MenuButton, MenuItems, MenuItem } from '@headlessui/vue';
@@ -149,7 +147,6 @@ import { Menu, MenuButton, MenuItems, MenuItem } from '@headlessui/vue';
 export default {
   name: 'DashboardView',
   components: {
-    AppHeader,
     Menu,
     MenuButton,
     MenuItems,

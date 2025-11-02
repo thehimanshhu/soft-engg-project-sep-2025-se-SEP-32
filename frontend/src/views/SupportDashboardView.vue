@@ -1,7 +1,6 @@
 <template>
   <div class="bg-background-light dark:bg-background-dark min-h-screen">
-    <AppHeader />
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-8">
       <h1 class="heading-1 mb-6">Support Dashboard</h1>
 
       <div class="grid md:grid-cols-3 gap-6 mb-8">
@@ -67,14 +66,10 @@
 </template>
 
 <script>
-import AppHeader from '../components/AppHeader.vue';
 import { useTicketStore } from '../stores/ticketStore';
 
 export default {
   name: 'SupportDashboardView',
-  components: {
-    AppHeader,
-  },
   computed: {
     totalTickets() {
       return this.ticketStore.getTickets.length;

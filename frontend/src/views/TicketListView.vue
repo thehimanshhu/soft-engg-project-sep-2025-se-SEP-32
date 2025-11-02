@@ -1,7 +1,6 @@
 <template>
   <div class="bg-background-light dark:bg-background-dark min-h-screen">
-    <AppHeader />
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-8">
       <div class="flex justify-between items-center mb-6">
         <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
           All Tickets
@@ -162,14 +161,10 @@
 </template>
 
 <script>
-import AppHeader from '../components/AppHeader.vue';
 import { useTicketStore } from '../stores/ticketStore';
 
 export default {
   name: 'TicketListView',
-  components: {
-    AppHeader,
-  },
   data() {
     return {
       statusFilter: '',

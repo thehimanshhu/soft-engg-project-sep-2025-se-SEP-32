@@ -1,7 +1,6 @@
 <template>
   <div class="bg-background-light dark:bg-background-dark min-h-screen">
-    <AppHeader />
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-8">
       <div class="flex justify-between items-center mb-8">
         <h1 class="heading-1">HR Dashboard</h1>
         <button @click="$router.push('/jobs')" class="btn-primary">
@@ -77,13 +76,8 @@
 </template>
 
 <script>
-import AppHeader from '../components/AppHeader.vue';
-
 export default {
   name: 'HRDashboardView',
-  components: {
-    AppHeader,
-  },
   data() {
     return {
       stats: {

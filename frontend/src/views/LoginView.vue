@@ -19,7 +19,7 @@
             />
           </svg>
         </router-link>
-        <h2 class="mt-6 text-center heading-1">Sign in</h2>
+        <h2 class="mt-6 text-center heading-1">Welcome back</h2>
         <p class="mt-4 text-center text-sm text-body">
           Or
           <router-link to="/register" class="font-medium link">
@@ -34,11 +34,11 @@
       >
         <div class="space-y-4">
           <div>
-            <label
+            <!-- <label
               for="email"
               class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
               >Email address</label
-            >
+            > -->
             <input
               id="email"
               type="email"
@@ -49,11 +49,11 @@
             />
           </div>
           <div>
-            <label
+            <!-- <label
               for="password"
               class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
               >Password</label
-            >
+            > -->
             <input
               id="password"
               type="password"
@@ -75,7 +75,7 @@
             />
             <label
               for="remember-me"
-              class="ml-2 block text-sm text-gray-900 dark:text-gray-300"
+              class="ml-2 block text-sm text-gray-700 dark:text-gray-300"
               >Remember me</label
             >
           </div>
@@ -138,7 +138,7 @@
             <button
               @click="loginWithGoogle"
               :disabled="googleLoading"
-              class="btn-secondary w-full flex justify-center items-center"
+              class="btn-secondary bg-white w-full flex justify-center items-center"
             >
               <template v-if="googleLoading">
                 <svg
@@ -210,12 +210,12 @@
         <div class="flex flex-col gap-1">
           <button
             @click="
-              selectedRole = 'applicant';
+              selectedRole = 'Applicant';
               showRoleSelector = false;
             "
             :class="[
               'px-3 py-2 rounded-lg text-sm font-medium transition-colors text-left',
-              selectedRole === 'applicant'
+              selectedRole === 'Applicant'
                 ? 'bg-primary text-white'
                 : 'hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300',
             ]"
@@ -224,12 +224,12 @@
           </button>
           <button
             @click="
-              selectedRole = 'hr';
+              selectedRole = 'HR';
               showRoleSelector = false;
             "
             :class="[
               'px-3 py-2 rounded-lg text-sm font-medium transition-colors text-left',
-              selectedRole === 'hr'
+              selectedRole === 'HR'
                 ? 'bg-primary text-white'
                 : 'hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300',
             ]"
@@ -238,12 +238,12 @@
           </button>
           <button
             @click="
-              selectedRole = 'support';
+              selectedRole = 'Support';
               showRoleSelector = false;
             "
             :class="[
               'px-3 py-2 rounded-lg text-sm font-medium transition-colors text-left',
-              selectedRole === 'support'
+              selectedRole === 'Support'
                 ? 'bg-primary text-white'
                 : 'hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300',
             ]"
@@ -269,7 +269,7 @@ export default {
     return {
       email: '',
       password: '',
-      selectedRole: 'hr',
+      selectedRole: 'HR',
       showRoleSelector: false,
       loading: false,
       googleLoading: false,
@@ -279,9 +279,9 @@ export default {
     _handleLoginSuccess(authStore) {
       authStore.setRole(this.selectedRole);
 
-      if (this.selectedRole === 'support') {
+      if (this.selectedRole === 'Support') {
         this.$router.push('/support-dashboard');
-      } else if (this.selectedRole === 'hr') {
+      } else if (this.selectedRole === 'HR') {
         this.$router.push('/jobs');
       } else {
         this.$router.push('/profile-setup');
@@ -294,9 +294,9 @@ export default {
 
       setTimeout(() => {
         const name =
-          this.selectedRole === 'support'
+          this.selectedRole === 'Support'
             ? 'Support Agent'
-            : this.selectedRole === 'hr'
+            : this.selectedRole === 'HR'
             ? 'HR Manager'
             : 'Google User';
 
@@ -315,9 +315,9 @@ export default {
         const authStore = useAuthStore();
         authStore.login({
           name:
-            this.selectedRole === 'support'
+            this.selectedRole === 'Support'
               ? 'Support Agent'
-              : this.selectedRole === 'hr'
+              : this.selectedRole === 'HR'
               ? 'HR Manager'
               : 'Applicant',
           email: this.email,

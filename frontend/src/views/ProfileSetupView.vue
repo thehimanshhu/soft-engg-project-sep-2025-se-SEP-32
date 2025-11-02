@@ -1,7 +1,6 @@
 <template>
   <div class="bg-background-light dark:bg-background-dark min-h-screen">
-    <AppHeader />
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-8">
       <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-6">
         Complete Your Profile
       </h1>
@@ -156,14 +155,12 @@
 </template>
 
 <script>
-import AppHeader from '../components/AppHeader.vue';
 import { FilePlus as DocumentAddIcon, CheckCircle } from 'lucide-vue-next';
 import { useAuthStore } from '../stores/authStore';
 
 export default {
   name: 'ProfileSetupView',
   components: {
-    AppHeader,
     DocumentAddIcon,
     CheckCircle,
   },
