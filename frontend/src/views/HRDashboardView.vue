@@ -1,75 +1,152 @@
 <template>
   <div class="bg-background-light dark:bg-background-dark min-h-screen">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-8">
       <div class="flex justify-between items-center mb-8">
-        <h1 class="heading-1">HR Dashboard</h1>
+        <h1 class="heading-1">Dashboard</h1>
         <button @click="$router.push('/jobs')" class="btn-primary">
           Manage Jobs
         </button>
       </div>
 
       <!-- Statistics Section -->
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-        <div class="card">
-          <div class="text-center">
-            <p class="text-2xl font-bold text-gray-900 dark:text-white mb-1">{{ stats.totalJobs }}</p>
-            <p class="text-muted">Total Jobs</p>
-          </div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-8 mt-8 mb-8">
+        <div
+          class="card flex flex-col justify-between rounded-3xl px-8 pt-10 pb-6"
+        >
+          <p
+            class="text-7xl sm:text-7xl font-semibold tracking-[-0.03em] text-gray-700 dark:text-white leading-none font-display"
+          >
+            {{ stats.totalJobs }}
+          </p>
+          <p class="mt-4 text-sm text-gray-500 dark:text-gray-400">
+            total jobs
+          </p>
         </div>
 
-        <div class="card">
-          <div class="text-center">
-            <p class="text-2xl font-bold text-gray-900 dark:text-white mb-1">{{ stats.totalApplications }}</p>
-            <p class="text-muted">Total Applications</p>
-          </div>
+        <div
+          class="card flex flex-col justify-between rounded-3xl px-8 pt-10 pb-6"
+        >
+          <p
+            class="text-6xl sm:text-7xl font-semibold tracking-[-0.03em] text-gray-700 dark:text-white leading-none font-display"
+          >
+            {{ stats.totalApplications }}
+          </p>
+          <p class="mt-4 text-sm text-gray-500 dark:text-gray-400">
+            total applications
+          </p>
         </div>
 
-        <div class="card">
-          <div class="text-center">
-            <p class="text-2xl font-bold text-gray-900 dark:text-white mb-1">{{ stats.pendingReviews }}</p>
-            <p class="text-muted">Pending Reviews</p>
-          </div>
+        <div
+          class="card flex flex-col justify-between rounded-3xl px-8 pt-10 pb-6"
+        >
+          <p
+            class="text-6xl sm:text-7xl font-semibold tracking-[-0.03em] text-gray-700 dark:text-white leading-none font-display"
+          >
+            {{ stats.pendingReviews }}
+          </p>
+          <p class="mt-4 text-sm text-gray-500 dark:text-gray-400">
+            pending reviews
+          </p>
         </div>
 
-        <div class="card">
-          <div class="text-center">
-            <p class="text-2xl font-bold text-gray-900 dark:text-white mb-1">{{ stats.activeCandidates }}</p>
-            <p class="text-muted">Active Candidates</p>
-          </div>
+        <div
+          class="card flex flex-col justify-between rounded-3xl px-8 pt-10 pb-6"
+        >
+          <p
+            class="text-6xl sm:text-7xl font-semibold tracking-[-0.03em] text-gray-700 dark:text-white leading-none font-display"
+          >
+            {{ stats.activeCandidates }}
+          </p>
+          <p class="mt-4 text-sm text-gray-500 dark:text-gray-400">
+            active candidates
+          </p>
         </div>
       </div>
 
       <!-- Recent Applications -->
-      <div class="card">
-        <h2 class="heading-2 mb-6">Recent Applications</h2>
-        <div class="space-y-4">
-          <div
-            v-for="application in recentApplications"
-            :key="application.id"
-            class="flex items-center justify-between p-4 bg-accent dark:bg-gray-700 rounded-lg"
-          >
-            <div>
-              <p class="font-medium text-gray-900 dark:text-white">
-                {{ application.applicantName }}
-              </p>
-              <p class="text-body">
-                {{ application.jobTitle }} at {{ application.company }}
-              </p>
-              <p class="text-muted text-xs">
-                {{ formatDate(application.appliedDate) }}
-              </p>
-            </div>
-            <span
-              :class="getStatusClass(application.status)"
-              class="badge"
-            >
-              {{ application.status }}
-            </span>
-          </div>
-        </div>
-        <div v-if="recentApplications.length === 0" class="text-center py-12">
-          <p class="text-muted">No recent applications</p>
-        </div>
+      <h2 class="heading-2 mb-6">Recent Applications</h2>
+      <div
+        class="bg-white dark:bg-gray-800 rounded-2xl border border-neutral-100 dark:border-neutral-800 overflow-hidden"
+      >
+        <table class="w-full border-collapse">
+          <thead>
+            <tr>
+              <th
+                class="px-6 py-3 text-left text-xs font-medium text-neutral-500 dark:text-gray-300"
+              >
+                Applicant Name
+              </th>
+              <th
+                class="px-6 py-3 text-left text-xs font-medium text-neutral-500 dark:text-gray-300"
+              >
+                Job Title
+              </th>
+              <th
+                class="px-6 py-3 text-left text-xs font-medium text-neutral-500 dark:text-gray-300"
+              >
+                Company
+              </th>
+              <th
+                class="px-6 py-3 text-left text-xs font-medium text-neutral-500 dark:text-gray-300"
+              >
+                Applied Date
+              </th>
+              <th
+                class="px-6 py-3 text-left text-xs font-medium text-neutral-500 dark:text-gray-300"
+              >
+                Status
+              </th>
+            </tr>
+          </thead>
+          <tbody class="bg-white dark:bg-gray-800">
+            <template v-if="recentApplications.length === 0">
+              <tr>
+                <td
+                  colspan="5"
+                  class="px-6 py-12 text-center text-neutral-600 dark:text-gray-400"
+                >
+                  No recent applications
+                </td>
+              </tr>
+            </template>
+            <template v-else>
+              <tr
+                v-for="application in recentApplications"
+                :key="application.id"
+                class="hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer transition-colors duration-75"
+              >
+                <td
+                  class="px-6 py-4 text-sm font-medium text-neutral-700 dark:text-white"
+                >
+                  {{ application.applicantName }}
+                </td>
+                <td
+                  class="px-6 py-4 text-sm text-neutral-600 dark:text-gray-300"
+                >
+                  {{ application.jobTitle }}
+                </td>
+                <td
+                  class="px-6 py-4 text-sm text-neutral-600 dark:text-gray-300"
+                >
+                  {{ application.company }}
+                </td>
+                <td
+                  class="px-6 py-4 text-sm text-neutral-600 dark:text-gray-300"
+                >
+                  {{ formatDate(application.appliedDate) }}
+                </td>
+                <td class="px-6 py-4 text-sm">
+                  <span
+                    :class="getStatusClass(application.status)"
+                    class="badge"
+                  >
+                    {{ application.status }}
+                  </span>
+                </td>
+              </tr>
+            </template>
+          </tbody>
+        </table>
       </div>
     </div>
   </div>

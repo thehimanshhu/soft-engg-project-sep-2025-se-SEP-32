@@ -2,6 +2,7 @@ import { createRouter, createWebHistory } from 'vue-router';
 import { useAuthStore } from '@/stores/authStore';
 import HomeView from '@/views/HomeView.vue';
 import JobsView from '@/views/JobsView.vue';
+import JobDetailView from '@/views/JobDetailView.vue';
 import LoginView from '@/views/LoginView.vue';
 import RegisterView from '@/views/RegisterView.vue';
 import ProfileSetupView from '@/views/ProfileSetupView.vue';
@@ -23,6 +24,11 @@ const routes = [
     path: '/jobs',
     name: 'Jobs',
     component: JobsView,
+  },
+  {
+    path: '/jobs/:id',
+    name: 'JobDetail',
+    component: JobDetailView,
   },
   {
     path: '/login',
@@ -91,8 +97,8 @@ router.beforeEach((to, from, next) => {
   const applicantRoutes = ['/dashboard', '/profile', '/profile-setup'];
   const supportRoutes = ['/support-dashboard', '/support/tickets'];
 
-  // If not logged in, only allow public routes
-  if (!authStore.isLoggedIn && !publicRoutes.includes(to.path)) {
+  // If not logged in, only allow public routes and job details
+  if (!authStore.isLoggedIn && !publicRoutes.includes(to.path) && !to.path.startsWith('/jobs/')) {
     next('/login');
     return;
   }
@@ -129,7 +135,7 @@ router.beforeEach((to, from, next) => {
     if (authStore.role === 'hr') {
       if (
         to.path === '/hr-dashboard' ||
-        to.path === '/jobs' ||
+        to.path.startsWith('/jobs/') ||
         publicRoutes.includes(to.path)
       ) {
         next();
