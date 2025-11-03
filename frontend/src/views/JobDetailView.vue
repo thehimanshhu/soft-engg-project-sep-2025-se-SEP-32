@@ -5,10 +5,7 @@
   >
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-12">
       <!-- Back Button -->
-      <button
-      @click="goBack"
-      class="btn-secondary mb-6 flex items-center"
-      >
+      <button @click="goBack" class="btn-secondary mb-6 flex items-center">
         <svg
           class="w-4 h-4 mr-2"
           fill="none"
@@ -98,18 +95,18 @@
         <div class="flex gap-3 mt-10">
           <button
             v-if="!authStore.isHR"
-            @click="applyToJob(job)"
-            :disabled="isApplied(job.id)"
+            @click="startInterview(job)"
+            :disabled="isInterviewed(job.id)"
             class="btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {{
               !authStore.isLoggedIn
-                ? 'Login to Apply'
+                ? 'Login to Start Interview'
                 : !authStore.hasProfile
-                ? 'Complete Profile to Apply'
-                : isApplied(job.id)
-                ? 'Already Applied'
-                : 'Apply Now'
+                ? 'Complete Profile to Start Interview'
+                : isInterviewed(job.id)
+                ? 'Interview Completed'
+                : 'Apply'
             }}
           </button>
 
@@ -156,17 +153,35 @@ export default {
         return applicationStore.isApplied(jobId);
       };
     },
+    isInterviewed() {
+      return (jobId) => {
+        const applicationStore = useApplicationStore();
+        return applicationStore.applications.some(
+          (app) =>
+            app.job.id === jobId &&
+            (app.status === 'Accepted' || app.status === 'Rejected')
+        );
+      };
+    },
   },
   methods: {
-    applyToJob(job) {
+    startInterview(job) {
       const authStore = useAuthStore();
       if (!authStore.isLoggedIn) return this.$router.push('/login');
       if (!authStore.hasProfile) return this.$router.push('/profile-setup');
       const appStore = useApplicationStore();
-      appStore.addApplication(job);
+      if (!appStore.isApplied(job.id)) {
+        appStore.addApplication(job);
+      }
+      appStore.startInterview(
+        appStore.applications.find((app) => app.job.id === job.id)?.id
+      );
+      this.$router.push(`/interview/${job.id}`);
     },
     goBack() {
-      const backRoute = this.$route.path.startsWith('/explore') ? '/explore' : '/jobs';
+      const backRoute = this.$route.path.startsWith('/explore')
+        ? '/explore'
+        : '/jobs';
       this.$router.push(backRoute);
     },
     editJob() {

@@ -13,6 +13,8 @@ import SupportDashboardView from '@/views/SupportDashboardView.vue';
 import HRDashboardView from '@/views/HRDashboardView.vue';
 import TicketListView from '@/views/TicketListView.vue';
 import TicketDetailView from '@/views/TicketDetailView.vue';
+import InterviewView from '@/views/InterviewView.vue';
+import InterviewResultsView from '@/views/InterviewResultsView.vue';
 import NotFoundView from '@/views/NotFoundView.vue';
 
 const routes = [
@@ -88,6 +90,17 @@ const routes = [
     component: TicketDetailView,
   },
   {
+    path: '/interview/:jobId',
+    name: 'Interview',
+    component: InterviewView,
+    meta: { hideSidebar: true },
+  },
+  {
+    path: '/interview/results/:applicationId',
+    name: 'InterviewResults',
+    component: InterviewResultsView,
+  },
+  {
     path: '/:pathMatch(.*)*',
     name: 'NotFound',
     component: NotFoundView,
@@ -106,7 +119,7 @@ router.beforeEach((to, from, next) => {
   const publicRoutes = ['/', '/jobs', '/explore', '/login', '/register'];
 
   // Routes requiring authentication
-  const applicantRoutes = ['/home', '/profile', '/profile-setup'];
+  const applicantRoutes = ['/home', '/profile', '/profile-setup', '/interview', '/interview/results'];
   const supportRoutes = ['/support-dashboard', '/support/tickets'];
 
   // If not logged in, only allow public routes and job details
@@ -136,10 +149,12 @@ router.beforeEach((to, from, next) => {
     // Applicants can access applicant routes and public routes
     if (authStore.role === 'Applicant') {
       if (
-        applicantRoutes.includes(to.path) ||
+        applicantRoutes.some((route) => to.path.startsWith(route)) ||
         publicRoutes.includes(to.path) ||
         to.path === '/profile' ||
-        to.path.startsWith('/explore/')
+        to.path.startsWith('/explore/') ||
+        to.path.startsWith('/interview/') ||
+        to.path.startsWith('/interview/results/')
       ) {
         next();
         return;

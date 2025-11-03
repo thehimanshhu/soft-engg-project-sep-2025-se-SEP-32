@@ -8,7 +8,7 @@
 
 
     <AppSidebar
-      v-if="authStore.isLoggedIn && route.name !== 'Landing'"
+      v-if="authStore.isLoggedIn && route.name !== 'Landing' && !$route.meta.hideSidebar"
       :sidebar-open="sidebarStore.open"
       @update:sidebar-open="sidebarStore.setOpen"
       :collapsed="sidebarStore.collapsed"
@@ -17,7 +17,7 @@
     <main
       :class="[
         'flex-1 h-screen overflow-y-auto transition-[margin,width] duration-300 ease-in-out',
-        authStore.isLoggedIn && route.name !== 'Landing' && sidebarVisible
+        authStore.isLoggedIn && route.name !== 'Landing' && sidebarVisible && !$route.meta.hideSidebar
           ? sidebarStore.collapsed
             ? 'md:ml-16'
             : 'md:ml-64'
@@ -26,7 +26,7 @@
     >
       <!-- TODO: Implement proper mobile sidebar with menu button and dimmed backdrop -->
       <button
-        v-if="authStore.isLoggedIn && route.name !== 'Landing'"
+        v-if="authStore.isLoggedIn && route.name !== 'Landing' && !$route.meta.hideSidebar"
         @click="sidebarStore.setOpen(true)"
         :class="[
           'fixed top-3.5 left-4 z-50 p-2 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 rounded-md shadow',

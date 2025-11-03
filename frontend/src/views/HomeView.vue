@@ -65,119 +65,120 @@
 
         <TabPanels>
           <TabPanel>
-            <!-- Applications List -->
-            <div v-if="applications.length === 0" class="text-center py-16">
-              <Briefcase
-                class="w-12 h-12 text-gray-400 mx-auto mb-4"
-                :stroke-width="2.25"
-              />
-              <h3
-                class="text-lg font-medium text-gray-900 dark:text-white mb-2"
-              >
-                No applications yet
-              </h3>
-              <p class="text-sm text-gray-500 dark:text-gray-400">
-                Start by applying to some jobs.
-              </p>
-            </div>
-            <ul v-else class="space-y-4">
-              <li v-for="(application, index) in applications" :key="application.id">
-                <ApplicationCard :application="application">
-                  <template #actions>
-                    <div class="relative" @click.stop>
+          <!-- Applications List -->
+          <div v-if="applications.length === 0" class="text-center py-16">
+          <Briefcase
+          class="w-12 h-12 text-gray-400 mx-auto mb-4"
+          :stroke-width="2.25"
+          />
+          <h3
+          class="text-lg font-medium text-gray-900 dark:text-white mb-2"
+          >
+          No applications yet
+          </h3>
+          <p class="text-sm text-gray-500 dark:text-gray-400">
+          Start by applying to some jobs.
+          </p>
+          </div>
+          <div v-else class="bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-600 overflow-hidden">
+          <table class="w-full">
+          <thead class="bg-gray-50 dark:bg-gray-700">
+          <tr>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Job Title</th>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Location</th>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Status</th>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Applied Date</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider"></th>
+            </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+                  <tr v-for="(application, index) in applications" :key="application.id" @click="$router.push('/explore/' + application.job.id)" class="hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer">
+                    <td class="px-6 py-4 text-sm font-medium text-gray-900 dark:text-white"><router-link :to="'/explore/' + application.job.id" class="link">{{ application.job.title }}</router-link></td>
+                    <td class="px-6 py-4 text-sm text-gray-600 dark:text-gray-400">{{ application.job.location }}</td>
+                    <td class="px-6 py-4 text-sm text-gray-600 dark:text-gray-400">{{ application.status }}</td>
+                    <td class="px-6 py-4 text-sm text-gray-600 dark:text-gray-400">{{ application.appliedDate }}</td>
+                    <td class="px-6 py-4 text-sm" @click.stop>
                       <Menu as="div" class="relative">
-                        <MenuButton
-                          class="inline-flex items-center justify-center w-8 h-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 text-neutral-600 dark:text-gray-400 focus:outline-none"
-                        >
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            class="h-4 w-4"
-                            viewBox="0 0 24 24"
-                            fill="currentColor"
-                          >
+                        <MenuButton class="inline-flex items-center justify-center w-8 h-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 text-neutral-600 dark:text-gray-400 focus:outline-none">
+                          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor">
                             <circle cx="12" cy="5" r="1.5" />
                             <circle cx="12" cy="12" r="1.5" />
                             <circle cx="12" cy="19" r="1.5" />
                           </svg>
                         </MenuButton>
-                        <transition
-                          enter-active-class="transition ease-out duration-100"
-                          enter-from-class="opacity-0 scale-95"
-                          enter-to-class="opacity-100 scale-100"
-                          leave-active-class="transition ease-in duration-75"
-                          leave-from-class="opacity-100 scale-100"
-                          leave-to-class="opacity-0 scale-95"
-                        >
-                          <MenuItems
-                            :class="[
-                              'absolute z-[100] bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl shadow-lg p-2 w-40',
-                              index >= applications.length - 2
-                                ? 'bottom-full left-0 mb-2'
-                                : 'top-full left-0 -mt-2',
-                            ]"
-                          >
+                        <transition enter-active-class="transition ease-out duration-100" enter-from-class="opacity-0 scale-95" enter-to-class="opacity-100 scale-100" leave-active-class="transition ease-in duration-75" leave-from-class="opacity-100 scale-100" leave-to-class="opacity-0 scale-95">
+                          <MenuItems :class="['absolute z-[100] bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl p-2 w-40', index >= applications.length - 2 ? 'bottom-full right-0 mb-2' : 'top-full right-0 -mt-2']">
                             <MenuItem v-if="application.status === 'Applied'">
-                              <button
-                                @click="startInterview(application.id)"
-                                class="flex w-full items-center gap-2 text-left px-3 py-2 text-sm text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-700 rounded-lg"
-                              >
+                              <button @click="startInterview(application.id)" class="flex w-full items-center gap-2 text-left px-3 py-2 text-sm text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-700 rounded-lg">
                                 Start Interview
                               </button>
                             </MenuItem>
                             <MenuItem v-if="application.status === 'Under Review'">
-                              <button
-                                @click="completeInterview(application.id, 'Accepted')"
-                                class="flex w-full items-center gap-2 text-left px-3 py-2 text-sm text-green-600 dark:text-green-400 hover:bg-green-50 dark:hover:bg-green-700 rounded-lg"
-                              >
+                              <button @click="completeInterview(application.id, 'Accepted')" class="flex w-full items-center gap-2 text-left px-3 py-2 text-sm text-green-600 dark:text-green-400 hover:bg-green-50 dark:hover:bg-green-700 rounded-lg">
                                 Accept
                               </button>
                             </MenuItem>
                             <MenuItem v-if="application.status === 'Under Review'">
-                              <button
-                                @click="completeInterview(application.id, 'Rejected')"
-                                class="flex w-full items-center gap-2 text-left px-3 py-2 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-700 rounded-lg"
-                              >
+                              <button @click="completeInterview(application.id, 'Rejected')" class="flex w-full items-center gap-2 text-left px-3 py-2 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-700 rounded-lg">
                                 Reject
                               </button>
                             </MenuItem>
                             <MenuItem>
-                              <button
-                                @click="withdrawApplication(application.id)"
-                                class="flex w-full items-center gap-2 text-left px-3 py-2 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-700 rounded-lg"
-                              >
+                              <button @click="withdrawApplication(application.id)" class="flex w-full items-center gap-2 text-left px-3 py-2 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-700 rounded-lg">
                                 <Trash2 class="w-4 h-4" /> Withdraw
                               </button>
                             </MenuItem>
                           </MenuItems>
                         </transition>
                       </Menu>
-                    </div>
-                  </template>
-                </ApplicationCard>
-              </li>
-            </ul>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
           </TabPanel>
           <TabPanel>
-            <!-- Offers List -->
-            <div v-if="offers.length === 0" class="text-center py-16">
-              <Handshake
-                class="w-12 h-12 text-gray-400 mx-auto mb-4"
-                :stroke-width="2.25"
-              />
-              <h3
-                class="text-lg font-medium text-gray-900 dark:text-white mb-2"
-              >
-                No offers yet
-              </h3>
-              <p class="text-sm text-gray-500 dark:text-gray-400">
-                Your offers will show up here.
-              </p>
+          <!-- Offers List -->
+          <div v-if="offers.length === 0" class="text-center py-16">
+          <Handshake
+          class="w-12 h-12 text-gray-400 mx-auto mb-4"
+          :stroke-width="2.25"
+          />
+          <h3
+          class="text-lg font-medium text-gray-900 dark:text-white mb-2"
+          >
+          No offers yet
+          </h3>
+          <p class="text-sm text-gray-500 dark:text-gray-400">
+          Your offers will show up here.
+          </p>
+          </div>
+          <div v-else class="bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-600 overflow-hidden">
+          <table class="w-full">
+          <thead class="bg-gray-50 dark:bg-gray-700">
+          <tr>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Job Title</th>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Location</th>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">CTC</th>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Offer Date</th>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Contact</th>
+          </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+                  <tr v-for="application in offers" :key="application.id" @click="$router.push('/explore/' + application.job.id)" class="hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer">
+                    <td class="px-6 py-4 text-sm font-medium text-gray-900 dark:text-white"><router-link :to="'/explore/' + application.job.id" class="link">{{ application.job.title }}</router-link></td>
+                    <td class="px-6 py-4 text-sm text-gray-600 dark:text-gray-400">{{ application.job.location }}</td>
+                    <td class="px-6 py-4 text-sm text-gray-600 dark:text-gray-400">{{ application.ctc }}</td>
+                    <td class="px-6 py-4 text-sm text-gray-600 dark:text-gray-400">{{ application.offerDate }}</td>
+                    <td class="px-6 py-4 text-sm" @click.stop>
+                      <button @click="contactHR(application)" class="p-2 text-gray-600 dark:text-gray-400 hover:text-primary rounded-lg transition-colors">
+                        <Mail class="w-4 h-4" />
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
-            <ul v-else class="space-y-4">
-            <li v-for="application in offers" :key="application.id">
-            <ApplicationCard :application="application" />
-            </li>
-            </ul>
           </TabPanel>
           <TabPanel>
             <!-- Interviews List -->
@@ -195,66 +196,52 @@
                 All your interviews will be visible here.
               </p>
             </div>
-            <ul v-else class="space-y-4">
-              <li v-for="(application, index) in interviews" :key="application.id">
-                <ApplicationCard :application="application">
-                  <template #actions>
-                    <div class="relative" @click.stop>
-                      <Menu as="div" class="relative">
-                        <MenuButton
-                          class="inline-flex items-center justify-center w-8 h-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 text-neutral-600 dark:text-gray-400 focus:outline-none"
-                        >
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            class="h-4 w-4"
-                            viewBox="0 0 24 24"
-                            fill="currentColor"
-                          >
-                            <circle cx="12" cy="5" r="1.5" />
-                            <circle cx="12" cy="12" r="1.5" />
-                            <circle cx="12" cy="19" r="1.5" />
-                          </svg>
-                        </MenuButton>
-                        <transition
-                          enter-active-class="transition ease-out duration-100"
-                          enter-from-class="opacity-0 scale-95"
-                          enter-to-class="opacity-100 scale-100"
-                          leave-active-class="transition ease-in duration-75"
-                          leave-from-class="opacity-100 scale-100"
-                          leave-to-class="opacity-0 scale-95"
-                        >
-                          <MenuItems
-                            :class="[
-                              'absolute z-[100] bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl shadow-lg p-2 w-40',
-                              index >= interviews.length - 2
-                                ? 'bottom-full left-0 mb-2'
-                                : 'top-full left-0 -mt-2',
-                            ]"
-                          >
-                            <MenuItem>
-                              <button
-                                @click="completeInterview(application.id, 'Accepted')"
-                                class="flex w-full items-center gap-2 text-left px-3 py-2 text-sm text-green-600 dark:text-green-400 hover:bg-green-50 dark:hover:bg-green-700 rounded-lg"
-                              >
-                                Accept
-                              </button>
-                            </MenuItem>
-                            <MenuItem>
-                              <button
-                                @click="completeInterview(application.id, 'Rejected')"
-                                class="flex w-full items-center gap-2 text-left px-3 py-2 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-700 rounded-lg"
-                              >
-                                Reject
-                              </button>
-                            </MenuItem>
-                          </MenuItems>
+            <div v-else class="bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-600 overflow-hidden">
+              <table class="w-full">
+                <thead class="bg-gray-50 dark:bg-gray-700">
+                  <tr>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Job Title</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Location</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Status</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Interview Date</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider"></th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+                  <tr v-for="(application, index) in interviews" :key="application.id" @click="$router.push('/explore/' + application.job.id)" class="hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer">
+                    <td class="px-6 py-4 text-sm font-medium text-gray-900 dark:text-white"><router-link :to="'/explore/' + application.job.id" class="link">{{ application.job.title }}</router-link></td>
+                    <td class="px-6 py-4 text-sm text-gray-600 dark:text-gray-400">{{ application.job.location }}</td>
+                    <td class="px-6 py-4 text-sm text-gray-600 dark:text-gray-400">Under Review</td>
+                    <td class="px-6 py-4 text-sm text-gray-600 dark:text-gray-400">{{ application.interviewDate }}</td>
+                    <td class="px-6 py-4 text-sm" @click.stop>
+            <Menu as="div" class="relative">
+            <MenuButton class="inline-flex items-center justify-center w-8 h-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 text-neutral-600 dark:text-gray-400 focus:outline-none">
+             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor">
+             <circle cx="12" cy="5" r="1.5" />
+            <circle cx="12" cy="12" r="1.5" />
+            <circle cx="12" cy="19" r="1.5" />
+            </svg>
+            </MenuButton>
+            <transition enter-active-class="transition ease-out duration-100" enter-from-class="opacity-0 scale-95" enter-to-class="opacity-100 scale-100" leave-active-class="transition ease-in duration-75" leave-from-class="opacity-100 scale-100" leave-to-class="opacity-0 scale-95">
+            <MenuItems :class="['absolute z-[100] bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl p-2 w-40', index >= interviews.length - 2 ? 'bottom-full right-0 mb-2' : 'top-full right-0 -mt-2']">
+            <MenuItem>
+            <button @click="completeInterview(application.id, 'Accepted')" class="flex w-full items-center gap-2 text-left px-3 py-2 text-sm text-green-600 dark:text-green-400 hover:bg-green-50 dark:hover:bg-green-700 rounded-lg">
+             Accept
+             </button>
+             </MenuItem>
+               <MenuItem>
+                   <button @click="completeInterview(application.id, 'Rejected')" class="flex w-full items-center gap-2 text-left px-3 py-2 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-700 rounded-lg">
+                       Reject
+                       </button>
+                        </MenuItem>
+                        </MenuItems>
                         </transition>
                       </Menu>
-                    </div>
-                  </template>
-                </ApplicationCard>
-              </li>
-            </ul>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
           </TabPanel>
         </TabPanels>
       </TabGroup>
@@ -272,6 +259,7 @@ import {
   Handshake,
   Video,
   ChevronRight,
+  Mail,
 } from 'lucide-vue-next';
 import {
   Menu,
@@ -284,7 +272,6 @@ import {
   TabPanels,
   TabPanel,
 } from '@headlessui/vue';
-import ApplicationCard from '@/components/ApplicationCard.vue';
 const authStore = useAuthStore();
 const applicationStore = useApplicationStore();
 
@@ -297,13 +284,27 @@ const completeInterview = (applicationId, result) => {
 };
 
 const allApplications = computed(() => applicationStore.getApplications);
-const applications = computed(() => allApplications.value);
+const applications = computed(() =>
+  allApplications.value.map(app => ({
+    ...app,
+    appliedDate: new Date(Date.now() - Math.random() * 30 * 24 * 60 * 60 * 1000).toLocaleDateString()
+  }))
+);
 const offers = computed(() =>
-  applications.value.filter((app) => app.status === 'Accepted')
+  applications.value.filter((app) => app.status === 'Accepted').map(app => ({
+    ...app,
+    offerDate: new Date(Date.now() - Math.random() * 7 * 24 * 60 * 60 * 1000).toLocaleDateString(),
+    ctc: `₹${Math.floor(Math.random() * 4 + 8)} lakhs`
+  }))
 );
 const interviews = computed(() =>
-  applications.value.filter((app) => app.status === 'Under Review')
+  applications.value.filter((app) => app.status === 'Under Review').map(app => ({
+    ...app,
+    interviewDate: new Date(Date.now() + Math.random() * 7 * 24 * 60 * 60 * 1000).toLocaleDateString() + ' - ' + Math.floor(Math.random() * 12 + 9) + ':00 AM'
+  }))
 );
+
+
 
 
 
@@ -311,6 +312,11 @@ const withdrawApplication = (applicationId) => {
   if (confirm('Are you sure you want to withdraw this application?')) {
     applicationStore.removeApplication(applicationId);
   }
+};
+
+const contactHR = (application) => {
+  // Dummy contact: open mailto
+  window.location.href = `mailto:hr@company.com?subject=Regarding Offer for ${application.job.title}`;
 };
 </script>
 
