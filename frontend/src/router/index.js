@@ -98,7 +98,11 @@ router.beforeEach((to, from, next) => {
   const supportRoutes = ['/support-dashboard', '/support/tickets'];
 
   // If not logged in, only allow public routes and job details
-  if (!authStore.isLoggedIn && !publicRoutes.includes(to.path) && !to.path.startsWith('/jobs/')) {
+  if (
+    !authStore.isLoggedIn &&
+    !publicRoutes.includes(to.path) &&
+    !to.path.startsWith('/jobs/')
+  ) {
     next('/login');
     return;
   }

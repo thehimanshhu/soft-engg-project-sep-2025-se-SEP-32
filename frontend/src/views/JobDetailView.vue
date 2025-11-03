@@ -1,5 +1,8 @@
 <template>
-  <div class="bg-background-light dark:bg-background-dark min-h-screen">
+  <div
+    class="bg-background-light dark:bg-background-dark min-h-screen"
+    :class="{ 'pt-20': !authStore.isLoggedIn }"
+  >
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-12">
       <!-- Back Button -->
       <button
