@@ -6,8 +6,8 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-12">
       <!-- Back Button -->
       <button
-        @click="$router.push('/jobs')"
-        class="btn-secondary mb-6 flex items-center"
+      @click="goBack"
+      class="btn-secondary mb-6 flex items-center"
       >
         <svg
           class="w-4 h-4 mr-2"
@@ -164,6 +164,10 @@ export default {
       if (!authStore.hasProfile) return this.$router.push('/profile-setup');
       const appStore = useApplicationStore();
       appStore.addApplication(job);
+    },
+    goBack() {
+      const backRoute = this.$route.path.startsWith('/explore') ? '/explore' : '/jobs';
+      this.$router.push(backRoute);
     },
     editJob() {
       alert('Edit functionality coming soon!');

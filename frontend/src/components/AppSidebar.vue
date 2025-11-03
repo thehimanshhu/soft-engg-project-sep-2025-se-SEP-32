@@ -181,6 +181,8 @@ import {
   Briefcase,
   Settings,
   MoreHorizontal,
+  Search,
+  Home,
 } from 'lucide-vue-next';
 
 export default {
@@ -193,6 +195,8 @@ export default {
     Briefcase,
     Settings,
     MoreHorizontal,
+    Search,
+    Home,
     Menu,
     MenuButton,
     MenuItems,
@@ -210,6 +214,8 @@ export default {
       const route = this.$route.name;
       if (route === 'Dashboard') return 'dashboard';
       if (route === 'Jobs') return 'jobs';
+      if (route === 'Explore') return 'explore';
+      if (route === 'Home') return 'home'; // /home
       if (route === 'Profile') return 'profile';
       if (route === 'SupportDashboard') return 'support-dashboard';
       if (route === 'HRDashboard') return 'hr-dashboard';
@@ -218,27 +224,34 @@ export default {
     navItems() {
       const a = this.authStore;
       const items = [];
-      if (a.isLoggedIn && !a.isSupport && !a.isHR)
+      if (a.isLoggedIn && !a.isSupport && !a.isHR) {
         items.push({
-          key: 'dashboard',
-          label: 'Dashboard',
-          to: '/dashboard',
-          icon: LayoutDashboard,
+          key: 'explore',
+          label: 'Explore',
+          to: '/explore',
+          icon: Search,
         });
-      if (a.isHR)
+        items.push({
+          key: 'home',
+          label: 'Home',
+          to: '/home',
+          icon: Home,
+        });
+      }
+      if (a.isHR) {
         items.push({
           key: 'hr-dashboard',
           label: 'Dashboard',
           to: '/hr-dashboard',
           icon: LayoutDashboard,
         });
-      if (a.isLoggedIn && !a.isSupport)
         items.push({
           key: 'jobs',
           label: 'Jobs',
           to: '/jobs',
           icon: Briefcase,
         });
+      }
       if (a.isSupport)
         items.push({
           key: 'support-dashboard',

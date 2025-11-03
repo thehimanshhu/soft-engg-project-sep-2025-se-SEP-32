@@ -227,7 +227,7 @@ export default {
       authStore.setProfile(this.profile);
       // Simulate saving profile
       alert('Profile saved successfully!');
-      this.$router.push('/jobs');
+      this.$router.push('/explore');
     },
   },
 };

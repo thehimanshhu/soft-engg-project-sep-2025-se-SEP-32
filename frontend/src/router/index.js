@@ -1,13 +1,14 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import { useAuthStore } from '@/stores/authStore';
+import LandingView from '@/views/LandingView.vue';
 import HomeView from '@/views/HomeView.vue';
-import JobsView from '@/views/JobsView.vue';
+import ExploreView from '@/views/ExploreView.vue';
 import JobDetailView from '@/views/JobDetailView.vue';
 import LoginView from '@/views/LoginView.vue';
 import RegisterView from '@/views/RegisterView.vue';
 import ProfileSetupView from '@/views/ProfileSetupView.vue';
 import ProfileView from '@/views/ProfileView.vue';
-import DashboardView from '@/views/DashboardView.vue';
+
 import SupportDashboardView from '@/views/SupportDashboardView.vue';
 import HRDashboardView from '@/views/HRDashboardView.vue';
 import TicketListView from '@/views/TicketListView.vue';
@@ -17,13 +18,28 @@ import NotFoundView from '@/views/NotFoundView.vue';
 const routes = [
   {
     path: '/',
+    name: 'Landing',
+    component: LandingView,
+  },
+  {
+    path: '/home',
     name: 'Home',
     component: HomeView,
   },
   {
+    path: '/explore',
+    name: 'Explore',
+    component: ExploreView,
+  },
+  {
     path: '/jobs',
     name: 'Jobs',
-    component: JobsView,
+    component: ExploreView,
+  },
+  {
+    path: '/explore/:id',
+    name: 'ExploreDetail',
+    component: JobDetailView,
   },
   {
     path: '/jobs/:id',
@@ -50,11 +66,7 @@ const routes = [
     name: 'Profile',
     component: ProfileView,
   },
-  {
-    path: '/dashboard',
-    name: 'Dashboard',
-    component: DashboardView,
-  },
+
   {
     path: '/hr-dashboard',
     name: 'HRDashboard',
@@ -91,17 +103,18 @@ router.beforeEach((to, from, next) => {
   const authStore = useAuthStore();
 
   // Public routes accessible to everyone
-  const publicRoutes = ['/', '/jobs', '/login', '/register'];
+  const publicRoutes = ['/', '/jobs', '/explore', '/login', '/register'];
 
   // Routes requiring authentication
-  const applicantRoutes = ['/dashboard', '/profile', '/profile-setup'];
+  const applicantRoutes = ['/home', '/profile', '/profile-setup'];
   const supportRoutes = ['/support-dashboard', '/support/tickets'];
 
   // If not logged in, only allow public routes and job details
   if (
     !authStore.isLoggedIn &&
     !publicRoutes.includes(to.path) &&
-    !to.path.startsWith('/jobs/')
+    !to.path.startsWith('/jobs/') &&
+    !to.path.startsWith('/explore/')
   ) {
     next('/login');
     return;
@@ -114,7 +127,7 @@ router.beforeEach((to, from, next) => {
   ) {
     if (authStore.isHR) next('/hr-dashboard');
     else if (authStore.isSupport) next('/support-dashboard');
-    else next('/dashboard');
+    else next('/home');
     return;
   }
 
@@ -126,7 +139,7 @@ router.beforeEach((to, from, next) => {
         applicantRoutes.includes(to.path) ||
         publicRoutes.includes(to.path) ||
         to.path === '/profile' ||
-        to.path.startsWith('/jobs/')
+        to.path.startsWith('/explore/')
       ) {
         next();
         return;

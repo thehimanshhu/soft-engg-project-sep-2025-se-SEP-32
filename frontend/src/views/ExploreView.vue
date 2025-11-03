@@ -90,7 +90,7 @@ import CreateJobModal from '@/components/CreateJobModal.vue';
 import JobSearchFilter from '@/components/JobSearchFilter.vue';
 
 export default {
-  name: 'JobsView',
+  name: 'ExploreView',
   components: {
     JobCard,
     JobTable,
@@ -185,7 +185,9 @@ export default {
       this.createStep = 1;
     },
     viewJobDetails(job) {
-      this.$router.push(`/jobs/${job.id}`);
+      const authStore = useAuthStore();
+      const route = authStore.isHR ? `/jobs/${job.id}` : `/explore/${job.id}`;
+      this.$router.push(route);
     },
     applyToJob(job) {
       const authStore = useAuthStore();

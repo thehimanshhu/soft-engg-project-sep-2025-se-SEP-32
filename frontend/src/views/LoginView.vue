@@ -284,7 +284,7 @@ export default {
       } else if (this.selectedRole === 'HR') {
         this.$router.push('/jobs');
       } else {
-        this.$router.push('/profile-setup');
+        this.$router.push('/home');
       }
     },
 

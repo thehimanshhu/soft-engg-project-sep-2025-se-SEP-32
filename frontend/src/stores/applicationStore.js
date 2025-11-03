@@ -22,22 +22,25 @@ export const useApplicationStore = defineStore('applicationStore', {
       title: job.title,
       location: job.location,
       },
-      status: 'Pending',
+      status: 'Applied',
       appliedDate: new Date().toISOString(),
       };
       this.applications.push(application);
       localStorage.setItem('applications', JSON.stringify(this.applications));
-
-      // Simulate status progression
-      setTimeout(() => {
+    },
+    startInterview(applicationId) {
+      const application = this.applications.find(app => app.id === applicationId);
+      if (application && application.status === 'Applied') {
         application.status = 'Under Review';
         localStorage.setItem('applications', JSON.stringify(this.applications));
-      }, 5000);
-
-      setTimeout(() => {
-        application.status = Math.random() > 0.5 ? 'Accepted' : 'Rejected';
+      }
+    },
+    completeInterview(applicationId, result) {
+      const application = this.applications.find(app => app.id === applicationId);
+      if (application && application.status === 'Under Review') {
+        application.status = result; // 'Accepted' or 'Rejected'
         localStorage.setItem('applications', JSON.stringify(this.applications));
-      }, 10000);
+      }
     },
     removeApplication(applicationId) {
       this.applications = this.applications.filter(app => app.id !== applicationId);
