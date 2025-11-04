@@ -64,10 +64,9 @@
           </Tab>
         </TabList>
 
-        <!-- Tab Panels -->
         <TabPanels>
+          <!-- CANDIDATES TAB – FULL DATA RESTORED -->
           <TabPanel>
-            <!-- Candidates Table -->
             <div class="bg-white dark:bg-gray-800 rounded-lg shadow overflow-hidden">
               <table class="w-full">
                 <thead class="bg-gray-50 dark:bg-gray-700">
@@ -150,17 +149,88 @@
             </div>
           </TabPanel>
 
+          <!-- AI SCREENING TAB -->
           <TabPanel>
-            <div class="text-center py-12 text-gray-500 dark:text-gray-400">
-              AI Screening coming soon...
+            <div class="space-y-8">
+
+              <!-- AI Interview Summaries -->
+              <div>
+                <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">AI Interview Summaries</h2>
+                <div class="space-y-4">
+                  <div v-for="summary in aiSummaries" :key="summary.id"
+                    class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-5">
+                    <div class="flex items-start justify-between mb-2">
+                      <h3 class="font-medium text-gray-900 dark:text-white">
+                        {{ summary.name }} — <span :class="summary.match >= 90 ? 'text-emerald-600' : 'text-amber-600'">{{ summary.match }}% Match</span>
+                      </h3>
+                    </div>
+                    <p class="text-sm text-gray-700 dark:text-gray-300 mb-1">
+                      <strong>Strengths:</strong> {{ summary.strengths }}
+                    </p>
+                    <p class="text-sm text-gray-700 dark:text-gray-300">
+                      <strong>AI Feedback:</strong> {{ summary.feedback }}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Schedule AI Interview -->
+              <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">Schedule AI Interview</h2>
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
+                  <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                      Filter by AI Match Score (%)
+                    </label>
+                    <input v-model.number="aiFilter.score" type="number" min="0" max="100"
+                      class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-primary focus:border-primary" />
+                  </div>
+                  <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Select Date</label>
+                    <input v-model="aiFilter.date" type="date"
+                      class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-primary focus:border-primary" />
+                  </div>
+                  <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Select Time</label>
+                    <input v-model="aiFilter.time" type="time"
+                      class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-primary focus:border-primary" />
+                  </div>
+                  <div>
+                    <button @click="scheduleAIInterview"
+                      class="w-full px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors font-medium">
+                      Schedule Interview
+                    </button>
+                  </div>
+                </div>
+              </div>
+
             </div>
           </TabPanel>
 
+          <!-- INTERVIEWS TAB -->
           <TabPanel>
-            <div class="text-center py-12 text-gray-500 dark:text-gray-400">
-              Interviews coming soon...
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div v-for="interview in interviews" :key="interview.id"
+                class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-5">
+                <h3 class="font-semibold text-gray-900 dark:text-white mb-1">{{ interview.name }}</h3>
+                <p class="text-sm text-gray-600 dark:text-gray-400">Date: {{ formatDate(interview.date) }}</p>
+                <p class="text-sm text-gray-600 dark:text-gray-400">Time: {{ interview.time }}</p>
+                <p class="text-sm font-medium mt-2"
+                  :class="interview.status === 'Done' ? 'text-emerald-600' : 'text-amber-600'">
+                  Status: {{ interview.status }}
+                </p>
+                <div class="flex gap-2 mt-4">
+                  <button class="flex-1 px-3 py-1.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                    Join Meet
+                  </button>
+                  <button class="flex-1 px-3 py-1.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                    View
+                  </button>
+                </div>
+              </div>
             </div>
           </TabPanel>
+
         </TabPanels>
       </TabGroup>
 
@@ -174,7 +244,7 @@ import { formatDate } from '@/utils/formatters';
 import jobsData from '@/assets/jobs.json';
 import { TabGroup, TabList, Tab, TabPanels, TabPanel } from '@headlessui/vue';
 
-// Mock candidates
+// FULL CANDIDATE DATA RESTORED
 const mockCandidates = [
   {
     id: 'liam-johnson',
@@ -198,26 +268,55 @@ const mockCandidates = [
     appliedDate: '2024-06-24',
     skills: ['Python', 'SQL'],
   },
+  {
+    id: 'sophia-miller',
+    name: 'Sophia Miller',
+    linkedin: 'https://linkedin.com/in/sophiamiller',
+    match: 85,
+    email: 'sophia.m@example.com',
+    experience: 5,
+    location: 'Remote',
+    appliedDate: '2024-06-23',
+    skills: ['Python', 'Machine Learning'],
+  },
+];
+
+const aiSummaries = [
+  {
+    id: 'liam',
+    name: 'Liam Johnson',
+    match: 92,
+    strengths: 'Strong analytical reasoning, proficient in Python & SQL.',
+    feedback: 'Confident communicator, excellent data interpretation skills. Recommended for next round.',
+  },
+  {
+    id: 'olivia',
+    name: 'Olivia Chen',
+    match: 88,
+    strengths: 'Solid statistical background, clear understanding of ML models.',
+    feedback: 'Needs improvement in presentation clarity. Suitable for technical interview.',
+  },
+];
+
+const interviews = [
+  { id: '1', name: 'Liam Johnson', date: '2025-10-18', time: '3:00 PM', status: 'Pending' },
+  { id: '2', name: 'Sophia Miller', date: '2025-10-15', time: '11:00 AM', status: 'Done' },
+  { id: '3', name: 'Aarav Patel', date: '2025-10-20', time: '10:30 AM', status: 'Pending' },
 ];
 
 export default {
   name: 'JobDetailView',
-  components: {
-    TabGroup,
-    TabList,
-    Tab,
-    TabPanels,
-    TabPanel,
-  },
+  components: { TabGroup, TabList, Tab, TabPanels, TabPanel },
   data() {
     return {
       candidates: mockCandidates,
+      aiSummaries,
+      interviews,
+      aiFilter: { score: 85, date: '', time: '' },
     };
   },
   computed: {
-    authStore() {
-      return useAuthStore();
-    },
+    authStore() { return useAuthStore(); },
     job() {
       const jobId = parseInt(this.$route.params.id, 10);
       return jobsData.find(j => j.id === jobId) || {};
@@ -228,13 +327,15 @@ export default {
       const from = this.$route.path.includes('/explore') ? '/explore' : '/jobs';
       this.$router.push(from);
     },
+    scheduleAIInterview() {
+      alert(`AI Interview scheduled for ${this.aiFilter.date} at ${this.aiFilter.time} (Match ≥ ${this.aiFilter.score}%)`);
+    },
     formatDate,
   },
 };
 </script>
 
 <style scoped>
-/* Optional: ensure font-display is loaded */
 .font-display {
   font-family: var(--font-display, ui-sans-serif, system-ui, sans-serif);
 }
