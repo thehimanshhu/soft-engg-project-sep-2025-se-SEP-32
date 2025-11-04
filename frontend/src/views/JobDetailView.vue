@@ -54,7 +54,7 @@
       <!-- Dynamic Component -->
       <component :is="components[activeTab]" />
     </div>
-    <!-- Chatbot popup appears at bottom -->
+    <!-- Chatbot popup appears at bottom right -->
     <ChatBot v-if="showChatbot" @close="showChatbot = false" />
     <!-- Floating Help and Chatbot Buttons -->
     <div class="fixed bottom-6 right-6 flex flex-col gap-3 z-50">
