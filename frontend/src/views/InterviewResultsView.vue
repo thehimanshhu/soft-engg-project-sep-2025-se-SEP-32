@@ -35,7 +35,7 @@
         >
           <div>
             <p class="text-xl font-medium text-gray-900 dark:text-white mb-2">
-              Congratulations! You’ve been accepted for the position.
+              Application in review!!
             </p>
             <span
               class="inline-flex items-center gap-1.5 px-2 py-0.5 text-xs font-medium text-green-700 bg-green-100 dark:bg-green-800/40 dark:text-green-300 rounded-md mb-4"

@@ -145,16 +145,6 @@
         <MicOffIcon v-else class="w-6 h-6" />
       </button>
       <button
-        @click="toggleCamera"
-        class="w-12 h-12 rounded-full hover:scale-110 transition-transform duration-150 flex items-center justify-center"
-        :class="
-          cameraOn ? 'bg-gray-100 text-gray-700' : 'bg-red-100 text-red-600'
-        "
-      >
-        <VideoIcon v-if="cameraOn" class="w-6 h-6" />
-        <VideoOffIcon v-else class="w-6 h-6" />
-      </button>
-      <button
         @click="toggleChat"
         class="w-12 h-12 rounded-full hover:scale-110 transition-transform duration-150 flex items-center justify-center bg-gray-100 text-gray-700"
       >
@@ -277,8 +267,6 @@
 import {
   Mic,
   MicOff,
-  Video,
-  VideoOff,
   Send,
   PhoneOff,
   MessageCircle,
@@ -294,8 +282,6 @@ export default {
   components: {
     MicIcon: Mic,
     MicOffIcon: MicOff,
-    VideoIcon: Video,
-    VideoOffIcon: VideoOff,
     SendIcon: Send,
     PhoneOffIcon: PhoneOff,
     ChatIcon: MessageCircle,

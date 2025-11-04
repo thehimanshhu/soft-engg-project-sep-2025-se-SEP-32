@@ -5,7 +5,7 @@
       @click="$emit('toggle-chat')"
       class="absolute bottom-0 right-0 w-12 h-12 bg-blue-500 rounded-full flex items-center justify-center hover:bg-blue-600 transition-colors duration-150 shadow-lg"
     >
-      <HelpCircleIcon class="w-6 h-6 text-white" />
+      <MessageCircleIcon class="w-6 h-6 text-white" />
     </button>
 
     <transition
@@ -153,14 +153,14 @@
 </template>
 
 <script>
-import { Send, HelpCircle, X } from 'lucide-vue-next';
+import { Send, MessageCircle, X } from 'lucide-vue-next';
 import chatbotData from '@/assets/chatbotData.json';
 
 export default {
   name: 'ChatBot',
   components: {
     SendIcon: Send,
-    HelpCircleIcon: HelpCircle,
+    MessageCircleIcon: MessageCircle,
     XIcon: X,
   },
   props: {
