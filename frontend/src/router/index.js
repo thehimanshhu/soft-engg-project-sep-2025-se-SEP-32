@@ -74,6 +74,20 @@ const routes = [
     name: 'HRDashboard',
     component: HRDashboardView,
   },
+
+  {
+  path: '/jobs/create',
+  name: 'CreateJobPosting',
+  component: () => import('@/views/CreateJobPosting.vue'), // adjust path if you put it elsewhere
+  meta: { requiresHR: true }
+  },
+  {
+  path: '/jobs/description',
+  name: 'JobDescription',
+  component: () => import('@/views/JobDescriptionView.vue'),
+  meta: { requiresHR: true }
+  },
+  
   {
     path: '/support-dashboard',
     name: 'SupportDashboard',
