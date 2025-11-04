@@ -34,7 +34,7 @@
 
           <div class="absolute bottom-6 right-6 flex flex-col items-center">
             <div
-              class="w-20 h-20 bg-black/40 rounded-full flex items-center justify-center"
+              class="w-20 h-20 bg-gray-300 rounded-full flex items-center justify-center"
             ></div>
             <span class="text-xs text-gray-600 mt-1">You</span>
           </div>
@@ -55,12 +55,16 @@
               <div
                 v-for="(message, index) in messages"
                 :key="index"
-                class="flex"
+                class="flex items-center gap-3"
                 :class="
                   message.sender === 'ai' ? 'justify-end' : 'justify-start'
                 "
                 style="animation: fadeIn 0.2s ease-out"
               >
+                <div
+                  v-if="message.sender === 'user'"
+                  class="w-8 h-8 rounded-full bg-gray-300 flex-shrink-0"
+                ></div>
                 <div
                   class="max-w-xs py-3 px-4 rounded-2xl"
                   :class="
@@ -71,27 +75,34 @@
                 >
                   {{ message.text }}
                 </div>
+                <div
+                  v-if="message.sender === 'ai'"
+                  class="w-8 h-8 rounded-full bg-blue-400 flex-shrink-0"
+                ></div>
               </div>
               <div
                 v-if="aiTyping"
-                class="flex justify-end"
+                class="flex items-center justify-end gap-3"
                 style="animation: fadeIn 0.2s ease-out"
               >
                 <div class="bg-blue-50 py-3 px-4 rounded-2xl">
                   <div class="flex space-x-1">
                     <div
-                      class="w-2 h-2 bg-blue-400 rounded-full animate-bounce"
+                      class="w-2 h-2 bg-blue-100 rounded-full animate-bounce"
                     ></div>
                     <div
-                      class="w-2 h-2 bg-blue-400 rounded-full animate-bounce"
+                      class="w-2 h-2 bg-blue-100 rounded-full animate-bounce"
                       style="animation-delay: 0.1s"
                     ></div>
                     <div
-                      class="w-2 h-2 bg-blue-400 rounded-full animate-bounce"
+                      class="w-2 h-2 bg-blue-100 rounded-full animate-bounce"
                       style="animation-delay: 0.2s"
                     ></div>
                   </div>
                 </div>
+                <div
+                  class="w-8 h-8 rounded-full bg-blue-100 flex-shrink-0"
+                ></div>
               </div>
             </div>
             <div class="p-4 bg-gray-100 rounded-b-3xl">
