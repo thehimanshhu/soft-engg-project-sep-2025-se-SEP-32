@@ -1,30 +1,8 @@
 <template>
   <div
-    class="bg-background-light dark:bg-background-dark min-h-screen flex items-center justify-center px-4 sm:px-6 lg:px-8"
-    :class="{ 'pt-20': !authStore.isLoggedIn }"
+    class="bg-background-light dark:bg-background-dark min-h-screen flex items-center justify-center px-4 sm:px-6 lg:px-8, py-12"
   >
     <div class="max-w-3xl w-full bg-white/70 dark:bg-gray-900/40 rounded-2xl">
-      <!-- Back -->
-      <button
-        @click="goBack"
-        class="mb-6 flex items-center text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition btn-secondary"
-      >
-        <svg
-          class="w-4 h-4 mr-2"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="2"
-            d="M15 19l-7-7 7-7"
-          ></path>
-        </svg>
-        Back to Jobs
-      </button>
-
       <!-- Header -->
       <header class="mb-10 text-center">
         <div class="flex justify-center mb-4"></div>

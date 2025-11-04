@@ -1,5 +1,6 @@
 <template>
   <div
+    v-if="!showOnboarding"
     class="bg-white min-h-screen overflow-hidden font-inter-tight font-medium tracking-tight leading-snug"
   >
     <div
@@ -37,6 +38,10 @@
               class="w-20 h-20 bg-gray-300 rounded-full flex items-center justify-center"
             ></div>
             <span class="text-xs text-gray-600 mt-1">You</span>
+          </div>
+
+          <div class="absolute inset-0 flex items-center justify-center">
+            <div class="w-64 h-64 bg-blue-500 rounded-full animate-pulse"></div>
           </div>
         </div>
         <transition name="slide">
@@ -163,6 +168,110 @@
       </button>
     </div>
   </div>
+  <div
+    v-else
+    class="bg-white min-h-screen flex items-center justify-center p-8 font-inter-tight"
+  >
+    <div class="max-w-2xl mx-auto bg-gray-100 rounded-3xl p-8">
+      <div class="mb-6">
+        <h2 class="text-2xl font-bold text-gray-900 mb-4 heading-2">
+          Overview
+        </h2>
+        <p class="text-gray-700">
+          Before we begin your AI-powered screening interview, please review the
+          following guidelines:
+        </p>
+      </div>
+      <div class="mb-6">
+        <h3 class="text-lg font-medium text-gray-900 mb-2">Duration</h3>
+        <p class="text-gray-600">
+          The interview will last approximately 15-20 minutes.
+        </p>
+      </div>
+      <div class="mb-6">
+        <div class="grid grid-cols-2 gap-8">
+          <div>
+            <h4 class="text-base font-medium text-gray-900 mb-3">Do's</h4>
+            <div class="space-y-3">
+              <div class="flex items-center gap-2">
+                <CheckIcon class="w-4 h-4 text-green-600" />
+                <span class="text-gray-600">Be prepared and professional</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <CheckIcon class="w-4 h-4 text-green-600" />
+                <span class="text-gray-600"
+                  >Answer questions honestly and clearly</span
+                >
+              </div>
+              <div class="flex items-center gap-2">
+                <CheckIcon class="w-4 h-4 text-green-600" />
+                <span class="text-gray-600"
+                  >Test your microphone and camera before starting</span
+                >
+              </div>
+              <div class="flex items-center gap-2">
+                <CheckIcon class="w-4 h-4 text-green-600" />
+                <span class="text-gray-600">Stay focused and engaged</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <CheckIcon class="w-4 h-4 text-green-600" />
+                <span class="text-gray-600">Speak at a normal pace</span>
+              </div>
+            </div>
+          </div>
+          <div>
+            <h4 class="text-base font-medium text-gray-900 mb-3">Don'ts</h4>
+            <div class="space-y-3">
+              <div class="flex items-center gap-2">
+                <XIcon class="w-4 h-4 text-red-600" />
+                <span class="text-gray-600"
+                  >Do not cheat or use unauthorized aids</span
+                >
+              </div>
+              <div class="flex items-center gap-2">
+                <XIcon class="w-4 h-4 text-red-600" />
+                <span class="text-gray-600"
+                  >Do not leave the interview area</span
+                >
+              </div>
+              <div class="flex items-center gap-2">
+                <XIcon class="w-4 h-4 text-red-600" />
+                <span class="text-gray-600"
+                  >Do not have distractions or interruptions</span
+                >
+              </div>
+              <div class="flex items-center gap-2">
+                <XIcon class="w-4 h-4 text-red-600" />
+                <span class="text-gray-600"
+                  >Do not provide false information</span
+                >
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="mb-6">
+        <h3 class="text-lg font-medium text-gray-900 mb-2">
+          During the Interview
+        </h3>
+        <div class="space-y-3">
+          <p class="text-gray-600">
+            You will be asked several questions by our AI interviewer
+          </p>
+          <p class="text-gray-600">Use the chat interface to respond</p>
+          <p class="text-gray-600">Or speak if your microphone is enabled</p>
+        </div>
+      </div>
+
+      <button
+        @click="startInterviewProcess"
+        class="w-full bg-blue-600 text-white py-3 px-6 rounded-full font-semibold hover:bg-blue-700 transition-colors flex items-center justify-center gap-2"
+      >
+        <span>Start Interview</span>
+        <ArrowRightIcon class="w-4 h-4" />
+      </button>
+    </div>
+  </div>
 </template>
 
 <script>
@@ -174,6 +283,9 @@ import {
   Send,
   PhoneOff,
   MessageCircle,
+  Check,
+  X,
+  ArrowRight,
 } from 'lucide-vue-next';
 import { useApplicationStore } from '../stores/applicationStore';
 import jobsData from '@/assets/jobs.json';
@@ -188,6 +300,9 @@ export default {
     SendIcon: Send,
     PhoneOffIcon: PhoneOff,
     ChatIcon: MessageCircle,
+    CheckIcon: Check,
+    XIcon: X,
+    ArrowRightIcon: ArrowRight,
   },
   data() {
     return {
@@ -201,6 +316,7 @@ export default {
       timer: 0,
       timerInterval: null,
       isChatOpen: true,
+      showOnboarding: true,
       questions: [
         'Tell me about yourself and your background.',
         'What interests you about this position?',
@@ -218,9 +334,6 @@ export default {
       this.$router.push('/explore');
       return;
     }
-    this.startInterview();
-    this.startTimer();
-    this.addDummyMessages();
   },
   methods: {
     startInterview() {
@@ -301,6 +414,12 @@ export default {
     },
     toggleChat() {
       this.isChatOpen = !this.isChatOpen;
+    },
+    startInterviewProcess() {
+      this.showOnboarding = false;
+      this.startInterview();
+      this.startTimer();
+      this.addDummyMessages();
     },
     addDummyMessages() {
       const dummyMessages = [
