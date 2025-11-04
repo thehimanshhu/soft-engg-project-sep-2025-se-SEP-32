@@ -2,7 +2,7 @@
   <div class="p-6 min-h-screen bg-gray-50">
     <h2 class="text-xl font-semibold mb-4 text-gray-700">Job Page - 1</h2>
 
-    <!-- 🧩 Job Header -->
+    <!-- Job Header -->
     <div class="bg-white shadow-md rounded-2xl p-6 border border-gray-200 mb-6">
       <div class="flex flex-col md:flex-row justify-between items-start md:items-center">
         <div>
@@ -32,7 +32,7 @@
       </div>
     </div>
 
-    <!-- 🧭 Tabs -->
+    <!-- Tabs -->
     <div class="bg-white shadow-sm rounded-xl p-4 border border-gray-200">
       <!-- Tab Buttons -->
       <div class="flex gap-3 mb-4 border-b border-gray-200 pb-2">
@@ -54,7 +54,7 @@
       <!-- Dynamic Component -->
       <component :is="components[activeTab]" />
     </div>
-    <!-- Chatbot section appears at bottom -->
+    <!-- Chatbot popup appears at bottom -->
     <ChatBot v-if="showChatbot" @close="showChatbot = false" />
     <!-- Floating Help and Chatbot Buttons -->
     <div class="fixed bottom-6 right-6 flex flex-col gap-3 z-50">
@@ -89,6 +89,11 @@ import JobJD from "./JobJD.vue";
 import JobCandidates from "./JobCandidates.vue";
 import JobAIScreening from "./JobAIScreening.vue";
 import JobInterviews from "./JobInterviews.vue";
+
+import { useApplicationStore } from '../stores/applicationStore';
+import { useAuthStore } from '../stores/authStore';
+import { formatSalary, formatDate } from '@/utils/formatters';
+import jobsData from '@/assets/jobs.json';
 
 const components = { JobJD, JobCandidates, JobAIScreening, JobInterviews };
 
