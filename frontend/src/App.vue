@@ -59,17 +59,33 @@
       />
       <RouterView v-slot="{ Component }">
         <Transition
-          enter-active-class="transition-all duration-200 ease-out"
-          enter-from-class="opacity-0 translate-y-4"
-          enter-to-class="opacity-100 translate-y-0"
-          leave-active-class="transition-all duration-100 ease-in"
-          leave-from-class="opacity-100 translate-y-0"
-          leave-to-class="opacity-0 -translate-y-4"
-          mode="out-in"
+        enter-active-class="transition-all duration-200 ease-out"
+        enter-from-class="opacity-0 translate-y-4"
+        enter-to-class="opacity-100 translate-y-0"
+        leave-active-class="transition-all duration-100 ease-in"
+        leave-from-class="opacity-100 translate-y-0"
+        leave-to-class="opacity-0 -translate-y-4"
+        mode="out-in"
         >
-          <component :is="Component" />
+        <component :is="Component" />
         </Transition>
-      </RouterView>
+        </RouterView>
+      <!-- Chatbot Backdrop -->
+      <div
+        v-if="isChatOpen"
+        class="fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm z-40"
+        @click="isChatOpen = false"
+      ></div>
+      <Chatbot
+        v-if="authStore.isLoggedIn && route.name !== 'Interview'"
+        :isOpen="isChatOpen"
+        :messages="chatMessages"
+        :mockAI="true"
+        :userRole="authStore.isHR ? 'hr' : 'applicant'"
+        @toggle-chat="isChatOpen = !isChatOpen"
+        @close-chat="isChatOpen = false"
+        @add-message="addChatMessage"
+      />
     </main>
   </div>
 </template>
@@ -79,6 +95,7 @@ import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { useRoute } from 'vue-router';
 import AppHeader from './components/AppHeader.vue';
 import AppSidebar from './components/AppSidebar.vue';
+import Chatbot from './components/Chatbot.vue';
 import { useAuthStore } from './stores/authStore';
 import { useSidebarStore } from './stores/sidebarStore';
 import { Menu } from 'lucide-vue-next';
@@ -88,6 +105,12 @@ const showReveal = ref(false);
 const windowWidth = ref(0);
 const authStore = useAuthStore();
 const sidebarStore = useSidebarStore();
+const isChatOpen = ref(false);
+const chatMessages = ref([]);
+
+const addChatMessage = (message) => {
+  chatMessages.value.push(message);
+};
 
 const sidebarVisible = computed(
   () => sidebarStore.open || windowWidth.value >= 768

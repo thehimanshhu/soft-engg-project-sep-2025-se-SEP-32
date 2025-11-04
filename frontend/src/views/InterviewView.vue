@@ -19,119 +19,119 @@
     </div>
 
     <div class="pt-2 pb-10">
-      <div class="flex p-4" :class="isChatOpen ? 'gap-4' : 'gap-0'">
-        <div
-          class="relative flex flex-col items-center justify-center h-[80vh] rounded-3xl bg-gray-100 overflow-hidden"
-          :style="{
-            width: isChatOpen ? '80%' : '100%',
-            transition: 'width 0.3s ease',
-          }"
-        >
-          <div
-            class="absolute bottom-8 left-8 bg-white/70 backdrop-blur-md px-4 py-2 rounded-full"
-          >
-            <p class="text-gray-700 text-sm">AI Interviewer</p>
-          </div>
-
-          <div class="absolute bottom-6 right-6 flex flex-col items-center">
-            <div
-              class="w-20 h-20 bg-gray-300 rounded-full flex items-center justify-center"
-            ></div>
-            <span class="text-xs text-gray-600 mt-1">You</span>
-          </div>
-
-          <div class="absolute inset-0 flex items-center justify-center">
-            <div class="w-64 h-64 bg-blue-500 rounded-full animate-pulse"></div>
-          </div>
-        </div>
-        <transition name="slide">
-          <div
-            v-show="isChatOpen"
-            class="relative flex flex-col h-[80vh] bg-gray-100 rounded-3xl"
-            :style="{
-              width: isChatOpen ? '20%' : '0%',
-              transition: 'width 0.3s ease',
-            }"
-          >
-            <div
-              ref="chatContainer"
-              class="flex-1 overflow-y-auto p-4 space-y-3"
-            >
-              <div
-                v-for="(message, index) in messages"
-                :key="index"
-                class="flex items-center gap-3"
-                :class="
-                  message.sender === 'user' ? 'justify-end' : 'justify-start'
-                "
-                style="animation: fadeIn 0.2s ease-out"
-              >
-                <div
-                  v-if="message.sender === 'ai'"
-                  class="w-8 h-8 rounded-full bg-blue-400 flex-shrink-0"
-                ></div>
-                <div
-                  class="max-w-xs py-3 px-4 rounded-2xl"
-                  :class="
-                    message.sender === 'ai'
-                      ? 'bg-blue-50 text-blue-900'
-                      : 'bg-white text-gray-900'
-                  "
-                >
-                  {{ message.text }}
-                </div>
-                <div
-                  v-if="message.sender === 'user'"
-                  class="w-8 h-8 rounded-full bg-gray-300 flex-shrink-0"
-                ></div>
-              </div>
-              <div
-                v-if="aiTyping"
-                class="flex items-center justify-start gap-3"
-                style="animation: fadeIn 0.2s ease-out"
-              >
-                <div
-                  class="w-8 h-8 rounded-full bg-blue-100 flex-shrink-0"
-                ></div>
-                <div class="bg-blue-50 py-3 px-4 rounded-2xl">
-                  <div class="flex space-x-1">
-                    <div
-                      class="w-2 h-2 bg-blue-100 rounded-full animate-bounce"
-                    ></div>
-                    <div
-                      class="w-2 h-2 bg-blue-100 rounded-full animate-bounce"
-                      style="animation-delay: 0.1s"
-                    ></div>
-                    <div
-                      class="w-2 h-2 bg-blue-100 rounded-full animate-bounce"
-                      style="animation-delay: 0.2s"
-                    ></div>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div class="p-4 bg-gray-100 rounded-b-3xl">
-              <div class="flex gap-3">
-                <input
-                  v-model="userInput"
-                  @keydown.enter="sendMessage"
-                  type="text"
-                  placeholder="Type your answer..."
-                  class="flex-1 transition-colors duration-150 input bg-white rounded-full px-4 py-2 hover:bg-white focus:outline-none focus:border-none"
-                />
-                <button
-                  @click="sendMessage"
-                  :disabled="!userInput.trim()"
-                  class="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center hover:bg-blue-600 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors duration-150"
-                >
-                  <SendIcon class="w-4 h-4 text-white" />
-                </button>
-              </div>
-            </div>
-          </div>
-        </transition>
-      </div>
+    <div class="flex p-4" :class="isChatOpen ? 'gap-4' : 'gap-0'">
+         <div
+     class="relative flex flex-col items-center justify-center h-[80vh] rounded-3xl bg-gray-100 overflow-hidden"
+    :style="{
+      width: isChatOpen ? '80%' : '100%',
+    transition: 'width 0.3s ease',
+    }"
+         >
+     <div
+     class="absolute bottom-8 left-8 bg-white/70 backdrop-blur-md px-4 py-2 rounded-full"
+    >
+     <p class="text-gray-700 text-sm">AI Interviewer</p>
     </div>
+
+           <div class="absolute bottom-6 right-6 flex flex-col items-center">
+       <div
+       class="w-20 h-20 bg-gray-300 rounded-full flex items-center justify-center"
+       ></div>
+         <span class="text-xs text-gray-600 mt-1">You</span>
+           </div>
+
+     <div class="absolute inset-0 flex items-center justify-center">
+       <div class="w-64 h-64 bg-blue-500 rounded-full animate-pulse"></div>
+     </div>
+    </div>
+    <transition name="slide">
+     <div
+       v-show="isChatOpen"
+       class="relative flex flex-col h-[80vh] bg-gray-100 rounded-3xl"
+     :style="{
+           width: isChatOpen ? '20%' : '0%',
+         transition: 'width 0.3s ease',
+            }"
+           >
+             <div
+               ref="chatContainer"
+               class="flex-1 overflow-y-auto p-4 space-y-3"
+             >
+               <div
+                 v-for="(message, index) in messages"
+                 :key="index"
+                 class="flex items-center gap-3"
+                 :class="
+                   message.sender === 'user' ? 'justify-end' : 'justify-start'
+                 "
+                 style="animation: fadeIn 0.2s ease-out"
+               >
+                 <div
+                   v-if="message.sender === 'ai'"
+                   class="w-8 h-8 rounded-full bg-blue-400 flex-shrink-0"
+                 ></div>
+                 <div
+                   class="max-w-xs py-3 px-4 rounded-2xl"
+                   :class="
+                     message.sender === 'ai'
+                       ? 'bg-blue-50 text-blue-900'
+                       : 'bg-white text-gray-900'
+                   "
+                 >
+                   {{ message.text }}
+                 </div>
+                 <div
+                   v-if="message.sender === 'user'"
+                   class="w-8 h-8 rounded-full bg-gray-300 flex-shrink-0"
+                 ></div>
+               </div>
+               <div
+                 v-if="aiTyping"
+                 class="flex items-center justify-start gap-3"
+                 style="animation: fadeIn 0.2s ease-out"
+               >
+                 <div
+                   class="w-8 h-8 rounded-full bg-blue-100 flex-shrink-0"
+                 ></div>
+                 <div class="bg-blue-50 py-3 px-4 rounded-2xl">
+                   <div class="flex space-x-1">
+                     <div
+                       class="w-2 h-2 bg-blue-100 rounded-full animate-bounce"
+                     ></div>
+                     <div
+                       class="w-2 h-2 bg-blue-100 rounded-full animate-bounce"
+                       style="animation-delay: 0.1s"
+                     ></div>
+                     <div
+                       class="w-2 h-2 bg-blue-100 rounded-full animate-bounce"
+                       style="animation-delay: 0.2s"
+                     ></div>
+                   </div>
+                 </div>
+               </div>
+             </div>
+             <div class="p-4 bg-gray-100 rounded-b-3xl">
+               <div class="flex gap-3">
+                 <input
+                   v-model="userInput"
+                   @keydown.enter="sendMessage"
+                   type="text"
+                   placeholder="Type your answer..."
+                   class="flex-1 transition-colors duration-150 input bg-white rounded-full px-4 py-2 hover:bg-white focus:outline-none focus:border-none"
+                 />
+                 <button
+                   @click="sendMessage"
+                   :disabled="!userInput.trim()"
+                   class="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center hover:bg-blue-600 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors duration-150"
+                 >
+                   <SendIcon class="w-4 h-4 text-white" />
+                 </button>
+               </div>
+             </div>
+           </div>
+         </transition>
+       </div>
+     </div>
 
     <div
       class="fixed bottom-8 left-1/2 transform -translate-x-1/2 bg-white/70 backdrop-blur-md px-4 py-3 rounded-full flex items-center justify-around gap-4"
@@ -335,39 +335,39 @@ export default {
     }
   },
   methods: {
-    startInterview() {
-      setTimeout(() => {
-        this.addMessage(
-          'ai',
-          "Hello! I'm your AI interviewer. Let's begin with some questions. Please introduce yourself."
-        );
-        this.currentQuestionIndex = 0;
-      }, 1000);
-    },
-    addMessage(sender, text) {
-      this.messages.push({ sender, text });
-      this.$nextTick(() => {
-        if (this.$refs.chatContainer) {
-          this.$refs.chatContainer.scrollTop =
-            this.$refs.chatContainer.scrollHeight;
-        }
-      });
-    },
-    sendMessage() {
-      if (!this.userInput.trim()) return;
-      this.addMessage('user', this.userInput);
-      this.userInput = '';
+  startInterview() {
+  setTimeout(() => {
+  this.addMessage(
+  'ai',
+  "Hello! I'm your AI interviewer. Let's begin with some questions. Please introduce yourself."
+  );
+  this.currentQuestionIndex = 0;
+  }, 1000);
+  },
+  addMessage(sender, text) {
+  this.messages.push({ sender, text });
+  this.$nextTick(() => {
+    if (this.$refs.chatContainer) {
+    this.$refs.chatContainer.scrollTop =
+      this.$refs.chatContainer.scrollHeight;
+  }
+  });
+  },
+  sendMessage() {
+  if (!this.userInput.trim()) return;
+  this.addMessage('user', this.userInput);
+  this.userInput = '';
 
-      // Simulate AI processing
-      this.aiTyping = true;
-      setTimeout(() => {
-        this.aiTyping = false;
-        this.currentQuestionIndex++;
-        if (this.currentQuestionIndex < this.questions.length) {
-          this.addMessage(
-            'ai',
-            `Thank you for your response. ${
-              this.questions[this.currentQuestionIndex]
+  // Simulate AI processing
+  this.aiTyping = true;
+  setTimeout(() => {
+  this.aiTyping = false;
+  this.currentQuestionIndex++;
+  if (this.currentQuestionIndex < this.questions.length) {
+  this.addMessage(
+      'ai',
+        `Thank you for your response. ${
+            this.questions[this.currentQuestionIndex]
             }`
           );
         } else {
