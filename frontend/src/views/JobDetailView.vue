@@ -90,10 +90,6 @@ import JobCandidates from "./JobCandidates.vue";
 import JobAIScreening from "./JobAIScreening.vue";
 import JobInterviews from "./JobInterviews.vue";
 
-import { useApplicationStore } from '../stores/applicationStore';
-import { useAuthStore } from '../stores/authStore';
-import { formatSalary, formatDate } from '@/utils/formatters';
-import jobsData from '@/assets/jobs.json';
 
 const components = { JobJD, JobCandidates, JobAIScreening, JobInterviews };
 
