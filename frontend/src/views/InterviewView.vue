@@ -62,13 +62,13 @@
                 :key="index"
                 class="flex items-center gap-3"
                 :class="
-                  message.sender === 'ai' ? 'justify-end' : 'justify-start'
+                  message.sender === 'user' ? 'justify-end' : 'justify-start'
                 "
                 style="animation: fadeIn 0.2s ease-out"
               >
                 <div
-                  v-if="message.sender === 'user'"
-                  class="w-8 h-8 rounded-full bg-gray-300 flex-shrink-0"
+                  v-if="message.sender === 'ai'"
+                  class="w-8 h-8 rounded-full bg-blue-400 flex-shrink-0"
                 ></div>
                 <div
                   class="max-w-xs py-3 px-4 rounded-2xl"
@@ -81,15 +81,18 @@
                   {{ message.text }}
                 </div>
                 <div
-                  v-if="message.sender === 'ai'"
-                  class="w-8 h-8 rounded-full bg-blue-400 flex-shrink-0"
+                  v-if="message.sender === 'user'"
+                  class="w-8 h-8 rounded-full bg-gray-300 flex-shrink-0"
                 ></div>
               </div>
               <div
                 v-if="aiTyping"
-                class="flex items-center justify-end gap-3"
+                class="flex items-center justify-start gap-3"
                 style="animation: fadeIn 0.2s ease-out"
               >
+                <div
+                  class="w-8 h-8 rounded-full bg-blue-100 flex-shrink-0"
+                ></div>
                 <div class="bg-blue-50 py-3 px-4 rounded-2xl">
                   <div class="flex space-x-1">
                     <div
@@ -105,9 +108,6 @@
                     ></div>
                   </div>
                 </div>
-                <div
-                  class="w-8 h-8 rounded-full bg-blue-100 flex-shrink-0"
-                ></div>
               </div>
             </div>
             <div class="p-4 bg-gray-100 rounded-b-3xl">
@@ -170,9 +170,9 @@
   </div>
   <div
     v-else
-    class="bg-white min-h-screen flex items-center justify-center p-8 font-inter-tight"
+    class="bg-white min-h-screen flex items-start justify-center font-inter-tight pt-16"
   >
-    <div class="max-w-2xl mx-auto bg-gray-100 rounded-3xl p-8">
+    <div class="max-w-2xl mx-auto pt-8">
       <div class="mb-6">
         <h2 class="text-2xl font-bold text-gray-900 mb-4 heading-2">
           Overview
@@ -189,9 +189,9 @@
         </p>
       </div>
       <div class="mb-6">
+        <h3 class="text-lg font-medium text-gray-900 mb-2">Guidelines</h3>
         <div class="grid grid-cols-2 gap-8">
           <div>
-            <h4 class="text-base font-medium text-gray-900 mb-3">Do's</h4>
             <div class="space-y-3">
               <div class="flex items-center gap-2">
                 <CheckIcon class="w-4 h-4 text-green-600" />
@@ -220,7 +220,6 @@
             </div>
           </div>
           <div>
-            <h4 class="text-base font-medium text-gray-900 mb-3">Don'ts</h4>
             <div class="space-y-3">
               <div class="flex items-center gap-2">
                 <XIcon class="w-4 h-4 text-red-600" />
@@ -265,7 +264,7 @@
 
       <button
         @click="startInterviewProcess"
-        class="w-full bg-blue-600 text-white py-3 px-6 rounded-full font-semibold hover:bg-blue-700 transition-colors flex items-center justify-center gap-2"
+        class="bg-blue-600 text-white py-2 px-4 rounded-full font-medium hover:bg-blue-700 transition-colors flex items-center justify-center gap-2"
       >
         <span>Start Interview</span>
         <ArrowRightIcon class="w-4 h-4" />
