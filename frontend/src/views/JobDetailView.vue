@@ -1,177 +1,126 @@
 <template>
-  <div class="bg-background-light dark:bg-background-dark min-h-screen">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-12">
-      <!-- Back Button -->
-      <button
-        @click="$router.push('/jobs')"
-        class="btn-secondary mb-6 flex items-center"
-      >
-        <svg
-          class="w-4 h-4 mr-2"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="2"
-            d="M15 19l-7-7 7-7"
-          ></path>
-        </svg>
-        Back
-      </button>
+  <div class="p-6 min-h-screen bg-gray-50">
+    <h2 class="text-xl font-semibold mb-4 text-gray-700">Job Page - 1</h2>
 
-      <!-- Job Details -->
-      <div>
-        <div
-          class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4 mb-6"
-        >
-          <div class="flex-1">
-            <h1 class="heading-1 mb-3">{{ job.title }}</h1>
-
-            <div
-              class="flex flex-wrap gap-2 text-sm text-gray-700 dark:text-gray-300"
-            >
-              <span
-                class="px-2 py-0.5 rounded-md bg-gray-100 dark:bg-gray-800/70"
-              >
-                {{ job.location }}
-              </span>
-              <span
-                class="px-2 py-0.5 rounded-md bg-gray-100 dark:bg-gray-800/70"
-              >
-                {{ formatSalary(job.salary) }}
-              </span>
-              <span
-                class="px-2 py-0.5 rounded-md bg-gray-100 dark:bg-gray-800/70 capitalize"
-              >
-                {{ job.jobType }}
-              </span>
-              <span
-                class="px-2 py-0.5 rounded-md bg-gray-100 dark:bg-gray-800/70"
-              >
-                Posted {{ formatDate(job.postDate) }}
-              </span>
-              <span
-                class="px-2 py-0.5 rounded-md font-medium"
-                :class="
-                  job.status === 'open'
-                    ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300'
-                    : 'bg-rose-50 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300'
-                "
-              >
-                {{ job.status }}
-              </span>
-            </div>
-          </div>
+    <!-- 🧩 Job Header -->
+    <div class="bg-white shadow-md rounded-2xl p-6 border border-gray-200 mb-6">
+      <div class="flex flex-col md:flex-row justify-between items-start md:items-center">
+        <div>
+          <h1 class="text-2xl font-bold text-gray-800">{{ jobData.title }}</h1>
+          <p class="text-gray-600 mt-1">
+            <span class="font-medium">Job Name:</span> {{ jobData.name }}
+          </p>
+          <p class="text-gray-600 mt-1">
+            <span class="font-medium">Level:</span> {{ jobData.level }}
+          </p>
+          <p class="text-gray-600 mt-1">
+            <span class="font-medium">Location:</span> {{ jobData.location }}
+          </p>
         </div>
 
-        <!-- <hr class="border-gray-200 dark:border-gray-700 mb-8" /> -->
-
-        <!-- Job Description -->
-        <section class="mb-8">
-          <h2 class="heading-2 mb-3">Job Description</h2>
-          <p
-            class="text-gray-700 dark:text-gray-300 leading-relaxed whitespace-pre-line"
+        <!-- Skills -->
+        <div class="flex flex-wrap gap-2 mt-3 md:mt-0">
+          <span
+            v-for="(skill, idx) in jobData.skills"
+            :key="idx"
+            class="px-3 py-1 text-sm rounded-full"
+            :class="skillColors[idx % skillColors.length]"
           >
-            {{ job.description }}
-          </p>
-        </section>
-
-        <!-- <hr class="border-gray-200 dark:border-gray-700 mb-8" /> -->
-
-        <!-- Requirements -->
-        <section>
-          <h2 class="heading-2 mb-3">Requirements</h2>
-          <ul
-            class="list-disc list-inside space-y-1.5 text-gray-700 dark:text-gray-300"
-          >
-            <li v-for="req in job.requirements" :key="req">{{ req }}</li>
-          </ul>
-        </section>
-
-        <!-- Actions -->
-        <div class="flex gap-3 mt-10">
-          <button
-            v-if="!authStore.isHR"
-            @click="applyToJob(job)"
-            :disabled="isApplied(job.id)"
-            class="btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            {{
-              !authStore.isLoggedIn
-                ? 'Login to Apply'
-                : !authStore.hasProfile
-                ? 'Complete Profile to Apply'
-                : isApplied(job.id)
-                ? 'Already Applied'
-                : 'Apply Now'
-            }}
-          </button>
-
-          <button
-            v-if="authStore.isHR"
-            @click="editJob(job)"
-            class="btn-secondary"
-          >
-            Edit Job
-          </button>
-
-          <button
-            v-if="authStore.isHR"
-            @click="deleteJob(job.id)"
-            class="btn-secondary text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300"
-          >
-            Delete Job
-          </button>
+            {{ skill }}
+          </span>
         </div>
       </div>
     </div>
+
+    <!-- 🧭 Tabs -->
+    <div class="bg-white shadow-sm rounded-xl p-4 border border-gray-200">
+      <!-- Tab Buttons -->
+      <div class="flex gap-3 mb-4 border-b border-gray-200 pb-2">
+        <button
+          v-for="tab in tabs"
+          :key="tab.name"
+          @click="activeTab = tab.name"
+          :class="[
+            'px-4 py-1 rounded-md border text-sm font-medium transition',
+            activeTab === tab.name
+              ? 'bg-blue-600 text-white border-blue-600'
+              : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-100'
+          ]"
+        >
+          {{ tab.label }}
+        </button>
+      </div>
+
+      <!-- Dynamic Component -->
+      <component :is="components[activeTab]" />
+    </div>
+    <!-- Chatbot section appears at bottom -->
+    <ChatBot v-if="showChatbot" @close="showChatbot = false" />
+    <!-- Floating Help and Chatbot Buttons -->
+    <div class="fixed bottom-6 right-6 flex flex-col gap-3 z-50">
+      <!-- Help Button -->
+      <button
+        @click="showHelp = true"
+        class="w-12 h-12 flex items-center justify-center rounded-full bg-white shadow-md hover:bg-gray-100 border transition"
+        title="Help"
+      >
+        <CircleHelp class="w-6 h-6 text-gray-600" />
+      </button>
+
+      <!-- Chatbot Button -->
+      <button
+        @click="showChatbot = true"
+        class="w-12 h-12 flex items-center justify-center rounded-full bg-yellow-400 hover:bg-yellow-500 shadow-md transition"
+        title="Chat with Assistant"
+      >
+        <MessageCircle class="w-6 h-6 text-white" />
+      </button>
+    </div>
+
+
+
+
   </div>
 </template>
 
-<script>
-import { useApplicationStore } from '../stores/applicationStore';
-import { useAuthStore } from '../stores/authStore';
-import { formatSalary, formatDate } from '@/utils/formatters';
-import jobsData from '@/assets/jobs.json';
+<script setup>
+import { ref } from "vue";
+import JobJD from "./JobJD.vue";
+import JobCandidates from "./JobCandidates.vue";
+import JobAIScreening from "./JobAIScreening.vue";
+import JobInterviews from "./JobInterviews.vue";
 
-export default {
-  name: 'JobDetailView',
-  computed: {
-    authStore() {
-      return useAuthStore();
-    },
-    job() {
-      const jobId = parseInt(this.$route.params.id);
-      return jobsData.find((job) => job.id === jobId);
-    },
-    isApplied() {
-      return (jobId) => {
-        const applicationStore = useApplicationStore();
-        return applicationStore.isApplied(jobId);
-      };
-    },
-  },
-  methods: {
-    applyToJob(job) {
-      const authStore = useAuthStore();
-      if (!authStore.isLoggedIn) return this.$router.push('/login');
-      if (!authStore.hasProfile) return this.$router.push('/profile-setup');
-      const appStore = useApplicationStore();
-      appStore.addApplication(job);
-    },
-    editJob() {
-      alert('Edit functionality coming soon!');
-    },
-    deleteJob() {
-      if (confirm('Are you sure you want to delete this job?')) {
-        alert('Delete functionality coming soon!');
-      }
-    },
-    formatSalary,
-    formatDate,
-  },
-};
+const components = { JobJD, JobCandidates, JobAIScreening, JobInterviews };
+
+const tabs = [
+  { name: "JobJD", label: "JD" },
+  { name: "JobCandidates", label: "Candidates" },
+  { name: "JobAIScreening", label: "AI Screening" },
+  { name: "JobInterviews", label: "Interviews" },
+];
+
+const activeTab = ref("JobJD");
+
+/* Mock job data (replace with API response later) */
+const jobData = ref({
+  title: "Senior Data Analyst",
+  name: "Data Insights Lead",
+  level: "Senior",
+  location: "Pune, India",
+  skills: ["Python", "Data Science", "SQL"],
+});
+
+const skillColors = [
+  "bg-blue-100 text-blue-700",
+  "bg-green-100 text-green-700",
+  "bg-purple-100 text-purple-700",
+  "bg-yellow-100 text-yellow-700",
+];
+import { CircleHelp, MessageCircle } from "lucide-vue-next";
+
+import ChatBot from "./ChatBot.vue";
+
+const showChatbot = ref(false);
+
 </script>
+
