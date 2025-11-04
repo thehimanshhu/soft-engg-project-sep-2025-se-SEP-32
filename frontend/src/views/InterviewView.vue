@@ -18,10 +18,13 @@
     </div>
 
     <div class="pt-2 pb-10">
-      <div class="flex p-4 gap-4" :class="isChatOpen ? 'flex-row' : 'flex-col'">
+      <div class="flex p-4" :class="isChatOpen ? 'gap-4' : 'gap-0'">
         <div
-          class="relative flex flex-col items-center justify-center min-h-[80vh] rounded-3xl bg-gray-100 overflow-hidden"
-          :class="isChatOpen ? 'w-4/5' : 'w-full'"
+          class="relative flex flex-col items-center justify-center h-[80vh] rounded-3xl bg-gray-100 overflow-hidden"
+          :style="{
+            width: isChatOpen ? '80%' : '100%',
+            transition: 'width 0.3s ease',
+          }"
         >
           <div
             class="absolute bottom-8 left-8 bg-white/70 backdrop-blur-md px-4 py-2 rounded-full"
@@ -36,70 +39,81 @@
             <span class="text-xs text-gray-600 mt-1">You</span>
           </div>
         </div>
-        <div
-          v-if="isChatOpen"
-          class="relative flex flex-col min-h-[80vh] bg-gray-100 w-1/5 rounded-3xl"
-        >
-          <div ref="chatContainer" class="flex-1 overflow-y-auto p-4 space-y-3">
+        <transition name="slide">
+          <div
+            v-show="isChatOpen"
+            class="relative flex flex-col h-[80vh] bg-gray-100 rounded-3xl"
+            :style="{
+              width: isChatOpen ? '20%' : '0%',
+              transition: 'width 0.3s ease',
+            }"
+          >
             <div
-              v-for="(message, index) in messages"
-              :key="index"
-              class="flex"
-              :class="message.sender === 'ai' ? 'justify-end' : 'justify-start'"
-              style="animation: fadeIn 0.2s ease-out"
+              ref="chatContainer"
+              class="flex-1 overflow-y-auto p-4 space-y-3"
             >
               <div
-                class="max-w-xs py-3 px-4 rounded-2xl"
+                v-for="(message, index) in messages"
+                :key="index"
+                class="flex"
                 :class="
-                  message.sender === 'ai'
-                    ? 'bg-blue-50 text-blue-900'
-                    : 'bg-white text-gray-900'
+                  message.sender === 'ai' ? 'justify-end' : 'justify-start'
                 "
+                style="animation: fadeIn 0.2s ease-out"
               >
-                {{ message.text }}
+                <div
+                  class="max-w-xs py-3 px-4 rounded-2xl"
+                  :class="
+                    message.sender === 'ai'
+                      ? 'bg-blue-50 text-blue-900'
+                      : 'bg-white text-gray-900'
+                  "
+                >
+                  {{ message.text }}
+                </div>
               </div>
-            </div>
-            <div
-              v-if="aiTyping"
-              class="flex justify-end"
-              style="animation: fadeIn 0.2s ease-out"
-            >
-              <div class="bg-blue-50 py-3 px-4 rounded-2xl">
-                <div class="flex space-x-1">
-                  <div
-                    class="w-2 h-2 bg-blue-400 rounded-full animate-bounce"
-                  ></div>
-                  <div
-                    class="w-2 h-2 bg-blue-400 rounded-full animate-bounce"
-                    style="animation-delay: 0.1s"
-                  ></div>
-                  <div
-                    class="w-2 h-2 bg-blue-400 rounded-full animate-bounce"
-                    style="animation-delay: 0.2s"
-                  ></div>
+              <div
+                v-if="aiTyping"
+                class="flex justify-end"
+                style="animation: fadeIn 0.2s ease-out"
+              >
+                <div class="bg-blue-50 py-3 px-4 rounded-2xl">
+                  <div class="flex space-x-1">
+                    <div
+                      class="w-2 h-2 bg-blue-400 rounded-full animate-bounce"
+                    ></div>
+                    <div
+                      class="w-2 h-2 bg-blue-400 rounded-full animate-bounce"
+                      style="animation-delay: 0.1s"
+                    ></div>
+                    <div
+                      class="w-2 h-2 bg-blue-400 rounded-full animate-bounce"
+                      style="animation-delay: 0.2s"
+                    ></div>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-          <div class="p-4 bg-gray-100 rounded-b-3xl">
-            <div class="flex gap-3">
-              <input
-                v-model="userInput"
-                @keydown.enter="sendMessage"
-                type="text"
-                placeholder="Type your answer..."
-                class="flex-1 transition-colors duration-150 input bg-white rounded-full px-4 py-2 hover:bg-white focus:outline-none focus:border-none"
-              />
-              <button
-                @click="sendMessage"
-                :disabled="!userInput.trim()"
-                class="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center hover:bg-blue-600 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors duration-150"
-              >
-                <SendIcon class="w-4 h-4 text-white" />
-              </button>
+            <div class="p-4 bg-gray-100 rounded-b-3xl">
+              <div class="flex gap-3">
+                <input
+                  v-model="userInput"
+                  @keydown.enter="sendMessage"
+                  type="text"
+                  placeholder="Type your answer..."
+                  class="flex-1 transition-colors duration-150 input bg-white rounded-full px-4 py-2 hover:bg-white focus:outline-none focus:border-none"
+                />
+                <button
+                  @click="sendMessage"
+                  :disabled="!userInput.trim()"
+                  class="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center hover:bg-blue-600 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors duration-150"
+                >
+                  <SendIcon class="w-4 h-4 text-white" />
+                </button>
+              </div>
             </div>
           </div>
-        </div>
+        </transition>
       </div>
     </div>
 
@@ -310,5 +324,34 @@ export default {
   to {
     opacity: 1;
   }
+}
+
+.slide-enter-active,
+.slide-leave-active {
+  transition: transform 0.3s ease, width 0.3s ease, opacity 0.3s ease;
+}
+
+.slide-enter-from {
+  transform: translateX(100%);
+  opacity: 0;
+  width: 0%;
+}
+
+.slide-enter-to {
+  transform: translateX(0);
+  opacity: 1;
+  width: 20%;
+}
+
+.slide-leave-from {
+  transform: translateX(0);
+  opacity: 1;
+  width: 20%;
+}
+
+.slide-leave-to {
+  transform: translateX(100%);
+  opacity: 0;
+  width: 0%;
 }
 </style>

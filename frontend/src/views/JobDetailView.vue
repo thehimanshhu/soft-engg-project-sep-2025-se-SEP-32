@@ -101,9 +101,9 @@
           >
             {{
               !authStore.isLoggedIn
-                ? 'Login to Start Interview'
+                ? 'Login to apply'
                 : !authStore.hasProfile
-                ? 'Complete Profile to Start Interview'
+                ? 'Complete Profile to apply'
                 : isInterviewed(job.id)
                 ? 'Interview Completed'
                 : 'Apply'

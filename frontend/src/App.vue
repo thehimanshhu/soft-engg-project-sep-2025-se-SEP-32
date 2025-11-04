@@ -5,19 +5,25 @@
   ></div>
 
   <div class="flex h-screen w-screen overflow-hidden">
-
-
     <AppSidebar
-      v-if="authStore.isLoggedIn && route.name !== 'Landing' && !$route.meta.hideSidebar"
+      v-if="
+        authStore.isLoggedIn &&
+        route.name !== 'Landing' &&
+        !$route.meta.hideSidebar
+      "
       :sidebar-open="sidebarStore.open"
       @update:sidebar-open="sidebarStore.setOpen"
       :collapsed="sidebarStore.collapsed"
       @update:collapsed="sidebarStore.setCollapsed"
     />
     <main
+      id="main-content"
       :class="[
         'flex-1 h-screen overflow-y-auto transition-[margin,width] duration-300 ease-in-out',
-        authStore.isLoggedIn && route.name !== 'Landing' && sidebarVisible && !$route.meta.hideSidebar
+        authStore.isLoggedIn &&
+        route.name !== 'Landing' &&
+        sidebarVisible &&
+        !$route.meta.hideSidebar
           ? sidebarStore.collapsed
             ? 'md:ml-16'
             : 'md:ml-64'
@@ -26,7 +32,11 @@
     >
       <!-- TODO: Implement proper mobile sidebar with menu button and dimmed backdrop -->
       <button
-        v-if="authStore.isLoggedIn && route.name !== 'Landing' && !$route.meta.hideSidebar"
+        v-if="
+          authStore.isLoggedIn &&
+          route.name !== 'Landing' &&
+          !$route.meta.hideSidebar
+        "
         @click="sidebarStore.setOpen(true)"
         :class="[
           'fixed top-3.5 left-4 z-50 p-2 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 rounded-md shadow',
@@ -37,11 +47,15 @@
         <Menu class="w-5 h-5 text-neutral-700 dark:text-neutral-300" />
       </button>
       <AppHeader
-      v-if="
-      !authStore.isLoggedIn &&
-      (route.name === 'Landing' || route.name === 'Explore' || route.name === 'ExploreDetail' || route.name === 'Jobs' || route.name === 'JobDetail')
-      "
-      @toggle-sidebar="sidebarStore.setOpen(!sidebarStore.open)"
+        v-if="
+          !authStore.isLoggedIn &&
+          (route.name === 'Landing' ||
+            route.name === 'Explore' ||
+            route.name === 'ExploreDetail' ||
+            route.name === 'Jobs' ||
+            route.name === 'JobDetail')
+        "
+        @toggle-sidebar="sidebarStore.setOpen(!sidebarStore.open)"
       />
       <RouterView v-slot="{ Component }">
         <Transition
@@ -67,7 +81,7 @@ import AppHeader from './components/AppHeader.vue';
 import AppSidebar from './components/AppSidebar.vue';
 import { useAuthStore } from './stores/authStore';
 import { useSidebarStore } from './stores/sidebarStore';
-
+import { Menu } from 'lucide-vue-next';
 
 const route = useRoute();
 const showReveal = ref(false);
