@@ -168,7 +168,7 @@ export default {
     startInterview(job) {
       const authStore = useAuthStore();
       if (!authStore.isLoggedIn) return this.$router.push('/login');
-      if (!authStore.hasProfile) return this.$router.push('/profile-setup');
+      if (!authStore.hasProfile) return this.$router.push({ path: '/profile-setup', query: { redirect: this.$route.fullPath } });
       const appStore = useApplicationStore();
       if (!appStore.isApplied(job.id)) {
         appStore.addApplication(job);

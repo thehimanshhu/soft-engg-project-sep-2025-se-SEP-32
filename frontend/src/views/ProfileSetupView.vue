@@ -227,7 +227,8 @@ export default {
       authStore.setProfile(this.profile);
       // Simulate saving profile
       alert('Profile saved successfully!');
-      this.$router.push('/explore');
+      const redirectPath = this.$route.query.redirect || '/explore';
+      this.$router.push(redirectPath);
     },
   },
 };
