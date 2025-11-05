@@ -77,7 +77,7 @@
         @click="isChatOpen = false"
       ></div>
       <Chatbot
-        v-if="authStore.isLoggedIn && route.name !== 'Interview'"
+        v-if="authStore.isLoggedIn && route.name === 'JobDetail'"
         :isOpen="isChatOpen"
         :messages="chatMessages"
         :mockAI="true"

@@ -2,6 +2,9 @@
   <div class="bg-background-light dark:bg-background-dark min-h-screen">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-12">
 
+      <!-- HR View -->
+      <template v-if="authStore.isHR">
+
       <!-- Back Button -->
       <button @click="goBack" class="btn-secondary mb-6 flex items-center text-sm">
         <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -72,8 +75,8 @@
               <pre class="whitespace-pre-wrap font-sans text-gray-700 dark:text-gray-300 leading-relaxed">{{ jobDescription }}</pre>
               <div class="mt-6 flex justify-end">
                 <button @click="copyDescription" class="btn-secondary text-sm flex items-center space-x-1">
-                  <Copy class="w-4 h-4" />
-                  <span>Copy to Clipboard</span>
+                <Clipboard :size="16" />
+                <span>Copy to Clipboard</span>
                 </button>
               </div>
             </div>
@@ -230,7 +233,7 @@
               </div>
             </div>
             <button @click="closeCandidateModal" class="text-gray-400 hover:text-gray-600 dark:text-gray-400 dark:hover:text-gray-200">
-              <X class="w-6 h-6" />
+              <X :size="24" />
             </button>
           </div>
           <div class="p-6">
@@ -302,7 +305,7 @@
               </div>
             </div>
             <button @click="closeAISummaryModal" class="text-gray-400 hover:text-gray-600 dark:text-gray-400 dark:hover:text-gray-200">
-              <X class="w-6 h-6" />
+              <X :size="24" />
             </button>
           </div>
           <div class="p-6">
@@ -405,7 +408,7 @@
               </div>
             </div>
             <button @click="closeInterviewModal" class="text-gray-400 hover:text-gray-600 dark:text-gray-400 dark:hover:text-gray-200">
-              <X class="w-6 h-6" />
+              <X :size="24" />
             </button>
           </div>
           <div class="p-6">
@@ -527,15 +530,98 @@
           </div>
         </div>
       </div>
+      </template>
+
+      <!-- Applicant View -->
+      <template v-else>
+        <!-- Back Button -->
+        <button @click="goBack" class="btn-secondary mb-6 flex items-center text-sm">
+          <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+          </svg>
+          Back to Jobs
+        </button>
+
+        <!-- Job Header -->
+        <div class="mb-8">
+          <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-2">{{ job.title }}</h1>
+          <div class="flex flex-wrap gap-2 text-sm">
+            <span class="px-3 py-1 rounded-full bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300">
+              Level: {{ job.level || 'Senior' }}
+            </span>
+            <span v-for="skill in job.requiredSkills" :key="skill"
+                  class="px-3 py-1 rounded-full bg-primary/10 text-primary dark:bg-primary/20">
+              {{ skill }}
+            </span>
+          </div>
+        </div>
+
+        <!-- TABS -->
+        <TabGroup :defaultIndex="applicationStatus ? 1 : 0" as="div">
+          <TabList class="relative flex mb-8 border-b border-border/50 dark:border-border-dark/50 space-x-8">
+            <!-- JD TAB -->
+            <Tab v-slot="{ selected }" as="template">
+              <button
+                class="relative inline-flex items-center justify-center pb-2 text-lg font-semibold font-display tracking-tight focus:outline-none transition-colors"
+                :class="selected ? 'text-black dark:text-white border-b-2 border-black dark:border-white' : 'text-gray-400 dark:text-gray-400 hover:text-gray-600 dark:hover:text-gray-300'">
+                JD
+              </button>
+            </Tab>
+
+            <!-- Interviews -->
+            <Tab v-if="applicationStatus" v-slot="{ selected }" as="template">
+              <button
+                class="relative inline-flex items-center justify-center pb-2 text-lg font-semibold font-display tracking-tight focus:outline-none transition-colors"
+                :class="selected ? 'text-black dark:text-white border-b-2 border-black dark:border-white' : 'text-gray-400 dark:text-gray-400 hover:text-gray-600 dark:hover:text-gray-300'">
+                Interviews
+              </button>
+            </Tab>
+          </TabList>
+
+          <TabPanels>
+            <!-- JD PANEL -->
+            <TabPanel>
+              <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-8">
+                <h2 class="text-2xl font-semibold text-gray-900 dark:text-white mb-6">Job Description</h2>
+                <pre class="whitespace-pre-wrap font-sans text-gray-700 dark:text-gray-300 leading-relaxed">{{ jobDescription }}</pre>
+                <div class="mt-6 flex justify-end">
+                  <button @click="copyDescription" class="btn-secondary text-sm flex items-center space-x-1">
+                    <Clipboard :size="16" />
+                    <span>Copy to Clipboard</span>
+                  </button>
+                </div>
+              </div>
+            </TabPanel>
+
+            <!-- INTERVIEWS PANEL -->
+            <TabPanel v-if="applicationStatus">
+              <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-8">
+                <h2 class="text-2xl font-semibold text-gray-900 dark:text-white mb-6">Your Interview</h2>
+                <div class="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
+                  <h3 class="text-lg font-semibold text-blue-900 dark:text-blue-300 mb-2">Application Status: {{ applicationStatus }}</h3>
+                  <p class="text-blue-700 dark:text-blue-300 mb-3">
+                    {{ applicationStatus === 'Applied' ? 'Your application has been submitted. Ready to start the AI interview?' :
+                       applicationStatus === 'Under Review' ? 'Your interview is in progress.' :
+                       'Your interview has been completed.' }}
+                  </p>
+                  <button v-if="applicationStatus === 'Applied'" @click="startInterview" class="btn-primary">Start AI Interview</button>
+                </div>
+              </div>
+            </TabPanel>
+          </TabPanels>
+        </TabGroup>
+      </template>
     </div>
   </div>
 </template>
 
 <script>
 import { useAuthStore } from '../stores/authStore';
+import { useApplicationStore } from '../stores/applicationStore';
 import { formatDate } from '@/utils/formatters';
 import jobsData from '@/assets/jobs.json';
-import { TabGroup, TabList, Tab, TabPanels, TabPanel, Copy, X } from '@headlessui/vue';
+import { TabGroup, TabList, Tab, TabPanels, TabPanel } from '@headlessui/vue';
+import { Clipboard, X } from 'lucide-vue-next';
 
 // ALL MOCK DATA
 const mockCandidates = [
@@ -810,7 +896,7 @@ const interviews = [
 
 export default {
   name: 'JobDetailView',
-  components: { TabGroup, TabList, Tab, TabPanels, TabPanel, Copy, X },
+  components: { TabGroup, TabList, Tab, TabPanels, TabPanel, Clipboard, X },
   data() {
     return {
       candidates: mockCandidates,
@@ -827,9 +913,16 @@ export default {
   },
   computed: {
     authStore() { return useAuthStore(); },
+    applicationStore() { return useApplicationStore(); },
     job() {
       const jobId = parseInt(this.$route.params.id, 10);
       return jobsData.find(j => j.id === jobId) || {};
+    },
+    application() {
+      return this.applicationStore.applications.find(app => app.job.id === this.job.id);
+    },
+    applicationStatus() {
+      return this.application?.status || null;
     },
     jobDescription() {
       const j = this.job;
@@ -863,6 +956,12 @@ We offer competitive compensation, flexible work hours, and a supportive environ
     goBack() {
       const from = this.$route.path.includes('/explore') ? '/explore' : '/jobs';
       this.$router.push(from);
+    },
+    startInterview() {
+      if (this.application) {
+        this.applicationStore.startInterview(this.application.id);
+        this.$router.push(`/interview/${this.job.id}`);
+      }
     },
     scheduleAIInterview() {
       alert(`AI Interview scheduled for ${this.aiFilter.date} at ${this.aiFilter.time} (Match ≥ ${this.aiFilter.score}%)`);

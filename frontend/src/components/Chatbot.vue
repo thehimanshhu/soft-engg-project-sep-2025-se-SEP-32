@@ -1,5 +1,7 @@
 <template>
-  <div class="fixed bottom-4 right-4 z-50 w-full max-w-md md:max-w-none md:w-auto">
+  <div
+    class="fixed bottom-4 right-4 z-50 w-full max-w-md md:max-w-none md:w-auto"
+  >
     <!-- Toggle Button -->
     <button
       v-if="showToggle && !isOpen"
@@ -21,16 +23,27 @@
     >
       <div
         v-if="isOpen"
-        class="absolute bottom-0 right-0 w-full max-w-md md:w-96 h-[32rem] md:h-[50rem] bg-white border border-gray-200 rounded-3xl flex flex-col overflow-hidden shadow-2xl"
+        class="absolute bottom-0 right-0 w-72 sm:w-80 md:w-80 h-64 sm:h-80 md:h-[30rem] bg-white border border-gray-200 rounded-3xl flex flex-col overflow-hidden shadow-2xl"
         style="transform-origin: bottom right"
       >
         <!-- Header -->
-        <div class="bg-gradient-to-r from-blue-600 to-blue-700 p-4 text-white rounded-t-3xl">
+        <div
+          class="bg-gradient-to-r from-blue-600 to-blue-700 p-4 text-white rounded-t-3xl"
+        >
           <div class="flex items-center justify-between">
             <div class="flex items-center space-x-3">
-              <div class="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center">
-                <svg class="w-6 h-6" viewBox="0 0 1000 1000" fill="currentColor">
-                  <path fill-rule="evenodd" d="M68.692 334.16c-91.59 91.589-91.59 240.085 0 331.674L334.16 931.302c91.589 91.588 240.085 91.588 331.674-.001l265.468-265.467c91.588-91.59 91.588-240.085-.001-331.674L665.834 68.692c-91.59-91.59-240.085-91.59-331.674 0L68.692 334.16Zm431.302 330.06c90.694 0 164.216-73.522 164.216-164.216s-73.522-164.216-164.216-164.216-164.216 73.522-164.216 164.216S409.3 664.22 499.994 664.22Z"/>
+              <div
+                class="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center"
+              >
+                <svg
+                  class="w-6 h-6"
+                  viewBox="0 0 1000 1000"
+                  fill="currentColor"
+                >
+                  <path
+                    fill-rule="evenodd"
+                    d="M68.692 334.16c-91.59 91.589-91.59 240.085 0 331.674L334.16 931.302c91.589 91.588 240.085 91.588 331.674-.001l265.468-265.467c91.588-91.59 91.588-240.085-.001-331.674L665.834 68.692c-91.59-91.59-240.085-91.59-331.674 0L68.692 334.16Zm431.302 330.06c90.694 0 164.216-73.522 164.216-164.216s-73.522-164.216-164.216-164.216-164.216 73.522-164.216 164.216S409.3 664.22 499.994 664.22Z"
+                  />
                 </svg>
               </div>
               <div>
@@ -55,12 +68,20 @@
           <!-- Welcome Message (when empty) -->
           <div v-if="messages.length === 0" class="space-y-6 py-6">
             <div class="text-center">
-              <h4 class="text-lg font-medium text-gray-800 mb-1">Hi! I'm Tarika</h4>
-              <p class="text-sm text-gray-600">Your AI assistant for hiring, interviews, and Genhire.</p>
+              <h4 class="text-lg font-medium text-gray-800 mb-1">
+                Hi! I'm Tarika
+              </h4>
+              <p class="text-sm text-gray-600">
+                Your AI assistant for hiring, interviews, and Genhire.
+              </p>
             </div>
 
             <div class="space-y-3">
-              <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider px-2">Popular Questions</p>
+              <p
+                class="text-xs font-semibold text-gray-500 uppercase tracking-wider px-2"
+              >
+                Popular Questions
+              </p>
               <div class="flex flex-col gap-2">
                 <button
                   v-for="(question, index) in popularQuestions"
@@ -92,7 +113,11 @@
             <!-- Message Bubble -->
             <div
               class="max-w-xs px-4 py-2.5 rounded-2xl text-sm leading-relaxed"
-              :class="message.sender === 'ai' ? 'bg-blue-100 text-blue-900' : 'bg-white text-gray-900 shadow-sm'"
+              :class="
+                message.sender === 'ai'
+                  ? 'bg-blue-100 text-blue-900'
+                  : 'bg-white text-gray-900 shadow-sm'
+              "
             >
               {{ message.text }}
             </div>
@@ -109,14 +134,24 @@
             v-if="mockAI ? internalTyping : aiTyping"
             class="flex items-center gap-3 animate-fadeIn"
           >
-            <div class="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-blue-600 flex-shrink-0 flex items-center justify-center text-white text-xs font-bold">
+            <div
+              class="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-blue-600 flex-shrink-0 flex items-center justify-center text-white text-xs font-bold"
+            >
               T
             </div>
             <div class="bg-blue-100 px-4 py-2.5 rounded-2xl">
               <div class="flex space-x-1.5">
-                <div class="w-2 h-2 bg-blue-600 rounded-full animate-bounce"></div>
-                <div class="w-2 h-2 bg-blue-600 rounded-full animate-bounce" style="animation-delay: 0.15s"></div>
-                <div class="w-2 h-2 bg-blue-600 rounded-full animate-bounce" style="animation-delay: 0.3s"></div>
+                <div
+                  class="w-2 h-2 bg-blue-600 rounded-full animate-bounce"
+                ></div>
+                <div
+                  class="w-2 h-2 bg-blue-600 rounded-full animate-bounce"
+                  style="animation-delay: 0.15s"
+                ></div>
+                <div
+                  class="w-2 h-2 bg-blue-600 rounded-full animate-bounce"
+                  style="animation-delay: 0.3s"
+                ></div>
               </div>
             </div>
           </div>
@@ -183,7 +218,8 @@ export default {
       handler() {
         this.$nextTick(() => {
           if (this.$refs.chatContainer) {
-            this.$refs.chatContainer.scrollTop = this.$refs.chatContainer.scrollHeight;
+            this.$refs.chatContainer.scrollTop =
+              this.$refs.chatContainer.scrollHeight;
           }
         });
       },
@@ -212,10 +248,11 @@ export default {
           "Hi! I'm Tarika, your AI hiring assistant. How can I help you today?",
           "That's a great question! Let me break it down for you...",
           "I understand. Here's what I recommend...",
-          "Thanks for reaching out! Let me guide you through the process.",
+          'Thanks for reaching out! Let me guide you through the process.',
           "You're doing great! Keep going — I'm here to help.",
         ];
-        const randomResponse = responses[Math.floor(Math.random() * responses.length)];
+        const randomResponse =
+          responses[Math.floor(Math.random() * responses.length)];
         this.$emit('add-message', { sender: 'ai', text: randomResponse });
       }, 1200 + Math.random() * 800);
     },
@@ -225,8 +262,14 @@ export default {
 
 <style scoped>
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(4px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 .animate-fadeIn {
   animation: fadeIn 0.25s ease-out;

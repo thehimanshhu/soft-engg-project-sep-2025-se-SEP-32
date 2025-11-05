@@ -173,10 +173,8 @@ export default {
       if (!appStore.isApplied(job.id)) {
         appStore.addApplication(job);
       }
-      appStore.startInterview(
-        appStore.applications.find((app) => app.job.id === job.id)?.id
-      );
-      this.$router.push(`/interview/${job.id}`);
+      // Redirect to job detail page after applying
+      this.$router.push(`/jobs/${job.id}`);
     },
     goBack() {
       const backRoute = this.$route.path.startsWith('/explore')
