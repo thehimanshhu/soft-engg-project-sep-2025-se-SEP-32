@@ -23,17 +23,17 @@
 
         <!-- Job Title -->
         <div>
-          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Job Title</label>
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Job Title</label>
           <input v-model="form.title" type="text" required
             class="input w-full"
             placeholder="e.g. Senior Data Analyst" />
         </div>
 
         <!-- Level + Department -->
-        <div class="grid md:grid-cols-2 gap-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
-            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Level</label>
-            <select v-model="form.level" required class="input">
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Level</label>
+            <select v-model="form.level" required class="input w-full">
               <option value="" disabled>Select level</option>
               <option>Junior</option>
               <option>Mid</option>
@@ -42,8 +42,8 @@
             </select>
           </div>
           <div>
-            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Department</label>
-            <select v-model="form.department" required class="input">
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Department</label>
+            <select v-model="form.department" required class="input w-full">
               <option value="" disabled>Select department</option>
               <option>Engineering</option>
               <option>Product</option>
@@ -54,10 +54,10 @@
         </div>
 
         <!-- Location + Employment Type -->
-        <div class="grid md:grid-cols-2 gap-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
-            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Location</label>
-            <select v-model="form.location" required class="input">
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Location</label>
+            <select v-model="form.location" required class="input w-full">
               <option value="" disabled>Select location</option>
               <option>Remote</option>
               <option>New York</option>
@@ -66,8 +66,8 @@
             </select>
           </div>
           <div>
-            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Employment Type</label>
-            <select v-model="form.employmentType" required class="input">
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Employment Type</label>
+            <select v-model="form.employmentType" required class="input w-full">
               <option value="" disabled>Select type</option>
               <option>Full-time</option>
               <option>Part-time</option>
@@ -78,17 +78,17 @@
 
         <!-- Required Skills -->
         <div>
-          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Required Skills</label>
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Required Skills</label>
           <textarea v-model="form.skills" rows="3"
-            class="input w-full resize-none"
+            class="input w-full resize-none py-3"
             placeholder="Python, SQL, Data Visualization, AWS"></textarea>
-          <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Separate skills with commas.</p>
+          <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">Separate skills with commas.</p>
         </div>
 
         <!-- Generate Button -->
-        <div class="flex justify-center pt-4">
+        <div class="flex justify-center pt-6">
           <button type="submit" :disabled="generating"
-            class="btn-primary px-8 py-3 text-base font-medium flex items-center space-x-2 disabled:opacity-70">
+            class="btn-primary px-8 py-3 text-base font-medium flex items-center space-x-2 disabled:opacity-70 disabled:cursor-not-allowed">
             <svg v-if="generating" class="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
               <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
               <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>

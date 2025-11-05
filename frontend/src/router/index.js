@@ -16,6 +16,7 @@ import TicketDetailView from '@/views/TicketDetailView.vue';
 import InterviewView from '@/views/InterviewView.vue';
 import InterviewResultsView from '@/views/InterviewResultsView.vue';
 import NotFoundView from '@/views/NotFoundView.vue';
+import ExploreDetailView from '@/views/ExploreDetailView.vue';
 
 const routes = [
   {
@@ -41,7 +42,7 @@ const routes = [
   {
     path: '/explore/:id',
     name: 'ExploreDetail',
-    component: JobDetailView,
+    component: ExploreDetailView,
   },
   {
     path: '/jobs/:id',
