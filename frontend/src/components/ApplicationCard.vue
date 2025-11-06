@@ -25,7 +25,7 @@
         class="flex items-center justify-between border-t border-gray-100 dark:border-gray-700 pt-4 mt-auto"
       >
         <slot name="actions"></slot>
-        <ChevronRight
+        <IconChevronRight
           class="w-4 h-4 text-gray-400 opacity-0 group-hover:opacity-100 transition-opacity"
         />
       </div>
@@ -34,7 +34,7 @@
 </template>
 
 <script>
-import { ChevronRight } from 'lucide-vue-next';
+import { IconChevronRight } from '@tabler/icons-vue';
 
 export default {
   name: 'ApplicationCard',

@@ -65,9 +65,9 @@ const routes = [
     component: ProfileSetupView,
   },
   {
-    path: '/profile',
-    name: 'Profile',
-    component: ProfileView,
+  path: '/profile',
+  name: 'Profile',
+  component: ProfileView,
   },
 
   {
@@ -77,18 +77,18 @@ const routes = [
   },
 
   {
-  path: '/jobs/create',
-  name: 'CreateJobPosting',
-  component: () => import('@/views/CreateJobPosting.vue'), // adjust path if you put it elsewhere
-  meta: { requiresHR: true }
+    path: '/jobs/create',
+    name: 'CreateJobPosting',
+    component: () => import('@/views/CreateJobPosting.vue'),
+    meta: { requiresHR: true },
   },
   {
-  path: '/jobs/description',
-  name: 'JobDescription',
-  component: () => import('@/views/JobDescriptionView.vue'),
-  meta: { requiresHR: true }
+    path: '/jobs/description',
+    name: 'JobDescription',
+    component: () => import('@/views/JobDescriptionView.vue'),
+    meta: { requiresHR: true },
   },
-  
+
   {
     path: '/support-dashboard',
     name: 'SupportDashboard',
@@ -134,7 +134,13 @@ router.beforeEach((to, from, next) => {
   const publicRoutes = ['/', '/jobs', '/explore', '/login', '/register'];
 
   // Routes requiring authentication
-  const applicantRoutes = ['/home', '/profile', '/profile-setup', '/interview', '/interview/results'];
+  const applicantRoutes = [
+    '/home',
+    '/profile',
+    '/profile-setup',
+    '/interview',
+    '/interview/results',
+  ];
   const supportRoutes = ['/support-dashboard', '/support/tickets'];
 
   // If not logged in, only allow public routes and job details

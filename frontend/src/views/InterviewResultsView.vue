@@ -89,7 +89,7 @@ import { useApplicationStore } from '../stores/applicationStore';
 import { useAuthStore } from '../stores/authStore';
 import { formatSalary } from '@/utils/formatters';
 import jobsData from '@/assets/jobs.json';
-import { Clock as ClockIcon } from 'lucide-vue-next';
+import { IconClock as ClockIcon } from '@tabler/icons-vue';
 
 export default {
   name: 'InterviewResultsView',

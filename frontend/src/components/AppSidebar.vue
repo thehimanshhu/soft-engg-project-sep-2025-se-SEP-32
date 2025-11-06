@@ -58,7 +58,7 @@
               collapsed ? 'cursor-e-resize' : 'cursor-w-resize',
             ]"
           >
-            <PanelLeft class="w-5 h-5 text-neutral-400 dark:text-neutral-400" />
+            <IconLayoutSidebar class="w-5 h-5 text-neutral-400 dark:text-neutral-400" />
           </button>
         </transition>
       </div>
@@ -110,7 +110,7 @@
               <span class="text-xs text-neutral-500">
                 {{ authStore.role }}
               </span>
-              <MoreHorizontal
+              <IconDots
                 class="w-4 h-4 text-neutral-500 absolute right-2 top-1/2 transform -translate-y-1/2"
                 stroke-width="1.5"
               />
@@ -143,7 +143,7 @@
                       : 'text-neutral-700 dark:text-neutral-300',
                   ]"
                 >
-                  <User class="w-4 h-4" />
+                  <IconUser class="w-4 h-4" />
                   <span class="font-display">Profile</span>
                 </router-link>
               </MenuItem>
@@ -158,7 +158,7 @@
                       : 'text-red-600 dark:text-red-400',
                   ]"
                 >
-                  <LogOut class="w-4 h-4" />
+                  <IconLogout class="w-4 h-4" />
                   <span class="font-display">Logout</span>
                 </button>
               </MenuItem>
@@ -174,29 +174,29 @@
 import { useAuthStore } from '../stores/authStore';
 import { Menu, MenuButton, MenuItems, MenuItem } from '@headlessui/vue';
 import {
-  User,
-  LogOut,
-  PanelLeft,
-  LayoutDashboard,
-  Briefcase,
-  Settings,
-  MoreHorizontal,
-  Search,
-  Home,
-} from 'lucide-vue-next';
+  IconUser,
+  IconLogout,
+  IconLayoutSidebar,
+  IconLayoutDashboard,
+  IconBriefcase,
+  IconSettings,
+  IconDots,
+  IconSearch,
+  IconHome,
+} from '@tabler/icons-vue';
 
 export default {
   name: 'AppSidebar',
   components: {
-    User,
-    LogOut,
-    PanelLeft,
-    LayoutDashboard,
-    Briefcase,
-    Settings,
-    MoreHorizontal,
-    Search,
-    Home,
+    IconUser,
+    IconLogout,
+    IconLayoutSidebar,
+    IconLayoutDashboard,
+    IconBriefcase,
+    IconSettings,
+    IconDots,
+    IconSearch,
+    IconHome,
     Menu,
     MenuButton,
     MenuItems,
@@ -229,13 +229,13 @@ export default {
           key: 'explore',
           label: 'Explore',
           to: '/explore',
-          icon: Search,
+          icon: IconSearch,
         });
         items.push({
           key: 'home',
           label: 'Home',
           to: '/home',
-          icon: Home,
+          icon: IconHome,
         });
       }
       if (a.isHR) {
@@ -243,13 +243,13 @@ export default {
           key: 'hr-dashboard',
           label: 'Dashboard',
           to: '/hr-dashboard',
-          icon: LayoutDashboard,
+          icon: IconLayoutDashboard,
         });
         items.push({
           key: 'jobs',
           label: 'Jobs',
           to: '/jobs',
-          icon: Briefcase,
+          icon: IconBriefcase,
         });
       }
       if (a.isSupport)
@@ -257,7 +257,7 @@ export default {
           key: 'support-dashboard',
           label: 'Support',
           to: '/support-dashboard',
-          icon: Settings,
+          icon: IconSettings,
         });
       return items;
     },
