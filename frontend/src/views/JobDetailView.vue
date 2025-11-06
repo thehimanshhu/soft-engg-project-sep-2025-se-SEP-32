@@ -75,7 +75,7 @@
               <pre class="whitespace-pre-wrap font-sans text-gray-700 dark:text-gray-300 leading-relaxed">{{ jobDescription }}</pre>
               <div class="mt-6 flex justify-end">
                 <button @click="copyDescription" class="btn-secondary text-sm flex items-center space-x-1">
-                <Clipboard :size="16" />
+                <IconClipboard :size="16" />
                 <span>Copy to Clipboard</span>
                 </button>
               </div>
@@ -233,7 +233,7 @@
               </div>
             </div>
             <button @click="closeCandidateModal" class="text-gray-400 hover:text-gray-600 dark:text-gray-400 dark:hover:text-gray-200">
-              <X :size="24" />
+              <IconX :size="24" />
             </button>
           </div>
           <div class="p-6">
@@ -305,7 +305,7 @@
               </div>
             </div>
             <button @click="closeAISummaryModal" class="text-gray-400 hover:text-gray-600 dark:text-gray-400 dark:hover:text-gray-200">
-              <X :size="24" />
+              <IconX :size="24" />
             </button>
           </div>
           <div class="p-6">
@@ -408,7 +408,7 @@
               </div>
             </div>
             <button @click="closeInterviewModal" class="text-gray-400 hover:text-gray-600 dark:text-gray-400 dark:hover:text-gray-200">
-              <X :size="24" />
+              <IconX :size="24" />
             </button>
           </div>
           <div class="p-6">
@@ -586,7 +586,7 @@
                 <pre class="whitespace-pre-wrap font-sans text-gray-700 dark:text-gray-300 leading-relaxed">{{ jobDescription }}</pre>
                 <div class="mt-6 flex justify-end">
                   <button @click="copyDescription" class="btn-secondary text-sm flex items-center space-x-1">
-                    <Clipboard :size="16" />
+                    <IconClipboard :size="16" />
                     <span>Copy to Clipboard</span>
                   </button>
                 </div>
@@ -621,7 +621,7 @@ import { useApplicationStore } from '../stores/applicationStore';
 import { formatDate } from '@/utils/formatters';
 import jobsData from '@/assets/jobs.json';
 import { TabGroup, TabList, Tab, TabPanels, TabPanel } from '@headlessui/vue';
-import { Clipboard, X } from 'lucide-vue-next';
+import { IconClipboard, IconX } from '@tabler/icons-vue';
 
 // ALL MOCK DATA
 const mockCandidates = [
@@ -896,7 +896,7 @@ const interviews = [
 
 export default {
   name: 'JobDetailView',
-  components: { TabGroup, TabList, Tab, TabPanels, TabPanel, Clipboard, X },
+  components: { TabGroup, TabList, Tab, TabPanels, TabPanel, IconClipboard, IconX },
   data() {
     return {
       candidates: mockCandidates,

@@ -39,7 +39,7 @@
             </div>
           </div>
           <div v-else class="space-y-4">
-            <CheckCircle class="mx-auto h-12 w-12 text-green-500" />
+            <IconCircleCheck class="mx-auto h-12 w-12 text-green-500" />
             <p class="text-lg font-medium text-gray-900 dark:text-white">
               {{ uploadedFile.name }}
             </p>
@@ -153,14 +153,14 @@
 </template>
 
 <script>
-import { FilePlus as DocumentAddIcon, CheckCircle } from 'lucide-vue-next';
+import { IconFilePlus as DocumentAddIcon, IconCircleCheck } from '@tabler/icons-vue';
 import { useAuthStore } from '../stores/authStore';
 
 export default {
   name: 'ProfileSetupView',
   components: {
     DocumentAddIcon,
-    CheckCircle,
+    IconCircleCheck,
   },
   mounted() {
     const authStore = useAuthStore();

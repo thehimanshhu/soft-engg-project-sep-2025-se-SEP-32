@@ -21,7 +21,7 @@
           @click="$router.push('/jobs/create')"
           class="btn-primary flex items-center whitespace-nowrap"
         >
-          <Plus class="w-4 h-4 mr-1" />
+          <IconPlus class="w-4 h-4 mr-1" />
           Create
         </button>
       </div>
@@ -71,7 +71,7 @@
 <script>
 import { useApplicationStore } from '../stores/applicationStore';
 import { useAuthStore } from '../stores/authStore';
-import { Plus } from 'lucide-vue-next';
+import { IconPlus } from '@tabler/icons-vue';
 import jobsData from '@/assets/jobs.json';
 import JobCard from '@/components/JobCard.vue';
 import JobTable from '@/components/JobTable.vue';
@@ -83,7 +83,7 @@ export default {
     JobCard,
     JobTable,
     JobSearchFilter,
-    Plus,
+    IconPlus,
   },
   data() {
     return {

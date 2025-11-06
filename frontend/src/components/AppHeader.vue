@@ -10,8 +10,8 @@
           @click="$emit('toggle-sidebar')"
           class="md:hidden flex items-center justify-center w-8 h-8 hover:bg-white dark:hover:bg-gray-800 rounded-full transition-all duration-200"
         >
-          <MenuIcon
-            class="w-5 h-5 text-gray-400 hover:text-gray-700 transition-colors duration-200"
+          <IconMenu2
+          class="w-5 h-5 text-gray-400 hover:text-gray-700 transition-colors duration-200"
           />
         </button>
         <router-link to="/" class="flex items-center">
@@ -64,7 +64,7 @@
             >
               {{ authStore.userInitials }}
             </div>
-            <ChevronDown
+            <IconChevronDown
               class="w-4 h-4 text-neutral-600 dark:text-neutral-400"
             />
           </MenuButton>
@@ -90,7 +90,7 @@
                       : 'text-neutral-700 dark:text-neutral-300',
                   ]"
                 >
-                  <User class="w-4 h-4" />
+                  <IconUser class="w-4 h-4" />
                   <span>Profile</span>
                 </router-link>
               </MenuItem>
@@ -104,7 +104,7 @@
                       : 'text-red-600 dark:text-red-400',
                   ]"
                 >
-                  <LogOut class="w-4 h-4" />
+                  <IconLogout class="w-4 h-4" />
                   <span>Logout</span>
                 </button>
               </MenuItem>
@@ -119,19 +119,19 @@
 <script>
 import { useAuthStore } from '../stores/authStore';
 import { Menu, MenuButton, MenuItems, MenuItem } from '@headlessui/vue';
-import { Menu as MenuIcon, User, LogOut, ChevronDown } from 'lucide-vue-next';
+import { IconUser, IconLogout, IconChevronDown, IconMenu2 } from '@tabler/icons-vue';
 
 export default {
   name: 'AppHeader',
   components: {
-    Menu,
-    MenuButton,
-    MenuItems,
-    MenuItem,
-    MenuIcon,
-    User,
-    LogOut,
-    ChevronDown,
+  Menu,
+  MenuButton,
+  MenuItems,
+  MenuItem,
+    IconUser,
+  IconLogout,
+  IconChevronDown,
+  IconMenu2,
   },
   emits: ['toggle-sidebar'],
 

@@ -44,7 +44,7 @@
           'hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors',
         ]"
       >
-        <Menu class="w-5 h-5 text-neutral-700 dark:text-neutral-300" />
+        <IconMenu class="w-5 h-5 text-neutral-700 dark:text-neutral-300" />
       </button>
       <AppHeader
         v-if="
@@ -98,7 +98,7 @@ import AppSidebar from './components/AppSidebar.vue';
 import Chatbot from './components/Chatbot.vue';
 import { useAuthStore } from './stores/authStore';
 import { useSidebarStore } from './stores/sidebarStore';
-import { Menu } from 'lucide-vue-next';
+import { IconMenu } from '@tabler/icons-vue';
 
 const route = useRoute();
 const showReveal = ref(false);

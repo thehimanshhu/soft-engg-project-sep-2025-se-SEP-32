@@ -62,7 +62,7 @@
                   >
                     <span class="flex items-center gap-2 whitespace-nowrap">
                       <span class="truncate">Find Your Dream Job</span>
-                      <ArrowRight
+                      <IconArrowRight
                         class="w-4 h-4 flex-shrink-0 transition-transform group-hover:translate-x-1"
                       />
                     </span>
@@ -78,7 +78,7 @@
 </template>
 
 <script setup>
-import { ArrowRight } from 'lucide-vue-next';
+import { IconArrowRight } from '@tabler/icons-vue';
 import { useRouter } from 'vue-router';
 
 const router = useRouter();
