@@ -1,8 +1,9 @@
 import { defineStore } from 'pinia';
+import { debouncedStorage } from '@/utils/storage';
 
 export const useApplicationStore = defineStore('applicationStore', {
   state: () => ({
-    applications: JSON.parse(localStorage.getItem('applications')) || [],
+    applications: debouncedStorage.getItem('applications') || [],
   }),
   getters: {
     isApplied: (state) => (jobId) => {
@@ -26,25 +27,25 @@ export const useApplicationStore = defineStore('applicationStore', {
       appliedDate: new Date().toISOString(),
       };
       this.applications.push(application);
-      localStorage.setItem('applications', JSON.stringify(this.applications));
+      debouncedStorage.setItem('applications', this.applications);
     },
     startInterview(applicationId) {
       const application = this.applications.find(app => app.id === applicationId);
       if (application && application.status === 'Applied') {
         application.status = 'Under Review';
-        localStorage.setItem('applications', JSON.stringify(this.applications));
+        debouncedStorage.setItem('applications', this.applications);
       }
     },
     completeInterview(applicationId, result) {
       const application = this.applications.find(app => app.id === applicationId);
       if (application && application.status === 'Under Review') {
         application.status = result; // 'Accepted' or 'Rejected'
-        localStorage.setItem('applications', JSON.stringify(this.applications));
+        debouncedStorage.setItem('applications', this.applications);
       }
     },
     removeApplication(applicationId) {
       this.applications = this.applications.filter(app => app.id !== applicationId);
-      localStorage.setItem('applications', JSON.stringify(this.applications));
+      debouncedStorage.setItem('applications', this.applications);
     },
   },
 });

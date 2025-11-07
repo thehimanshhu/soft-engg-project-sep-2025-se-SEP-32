@@ -20,7 +20,7 @@
               Applications
               <span
                 v-if="applications.length > 0"
-                class="ml-1 px-1.5 py-0.5 text-xs bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded-full"
+                class="ml-1 px-1.5 py-0.5 text-xs bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded-full font-mono"
                 >{{ applications.length }}</span
               >
             </button>
@@ -39,7 +39,7 @@
               Offers
               <span
                 v-if="offers.length > 0"
-                class="ml-1 px-1.5 py-0.5 text-xs bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded-full"
+                class="ml-1 px-1.5 py-0.5 text-xs bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded-full font-mono"
                 >{{ offers.length }}</span
               >
             </button>
@@ -58,7 +58,7 @@
               Interviews
               <span
                 v-if="interviews.length > 0"
-                class="ml-1 px-1.5 py-0.5 text-xs bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded-full"
+                class="ml-1 px-1.5 py-0.5 text-xs bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded-full font-mono"
                 >{{ interviews.length }}</span
               >
             </button>

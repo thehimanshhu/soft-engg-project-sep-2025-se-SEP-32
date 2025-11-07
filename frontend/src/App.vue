@@ -95,7 +95,7 @@ import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { useRoute } from 'vue-router';
 import AppHeader from './components/AppHeader.vue';
 import AppSidebar from './components/AppSidebar.vue';
-import Chatbot from './components/Chatbot.vue';
+const Chatbot = () => import('./components/Chatbot.vue');
 import { useAuthStore } from './stores/authStore';
 import { useSidebarStore } from './stores/sidebarStore';
 import { IconMenu } from '@tabler/icons-vue';

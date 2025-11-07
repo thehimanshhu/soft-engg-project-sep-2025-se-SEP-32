@@ -1,0 +1,16 @@
+[
+  {
+    "id": "liam",
+    "name": "Liam Johnson",
+    "match": 92,
+    "strengths": "Strong analytical reasoning, proficient in Python & SQL.",
+    "feedback": "Confident communicator, excellent data interpretation skills. Recommended for next round."
+  },
+  {
+    "id": "olivia",
+    "name": "Olivia Chen",
+    "match": 88,
+    "strengths": "Solid statistical background, clear understanding of ML models.",
+    "feedback": "Needs improvement in presentation clarity. Suitable for technical interview."
+  }
+]

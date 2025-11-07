@@ -25,7 +25,7 @@
       </div>
 
       <div
-        class="flex items-center border-t border-gray-100 dark:border-gray-700 pt-4 mt-auto"
+        class="flex items-center border-t border-transparent dark:border-gray-700 pt-4 mt-auto"
       >
         <span class="text-sm text-gray-600 dark:text-gray-400 font-medium">
           {{ formatSalary(job.salary) }}

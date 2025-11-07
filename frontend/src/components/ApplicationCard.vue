@@ -39,7 +39,7 @@ import { IconChevronRight } from '@tabler/icons-vue';
 export default {
   name: 'ApplicationCard',
   components: {
-    ChevronRight,
+    IconChevronRight,
   },
   props: {
     application: {
