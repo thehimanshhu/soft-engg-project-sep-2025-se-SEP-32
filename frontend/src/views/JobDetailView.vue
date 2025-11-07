@@ -53,7 +53,7 @@
             <!-- JD TAB -->
             <Tab v-slot="{ selected }" as="template">
               <button
-                class="relative inline-flex items-center justify-center pb-2 text-md font-medium focus:outline-none"
+                class="relative inline-flex items-center justify-center pb-4 text-md font-medium focus:outline-none"
                 :class="
                   selected
                     ? 'text-gray-800 dark:text-blue-400 border-b-2 border-blue-600 dark:border-blue-400'
@@ -68,7 +68,7 @@
             <!-- Candidates -->
             <Tab v-slot="{ selected }" as="template">
               <button
-                class="relative inline-flex items-center justify-center pb-2 text-md font-medium focus:outline-none"
+                class="relative inline-flex items-center justify-center pb-4 text-md font-medium focus:outline-none"
                 :class="
                   selected
                     ? 'text-gray-800 dark:text-blue-400 border-b-2 border-blue-600 dark:border-blue-400'
@@ -77,13 +77,18 @@
               >
                 <IconUsers class="w-5 h-5 mr-2" :stroke-width="1.5" />
                 Candidates
+                <span
+                  v-if="candidates.length > 0"
+                  class="ml-1 px-1.5 py-0.5 text-xs bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded-full"
+                  >{{ candidates.length }}</span
+                >
               </button>
             </Tab>
 
             <!-- AI Screening -->
             <Tab v-slot="{ selected }" as="template">
               <button
-                class="relative inline-flex items-center justify-center pb-2 text-md font-medium focus:outline-none"
+                class="relative inline-flex items-center justify-center pb-4 text-md font-medium focus:outline-none"
                 :class="
                   selected
                     ? 'text-gray-800 dark:text-blue-400 border-b-2 border-blue-600 dark:border-blue-400'
@@ -98,7 +103,7 @@
             <!-- Interviews -->
             <Tab v-slot="{ selected }" as="template">
               <button
-                class="relative inline-flex items-center justify-center pb-2 text-md font-medium focus:outline-none"
+                class="relative inline-flex items-center justify-center pb-4 text-md font-medium focus:outline-none"
                 :class="
                   selected
                     ? 'text-gray-800 dark:text-blue-400 border-b-2 border-blue-600 dark:border-blue-400'
@@ -107,6 +112,11 @@
               >
                 <IconVideo class="w-5 h-5 mr-2" :stroke-width="1.5" />
                 Interviews
+                <span
+                  v-if="interviews.length > 0"
+                  class="ml-1 px-1.5 py-0.5 text-xs bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded-full"
+                  >{{ interviews.length }}</span
+                >
               </button>
             </Tab>
           </TabList>
@@ -746,7 +756,7 @@
             class="bg-white dark:bg-gray-800 rounded-xl shadow-2xl max-w-6xl w-full max-h-[90vh] overflow-y-auto"
           >
             <div
-              class="sticky top-0 bg-white dark:bg-gray-800 p-6 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between"
+              class="relative border-b border-gray-200 dark:border-gray-700 flex items-center justify-between"
             >
               <div class="flex items-center space-x-4">
                 <button

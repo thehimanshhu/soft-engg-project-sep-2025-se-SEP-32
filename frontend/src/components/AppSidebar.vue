@@ -132,7 +132,7 @@
               <span class="text-sm font-medium font-display truncate">
                 {{ authStore.user?.name || 'User' }}
               </span>
-              <span class="text-sm text-neutral-500">
+              <span class="text-xs text-neutral-500">
                 {{ authStore.role }}
               </span>
               <IconDots
@@ -242,7 +242,7 @@ export default {
       if (route === 'Dashboard') return 'dashboard';
       if (route === 'Jobs') return 'jobs';
       if (route === 'Explore') return 'explore';
-      if (route === 'Home') return 'home'; // /home
+      if (route === 'Home') return 'home';
       if (route === 'Profile') return 'profile';
       if (route === 'SupportDashboard') return 'support-dashboard';
       if (route === 'HRDashboard') return 'hr-dashboard';
