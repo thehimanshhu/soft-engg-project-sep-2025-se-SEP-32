@@ -1,79 +1,62 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import { useAuthStore } from '@/stores/authStore';
-import LandingView from '@/views/LandingView.vue';
-import HomeView from '@/views/HomeView.vue';
-import ExploreView from '@/views/ExploreView.vue';
-import JobDetailView from '@/views/JobDetailView.vue';
-import LoginView from '@/views/LoginView.vue';
-import RegisterView from '@/views/RegisterView.vue';
-import ProfileSetupView from '@/views/ProfileSetupView.vue';
-import ProfileView from '@/views/ProfileView.vue';
-
-import SupportDashboardView from '@/views/SupportDashboardView.vue';
-import HRDashboardView from '@/views/HRDashboardView.vue';
-import TicketListView from '@/views/TicketListView.vue';
-import TicketDetailView from '@/views/TicketDetailView.vue';
-import InterviewView from '@/views/InterviewView.vue';
-import InterviewResultsView from '@/views/InterviewResultsView.vue';
-import NotFoundView from '@/views/NotFoundView.vue';
-import ExploreDetailView from '@/views/ExploreDetailView.vue';
 
 const routes = [
   {
     path: '/',
     name: 'Landing',
-    component: LandingView,
+    component: () => import('@/views/LandingView.vue'),
   },
   {
     path: '/home',
     name: 'Home',
-    component: HomeView,
+    component: () => import('@/views/HomeView.vue'),
   },
   {
     path: '/explore',
     name: 'Explore',
-    component: ExploreView,
+    component: () => import('@/views/ExploreView.vue'),
   },
   {
     path: '/jobs',
     name: 'Jobs',
-    component: ExploreView,
+    component: () => import('@/views/ExploreView.vue'),
   },
   {
     path: '/explore/:id',
     name: 'ExploreDetail',
-    component: ExploreDetailView,
+    component: () => import('@/views/ExploreDetailView.vue'),
   },
   {
     path: '/jobs/:id',
     name: 'JobDetail',
-    component: JobDetailView,
+    component: () => import('@/views/JobDetailView.vue'),
   },
   {
     path: '/login',
     name: 'Login',
-    component: LoginView,
+    component: () => import('@/views/LoginView.vue'),
   },
   {
     path: '/register',
     name: 'Register',
-    component: RegisterView,
+    component: () => import('@/views/RegisterView.vue'),
   },
   {
     path: '/profile-setup',
     name: 'ProfileSetup',
-    component: ProfileSetupView,
+    component: () => import('@/views/ProfileSetupView.vue'),
   },
   {
-  path: '/profile',
-  name: 'Profile',
-  component: ProfileView,
+    path: '/profile',
+    name: 'Profile',
+    component: () => import('@/views/ProfileView.vue'),
   },
 
   {
     path: '/hr-dashboard',
     name: 'HRDashboard',
-    component: HRDashboardView,
+    component: () => import('@/views/HRDashboardView.vue'),
   },
 
   {
@@ -92,33 +75,33 @@ const routes = [
   {
     path: '/support-dashboard',
     name: 'SupportDashboard',
-    component: SupportDashboardView,
+    component: () => import('@/views/SupportDashboardView.vue'),
   },
   {
     path: '/support/tickets',
     name: 'TicketList',
-    component: TicketListView,
+    component: () => import('@/views/TicketListView.vue'),
   },
   {
     path: '/support/tickets/:id',
     name: 'TicketDetail',
-    component: TicketDetailView,
+    component: () => import('@/views/TicketDetailView.vue'),
   },
   {
     path: '/interview/:jobId',
     name: 'Interview',
-    component: InterviewView,
+    component: () => import('@/views/InterviewView.vue'),
     meta: { hideSidebar: true },
   },
   {
     path: '/interview/results/:applicationId',
     name: 'InterviewResults',
-    component: InterviewResultsView,
+    component: () => import('@/views/InterviewResultsView.vue'),
   },
   {
     path: '/:pathMatch(.*)*',
     name: 'NotFound',
-    component: NotFoundView,
+    component: () => import('@/views/NotFoundView.vue'),
   },
 ];
 
