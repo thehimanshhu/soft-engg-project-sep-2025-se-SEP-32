@@ -1,0 +1,235 @@
+<template>
+  <div class="bg-background-light dark:bg-background-dark min-h-screen">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-8">
+      <div class="text-center">
+        <h1 class="mb-2 heading-1">Complete Your Profile</h1>
+        <p class="text-gray-600 dark:text-gray-400 mb-8">
+          Upload your resume to get started.
+        </p>
+      </div>
+
+      <div class="mb-8">
+        <div
+          @dragover.prevent
+          @drop.prevent="onDrop"
+          class="border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg p-8 text-center hover:border-primary transition-colors"
+        >
+          <input
+            ref="fileInput"
+            type="file"
+            accept=".pdf"
+            @change="onFileChange"
+            class="hidden"
+          />
+          <div v-if="!uploadedFile" class="space-y-4">
+            <DocumentAddIcon class="mx-auto h-12 w-12 text-gray-400" />
+            <div>
+              <p class="text-lg font-medium text-gray-900 dark:text-white">
+                Drop your resume here, or
+                <button
+                  @click="$refs.fileInput.click()"
+                  class="text-primary hover:text-primary/80"
+                >
+                  browse
+                </button>
+              </p>
+              <p class="text-sm text-gray-500 dark:text-gray-400">
+                PDF files only
+              </p>
+            </div>
+          </div>
+          <div v-else class="space-y-4">
+            <CheckCircle class="mx-auto h-12 w-12 text-green-500" />
+            <p class="text-lg font-medium text-gray-900 dark:text-white">
+              {{ uploadedFile.name }}
+            </p>
+            <p class="text-sm text-muted">
+              {{ (uploadedFile.size / 1024 / 1024).toFixed(2) }} MB
+            </p>
+          </div>
+        </div>
+        <div v-if="uploadedFile" class="mt-4 flex justify-center">
+          <button
+            @click="generateProfile"
+            :disabled="generating"
+            class="btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            {{ generating ? 'Extracting...' : 'Generate Profile from Resume' }}
+          </button>
+        </div>
+      </div>
+
+      <!-- Profile Form -->
+      <div v-if="profileGenerated">
+        <h2 class="heading-3">Your Profile Details</h2>
+        <form @submit.prevent="submitProfile" class="space-y-6">
+          <div class="grid md:grid-cols-2 gap-6">
+            <div>
+              <label
+                class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+                >Full Name</label
+              >
+              <input
+                v-model="profile.name"
+                type="text"
+                required
+                class="input"
+              />
+            </div>
+            <div>
+              <label
+                class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+                >Email</label
+              >
+              <input
+                v-model="profile.email"
+                type="email"
+                required
+                class="input"
+              />
+            </div>
+            <div>
+              <label
+                class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+                >Phone</label
+              >
+              <input
+                v-model="profile.phone"
+                type="tel"
+                required
+                class="input"
+              />
+            </div>
+            <div>
+              <label
+                class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+                >Years of Experience</label
+              >
+              <input
+                v-model.number="profile.experience"
+                type="number"
+                min="0"
+                required
+                class="input"
+              />
+            </div>
+          </div>
+          <div>
+            <label
+              class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+              >Skills (comma-separated)</label
+            >
+            <input
+              v-model="profile.skills"
+              type="text"
+              required
+              class="input"
+            />
+          </div>
+          <div>
+            <label
+              class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+              >Professional Summary</label
+            >
+            <textarea
+              v-model="profile.summary"
+              rows="4"
+              required
+              class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+            ></textarea>
+          </div>
+          <div class="flex justify-center">
+            <button
+              type="submit"
+              class="px-6 py-2 bg-primary text-white rounded-full hover:bg-primary/90 transition-colors"
+            >
+              Save
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script>
+import { FilePlus as DocumentAddIcon, CheckCircle } from 'lucide-vue-next';
+import { useAuthStore } from '../stores/authStore';
+
+export default {
+  name: 'ProfileSetupView',
+  components: {
+    DocumentAddIcon,
+    CheckCircle,
+  },
+  mounted() {
+    const authStore = useAuthStore();
+    if (authStore.hasProfile) {
+      this.$router.push('/profile');
+    }
+  },
+  data() {
+    return {
+      uploadedFile: null,
+      generating: false,
+      profileGenerated: false,
+      profile: {
+        name: '',
+        email: '',
+        phone: '',
+        experience: 0,
+        skills: '',
+        summary: '',
+      },
+    };
+  },
+  methods: {
+    onDrop(e) {
+      const files = e.dataTransfer.files;
+      if (files.length > 0) {
+        this.setFile(files[0]);
+      }
+    },
+    onFileChange(e) {
+      const file = e.target.files[0];
+      if (file) {
+        this.setFile(file);
+      }
+    },
+    setFile(file) {
+      if (file.type === 'application/pdf') {
+        this.uploadedFile = file;
+      } else {
+        alert('Please upload a PDF file.');
+      }
+    },
+    generateProfile() {
+      if (!this.uploadedFile) return;
+
+      this.generating = true;
+      // Simulate AI processing
+      setTimeout(() => {
+        this.profile = {
+          name: 'Arjun Sharma',
+          email: 'arjun.sharma@example.com',
+          phone: '+91 98765 43210',
+          experience: 3,
+          skills: 'JavaScript, Vue.js, Node.js, Python, SQL',
+          summary:
+            'Experienced full-stack developer with 3 years in web technologies. Passionate about creating efficient and user-friendly applications.',
+        };
+        this.profileGenerated = true;
+        this.generating = false;
+      }, 2000);
+    },
+    submitProfile() {
+      const authStore = useAuthStore();
+      authStore.setProfile(this.profile);
+      // Simulate saving profile
+      alert('Profile saved successfully!');
+      const redirectPath = this.$route.query.redirect || '/explore';
+      this.$router.push(redirectPath);
+    },
+  },
+};
+</script>

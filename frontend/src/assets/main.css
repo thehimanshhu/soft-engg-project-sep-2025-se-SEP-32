@@ -1,5 +1,20 @@
-/* /src/assets/main.css */
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+svg path {
+  vector-effect: non-scaling-stroke;
+}
+
+input,
+textarea,
+select {
+  outline: none;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  box-shadow: 0 0 0 3px rgba(209, 213, 219, 0.5);
+}

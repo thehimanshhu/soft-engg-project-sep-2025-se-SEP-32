@@ -1,0 +1,242 @@
+[
+  {
+    "id": 1,
+    "applicantName": "John Doe",
+    "jobTitle": "Frontend Developer",
+    "company": "Infosys",
+    "appliedDate": "2024-01-15",
+    "status": "Under Review"
+  },
+  {
+    "id": 2,
+    "applicantName": "Jane Smith",
+    "jobTitle": "Backend Engineer",
+    "company": "TCS",
+    "appliedDate": "2024-01-14",
+    "status": "Pending"
+  },
+  {
+    "id": 3,
+    "applicantName": "Bob Johnson",
+    "jobTitle": "Full Stack Developer",
+    "company": "Wipro",
+    "appliedDate": "2024-01-13",
+    "status": "Accepted"
+  },
+  {
+    "id": 4,
+    "applicantName": "Alice Williams",
+    "jobTitle": "UI/UX Designer",
+    "company": "Accenture",
+    "appliedDate": "2024-01-12",
+    "status": "Under Review"
+  },
+  {
+    "id": 5,
+    "applicantName": "Charlie Brown",
+    "jobTitle": "DevOps Engineer",
+    "company": "Capgemini",
+    "appliedDate": "2024-01-11",
+    "status": "Pending"
+  },
+  {
+    "id": 6,
+    "applicantName": "Diana Prince",
+    "jobTitle": "Software Architect",
+    "company": "Deloitte",
+    "appliedDate": "2024-01-10",
+    "status": "Accepted"
+  },
+  {
+    "id": 7,
+    "applicantName": "Eve Adams",
+    "jobTitle": "Data Scientist",
+    "company": "PwC",
+    "appliedDate": "2024-01-09",
+    "status": "Under Review"
+  },
+  {
+    "id": 8,
+    "applicantName": "Frank Miller",
+    "jobTitle": "Mobile App Developer",
+    "company": "IBM",
+    "appliedDate": "2024-01-08",
+    "status": "Rejected"
+  },
+  {
+    "id": 9,
+    "applicantName": "Grace Lee",
+    "jobTitle": "QA Engineer",
+    "company": "Microsoft",
+    "appliedDate": "2024-01-07",
+    "status": "Pending"
+  },
+  {
+    "id": 10,
+    "applicantName": "Henry Ford",
+    "jobTitle": "System Analyst",
+    "company": "Google",
+    "appliedDate": "2024-01-06",
+    "status": "Accepted"
+  },
+  {
+    "id": 11,
+    "applicantName": "Ivy Chen",
+    "jobTitle": "Blockchain Developer",
+    "company": "Amazon",
+    "appliedDate": "2024-01-05",
+    "status": "Under Review"
+  },
+  {
+    "id": 12,
+    "applicantName": "Jack Ryan",
+    "jobTitle": "Cybersecurity Specialist",
+    "company": "Cisco",
+    "appliedDate": "2024-01-04",
+    "status": "Pending"
+  },
+  {
+    "id": 13,
+    "applicantName": "Kara Danvers",
+    "jobTitle": "AI Engineer",
+    "company": "Meta",
+    "appliedDate": "2024-01-03",
+    "status": "Accepted"
+  },
+  {
+    "id": 14,
+    "applicantName": "Liam Neeson",
+    "jobTitle": "Database Administrator",
+    "company": "Oracle",
+    "appliedDate": "2024-01-02",
+    "status": "Rejected"
+  },
+  {
+    "id": 15,
+    "applicantName": "Mia Khalifa",
+    "jobTitle": "Network Engineer",
+    "company": "Juniper Networks",
+    "appliedDate": "2024-01-01",
+    "status": "Under Review"
+  },
+  {
+    "id": 16,
+    "applicantName": "Noah Wilson",
+    "jobTitle": "Cloud Engineer",
+    "company": "AWS",
+    "appliedDate": "2023-12-31",
+    "status": "Pending"
+  },
+  {
+    "id": 17,
+    "applicantName": "Olivia Taylor",
+    "jobTitle": "Embedded Systems Engineer",
+    "company": "Intel",
+    "appliedDate": "2023-12-30",
+    "status": "Accepted"
+  },
+  {
+    "id": 18,
+    "applicantName": "Peter Parker",
+    "jobTitle": "Web Developer",
+    "company": "Shopify",
+    "appliedDate": "2023-12-29",
+    "status": "Under Review"
+  },
+  {
+    "id": 19,
+    "applicantName": "Quinn Fabray",
+    "jobTitle": "Machine Learning Engineer",
+    "company": "Tesla",
+    "appliedDate": "2023-12-28",
+    "status": "Pending"
+  },
+  {
+    "id": 20,
+    "applicantName": "Ryan Reynolds",
+    "jobTitle": "Game Developer",
+    "company": "Ubisoft",
+    "appliedDate": "2023-12-27",
+    "status": "Accepted"
+  },
+  {
+    "id": 21,
+    "applicantName": "Sophia Turner",
+    "jobTitle": "Product Manager",
+    "company": "Spotify",
+    "appliedDate": "2023-12-26",
+    "status": "Rejected"
+  },
+  {
+    "id": 22,
+    "applicantName": "Tyler Durden",
+    "jobTitle": "Scrum Master",
+    "company": "Atlassian",
+    "appliedDate": "2023-12-25",
+    "status": "Under Review"
+  },
+  {
+    "id": 23,
+    "applicantName": "Uma Thurman",
+    "jobTitle": "Technical Writer",
+    "company": "Adobe",
+    "appliedDate": "2023-12-24",
+    "status": "Pending"
+  },
+  {
+    "id": 24,
+    "applicantName": "Victor Stone",
+    "jobTitle": "VR Developer",
+    "company": "Oculus",
+    "appliedDate": "2023-12-23",
+    "status": "Accepted"
+  },
+  {
+    "id": 25,
+    "applicantName": "Wanda Maximoff",
+    "jobTitle": "Frontend Developer",
+    "company": "Netflix",
+    "appliedDate": "2023-12-22",
+    "status": "Under Review"
+  },
+  {
+    "id": 26,
+    "applicantName": "Xavier Charles",
+    "jobTitle": "Backend Engineer",
+    "company": "Twitter",
+    "appliedDate": "2023-12-21",
+    "status": "Pending"
+  },
+  {
+    "id": 27,
+    "applicantName": "Yara Greyjoy",
+    "jobTitle": "Full Stack Developer",
+    "company": "GitHub",
+    "appliedDate": "2023-12-20",
+    "status": "Accepted"
+  },
+  {
+    "id": 28,
+    "applicantName": "Zachary Levi",
+    "jobTitle": "DevOps Engineer",
+    "company": "GitLab",
+    "appliedDate": "2023-12-19",
+    "status": "Rejected"
+  },
+  {
+    "id": 29,
+    "applicantName": "Ava Gardner",
+    "jobTitle": "UI/UX Designer",
+    "company": "Figma",
+    "appliedDate": "2023-12-18",
+    "status": "Under Review"
+  },
+  {
+    "id": 30,
+    "applicantName": "Ben Affleck",
+    "jobTitle": "Software Architect",
+    "company": "Red Hat",
+    "appliedDate": "2023-12-17",
+    "status": "Pending"
+  }
+]

@@ -1,14 +1,143 @@
 <template>
-  <router-view></router-view>
+  <div
+    v-if="showReveal"
+    class="fixed inset-0 bg-black z-[9999] animate-reveal"
+  ></div>
+
+  <div class="flex h-screen w-screen overflow-hidden">
+    <AppSidebar
+      v-if="
+        authStore.isLoggedIn &&
+        route.name !== 'Landing' &&
+        !$route.meta.hideSidebar
+      "
+      :sidebar-open="sidebarStore.open"
+      @update:sidebar-open="sidebarStore.setOpen"
+      :collapsed="sidebarStore.collapsed"
+      @update:collapsed="sidebarStore.setCollapsed"
+    />
+    <main
+      id="main-content"
+      :class="[
+        'flex-1 h-screen overflow-y-auto transition-[margin,width] duration-300 ease-in-out',
+        authStore.isLoggedIn &&
+        route.name !== 'Landing' &&
+        sidebarVisible &&
+        !$route.meta.hideSidebar
+          ? sidebarStore.collapsed
+            ? 'md:ml-16'
+            : 'md:ml-64'
+          : 'ml-0',
+      ]"
+    >
+      <!-- TODO: Implement proper mobile sidebar with menu button and dimmed backdrop -->
+      <button
+        v-if="
+          authStore.isLoggedIn &&
+          route.name !== 'Landing' &&
+          !$route.meta.hideSidebar
+        "
+        @click="sidebarStore.setOpen(true)"
+        :class="[
+          'fixed top-3.5 left-4 z-50 p-2 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 rounded-md shadow',
+          'md:hidden',
+          'hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors',
+        ]"
+      >
+        <Menu class="w-5 h-5 text-neutral-700 dark:text-neutral-300" />
+      </button>
+      <AppHeader
+        v-if="
+          !authStore.isLoggedIn &&
+          (route.name === 'Landing' ||
+            route.name === 'Explore' ||
+            route.name === 'ExploreDetail' ||
+            route.name === 'Jobs' ||
+            route.name === 'JobDetail')
+        "
+        @toggle-sidebar="sidebarStore.setOpen(!sidebarStore.open)"
+      />
+      <RouterView v-slot="{ Component }">
+        <Transition
+        enter-active-class="transition-all duration-200 ease-out"
+        enter-from-class="opacity-0 translate-y-4"
+        enter-to-class="opacity-100 translate-y-0"
+        leave-active-class="transition-all duration-100 ease-in"
+        leave-from-class="opacity-100 translate-y-0"
+        leave-to-class="opacity-0 -translate-y-4"
+        mode="out-in"
+        >
+        <component :is="Component" />
+        </Transition>
+        </RouterView>
+      <!-- Chatbot Backdrop -->
+      <div
+        v-if="isChatOpen"
+        class="fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm z-40"
+        @click="isChatOpen = false"
+      ></div>
+      <Chatbot
+        v-if="authStore.isLoggedIn && route.name === 'JobDetail'"
+        :isOpen="isChatOpen"
+        :messages="chatMessages"
+        :mockAI="true"
+        :userRole="authStore.isHR ? 'hr' : 'applicant'"
+        @toggle-chat="isChatOpen = !isChatOpen"
+        @close-chat="isChatOpen = false"
+        @add-message="addChatMessage"
+      />
+    </main>
+  </div>
 </template>
 
-<script>
+<script setup>
+import { ref, computed, onMounted, onUnmounted } from 'vue';
+import { useRoute } from 'vue-router';
+import AppHeader from './components/AppHeader.vue';
+import AppSidebar from './components/AppSidebar.vue';
+import Chatbot from './components/Chatbot.vue';
+import { useAuthStore } from './stores/authStore';
+import { useSidebarStore } from './stores/sidebarStore';
+import { Menu } from 'lucide-vue-next';
 
+const route = useRoute();
+const showReveal = ref(false);
+const windowWidth = ref(0);
+const authStore = useAuthStore();
+const sidebarStore = useSidebarStore();
+const isChatOpen = ref(false);
+const chatMessages = ref([]);
 
-export default {
-  name: 'App',
+const addChatMessage = (message) => {
+  chatMessages.value.push(message);
+};
 
-}
+const sidebarVisible = computed(
+  () => sidebarStore.open || windowWidth.value >= 768
+);
+
+let updateWidth;
+
+onMounted(() => {
+  // only play reveal if it's the first time opening the site this session
+  const seen = sessionStorage.getItem('revealShown');
+  if (!seen) {
+    showReveal.value = true;
+    sessionStorage.setItem('revealShown', '1');
+    setTimeout(() => (showReveal.value = false), 200);
+  }
+
+  windowWidth.value = window.innerWidth;
+  updateWidth = () => (windowWidth.value = window.innerWidth);
+  window.addEventListener('resize', updateWidth);
+});
+
+onUnmounted(() => {
+  if (updateWidth) window.removeEventListener('resize', updateWidth);
+});
 </script>
-
-
+<style scoped>
+main {
+  will-change: margin;
+}
+</style>
