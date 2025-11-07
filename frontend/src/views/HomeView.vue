@@ -5,11 +5,11 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-8">
       <TabGroup as="div">
         <TabList
-          class="relative flex mb-8 dark:border-border-dark/50 space-x-8 border-b-[1px] w-full"
+          class="flex mb-8 dark:border-border-dark/50 space-x-8 border-b-[1px] w-full"
         >
           <Tab v-slot="{ selected }" as="template">
             <button
-              class="relative inline-flex items-center justify-center pb-2 text-md font-medium focus:outline-none"
+              class="relative inline-flex items-center justify-center pb-4 text-md font-medium focus:outline-none"
               :class="
                 selected
                   ? 'text-gray-800 dark:text-blue-400 border-b-2 border-blue-600 dark:border-blue-400'
@@ -18,12 +18,17 @@
             >
               <IconBriefcase class="w-5 h-5 mr-2" :stroke-width="1.5" />
               Applications
+              <span
+                v-if="applications.length > 0"
+                class="ml-1 px-1.5 py-0.5 text-xs bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded-full"
+                >{{ applications.length }}</span
+              >
             </button>
           </Tab>
 
           <Tab v-slot="{ selected }" as="template">
             <button
-              class="relative inline-flex items-center justify-center pb-2 text-md font-medium focus:outline-none"
+              class="relative inline-flex items-center justify-center pb-4 text-md font-medium focus:outline-none"
               :class="
                 selected
                   ? 'text-gray-800 dark:text-blue-400 border-b-2 border-blue-600 dark:border-blue-400'
@@ -32,12 +37,17 @@
             >
               <IconHeartHandshake class="w-5 h-5 mr-2" :stroke-width="1.5" />
               Offers
+              <span
+                v-if="offers.length > 0"
+                class="ml-1 px-1.5 py-0.5 text-xs bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded-full"
+                >{{ offers.length }}</span
+              >
             </button>
           </Tab>
 
           <Tab v-slot="{ selected }" as="template">
             <button
-              class="relative inline-flex items-center justify-center pb-2 text-md font-medium focus:outline-none"
+              class="relative inline-flex items-center justify-center pb-4 text-md font-medium focus:outline-none"
               :class="
                 selected
                   ? 'text-gray-800 dark:text-blue-400 border-b-2 border-blue-600 dark:border-blue-400'
@@ -46,6 +56,11 @@
             >
               <IconVideo class="w-5 h-5 mr-2" :stroke-width="1.5" />
               Interviews
+              <span
+                v-if="interviews.length > 0"
+                class="ml-1 px-1.5 py-0.5 text-xs bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded-full"
+                >{{ interviews.length }}</span
+              >
             </button>
           </Tab>
         </TabList>
