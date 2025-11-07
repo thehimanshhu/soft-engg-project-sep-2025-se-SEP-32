@@ -72,9 +72,27 @@
       <nav class="flex-1 overflow-y-auto py-0 px-2">
         <ul :class="['flex flex-col gap-1.5']" @click.stop>
           <li v-for="item in navItems" :key="item.key" class="relative">
+            <AppTooltip v-if="collapsed" :text="item.label">
+              <router-link
+                :to="item.to"
+                :class="[
+                  'flex items-center rounded-full gap-2.5 px-3 py-2.5 transition-colors font-display text-sm',
+                  activeItem === item.key
+                    ? 'bg-gray-200 dark:bg-neutral-800 text-neutral-900 dark:text-white'
+                    : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100/60 dark:hover:bg-neutral-800/60',
+                ]"
+              >
+                <component
+                  :is="item.icon"
+                  class="w-5 h-5 shrink-0 ml-[1.5px]"
+                  stroke-width="1.75"
+                />
+                <span v-if="!collapsed">{{ item.label }}</span>
+              </router-link>
+            </AppTooltip>
             <router-link
+              v-else
               :to="item.to"
-              :title="collapsed ? '' : item.label"
               :class="[
                 'flex items-center rounded-full gap-2.5 px-3 py-2.5 transition-colors font-display text-sm',
                 activeItem === item.key
@@ -191,6 +209,7 @@ import {
   IconSearch,
   IconHome,
 } from '@tabler/icons-vue';
+import AppTooltip from './AppTooltip.vue';
 
 export default {
   name: 'AppSidebar',
@@ -208,6 +227,7 @@ export default {
     MenuButton,
     MenuItems,
     MenuItem,
+    AppTooltip,
   },
   props: {
     sidebarOpen: Boolean,
