@@ -11,7 +11,7 @@
           class="md:hidden flex items-center justify-center w-8 h-8 hover:bg-white dark:hover:bg-gray-800 rounded-full transition-all duration-200"
         >
           <IconMenu2
-          class="w-5 h-5 text-gray-400 hover:text-gray-700 transition-colors duration-200"
+            class="w-5 h-5 text-gray-400 hover:text-gray-700 transition-colors duration-200"
           />
         </button>
         <router-link to="/" class="flex items-center">
@@ -30,8 +30,8 @@
           </svg>
           <span
             class="opacity-0 sm:opacity-100 text-2xl text-black/90 font-brand leading-none tracking-ultra-tight overflow-visible relative -top-[3px] transition-opacity duration-300"
-            ><span class="font-normal text-black/60">gen</span
-            ><span class="font-semibold">hire</span></span
+            ><span class="font-semibold">gen</span
+            ><span class="font-normal text-black/60">hire</span></span
           >
         </router-link>
       </div>
@@ -119,19 +119,24 @@
 <script>
 import { useAuthStore } from '../stores/authStore';
 import { Menu, MenuButton, MenuItems, MenuItem } from '@headlessui/vue';
-import { IconUser, IconLogout, IconChevronDown, IconMenu2 } from '@tabler/icons-vue';
+import {
+  IconUser,
+  IconLogout,
+  IconChevronDown,
+  IconMenu2,
+} from '@tabler/icons-vue';
 
 export default {
   name: 'AppHeader',
   components: {
-  Menu,
-  MenuButton,
-  MenuItems,
-  MenuItem,
+    Menu,
+    MenuButton,
+    MenuItems,
+    MenuItem,
     IconUser,
-  IconLogout,
-  IconChevronDown,
-  IconMenu2,
+    IconLogout,
+    IconChevronDown,
+    IconMenu2,
   },
   emits: ['toggle-sidebar'],
 
