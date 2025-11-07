@@ -5,46 +5,46 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-8">
       <TabGroup as="div">
         <TabList
-          class="relative flex mb-8 border-border/50 dark:border-border-dark/50 space-x-8"
+          class="relative flex mb-8 dark:border-border-dark/50 space-x-8 border-b-[1px] w-full"
         >
           <Tab v-slot="{ selected }" as="template">
             <button
-              class="relative inline-flex items-center justify-center pb-2 text-lg font-medium font-display focus:outline-none"
+              class="relative inline-flex items-center justify-center pb-2 text-md font-medium focus:outline-none"
               :class="
                 selected
-                  ? 'text-black dark:text-white border-b-2 border-black dark:border-white'
-                  : 'text-gray-400 dark:text-gray-400'
+                  ? 'text-gray-800 dark:text-blue-400 border-b-2 border-blue-600 dark:border-blue-400'
+                  : 'text-gray-500 dark:text-gray-400 border-b-2 border-transparent'
               "
             >
-              <IconBriefcase class="w-5 h-5 mr-2" :stroke-width="2" />
+              <IconBriefcase class="w-5 h-5 mr-2" :stroke-width="1.5" />
               Applications
             </button>
           </Tab>
 
           <Tab v-slot="{ selected }" as="template">
             <button
-              class="relative inline-flex items-center justify-center pb-2 text-lg font-medium font-display focus:outline-none"
+              class="relative inline-flex items-center justify-center pb-2 text-md font-medium focus:outline-none"
               :class="
                 selected
-                  ? 'text-black dark:text-white border-b-2 border-black dark:border-white'
-                  : 'text-gray-400 dark:text-gray-400'
+                  ? 'text-gray-800 dark:text-blue-400 border-b-2 border-blue-600 dark:border-blue-400'
+                  : 'text-gray-500 dark:text-gray-400 border-b-2 border-transparent'
               "
             >
-              <IconHeartHandshake class="w-5 h-5 mr-2" :stroke-width="2" />
+              <IconHeartHandshake class="w-5 h-5 mr-2" :stroke-width="1.5" />
               Offers
             </button>
           </Tab>
 
           <Tab v-slot="{ selected }" as="template">
             <button
-              class="relative inline-flex items-center justify-center pb-2 text-lg font-medium font-display focus:outline-none"
+              class="relative inline-flex items-center justify-center pb-2 text-md font-medium focus:outline-none"
               :class="
                 selected
-                  ? 'text-black dark:text-white border-b-2 border-black dark:border-white'
-                  : 'text-gray-400 dark:text-gray-400'
+                  ? 'text-gray-800 dark:text-blue-400 border-b-2 border-blue-600 dark:border-blue-400'
+                  : 'text-gray-500 dark:text-gray-400 border-b-2 border-transparent'
               "
             >
-              <IconVideo class="w-5 h-5 mr-2" :stroke-width="2" />
+              <IconVideo class="w-5 h-5 mr-2" :stroke-width="1.5" />
               Interviews
             </button>
           </Tab>

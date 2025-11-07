@@ -27,7 +27,11 @@
         class="h-[64px] px-2 flex items-center justify-between relative group/header"
         @click.stop
       >
-        <router-link to="/" class="flex items-center gap-3 pl-3">
+        <router-link
+          to="/"
+          class="flex items-center gap-3 pl-3"
+          @click.prevent="toggleCollapse"
+        >
           <svg
             class="w-6 h-6 text-primary shrink-0 overflow-visible"
             viewBox="0 0 1000 1000"
@@ -43,9 +47,10 @@
           <!-- <transition name="fade">
             <span
               v-if="!collapsed"
-              class="hidden sm:inline text-2xl font-semibold text-black font-brand leading-none tracking-extra-tight overflow-visible relative -bottom-[1px]"
+              class="hidden sm:inline text-2xl font-semibold text-black/90 font-brand leading-none tracking-ultra-tight overflow-visible relative -top-[3px]"
             >
-              Genhire
+              <span class="font-semibold">gen</span
+              ><span class="font-normal text-black/60">hire</span>
             </span>
           </transition> -->
         </router-link>
@@ -58,7 +63,9 @@
               collapsed ? 'cursor-e-resize' : 'cursor-w-resize',
             ]"
           >
-            <IconLayoutSidebar class="w-5 h-5 text-neutral-400 dark:text-neutral-400" />
+            <IconLayoutSidebar
+              class="w-5 h-5 text-neutral-400 dark:text-neutral-400"
+            />
           </button>
         </transition>
       </div>
@@ -104,10 +111,10 @@
                 collapsed ? 'opacity-0 max-w-0' : 'opacity-100 max-w-[180px]'
               "
             >
-              <span class="text-[14px] font-medium font-display truncate">
+              <span class="text-sm font-medium font-display truncate">
                 {{ authStore.user?.name || 'User' }}
               </span>
-              <span class="text-xs text-neutral-500">
+              <span class="text-sm text-neutral-500">
                 {{ authStore.role }}
               </span>
               <IconDots
