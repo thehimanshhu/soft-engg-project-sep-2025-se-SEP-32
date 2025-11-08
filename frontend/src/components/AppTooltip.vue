@@ -13,7 +13,7 @@
       <div
         v-if="show"
         :style="tooltipStyle"
-        class="fixed bg-neutral-900 text-white text-sm font-medium tracking-wider px-2 py-1 rounded-lg shadow-lg pointer-events-none select-none whitespace-nowrap z-[1000]"
+        class="fixed bg-neutral-900 text-white text-sm font-medium tracking-wider px-3 py-2 rounded-lg shadow-lg pointer-events-none select-none whitespace-nowrap z-[1000]"
       >
         {{ text }}
       </div>

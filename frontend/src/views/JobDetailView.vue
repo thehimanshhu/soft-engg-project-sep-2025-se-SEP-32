@@ -26,9 +26,9 @@
 
         <!-- Job Header -->
         <div class="mb-8">
-          <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-2">
-            {{ job.title }}
-          </h1>
+                 <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-2 heading-1">
+        {{ job.title }}
+        </h1>
           <div class="flex flex-wrap gap-2 text-sm">
             <span
               class="px-3 py-1 rounded-full bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300"
@@ -182,109 +182,12 @@
           @close="closeInterviewModal"
         />
       </template>
-
-      <!-- Applicant View -->
-      <template v-else>
-        <!-- Back Button -->
-        <button
-          @click="goBack"
-          class="btn-secondary mb-6 flex items-center text-sm"
-        >
-          <svg
-            class="w-4 h-4 mr-2"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M15 19l-7-7 7-7"
-            ></path>
-          </svg>
-          Back to Jobs
-        </button>
-
-        <!-- Job Header -->
-        <div class="mb-8">
-          <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-2">
-            {{ job.title }}
-          </h1>
-          <div class="flex flex-wrap gap-2 text-sm">
-            <span
-              class="px-3 py-1 rounded-full bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300"
-            >
-              Level: {{ job.level || 'Senior' }}
-            </span>
-            <span
-              v-for="skill in job.requiredSkills"
-              :key="skill"
-              class="px-3 py-1 rounded-full bg-primary/10 text-primary dark:bg-primary/20"
-            >
-              {{ skill }}
-            </span>
-          </div>
-        </div>
-
-        <!-- Application Status -->
-        <div
-          v-if="applicationStatus"
-          class="mb-8 p-4 rounded-lg border"
-          :class="[
-            applicationStatus === 'Accepted'
-              ? 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800 text-green-800 dark:text-green-200'
-              : applicationStatus === 'Rejected'
-              ? 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800 text-red-800 dark:text-red-200'
-              : 'bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800 text-blue-800 dark:text-blue-200',
-          ]"
-        >
-          <div class="flex items-center">
-            <div
-              class="w-3 h-3 rounded-full mr-3"
-              :class="[
-                applicationStatus === 'Accepted'
-                  ? 'bg-green-500'
-                  : applicationStatus === 'Rejected'
-                  ? 'bg-red-500'
-                  : 'bg-blue-500',
-              ]"
-            ></div>
-            <span class="font-medium">
-              Application Status: {{ applicationStatus }}
-            </span>
-          </div>
-        </div>
-
-        <!-- Job Description -->
-        <div
-          class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-8"
-        >
-          <div class="flex items-center justify-between mb-6">
-            <h2 class="text-2xl font-semibold text-gray-900 dark:text-white">
-              Job Description
-            </h2>
-            <button
-              @click="startInterview"
-              v-if="applicationStatus === 'Under Review'"
-              class="btn-primary"
-            >
-              Start Interview
-            </button>
-          </div>
-          <pre
-            class="whitespace-pre-wrap font-sans text-gray-700 dark:text-gray-300 leading-relaxed"
-            >{{ jobDescription }}</pre
-          >
-        </div>
-      </template>
     </div>
   </div>
 </template>
 
 <script>
 import { useAuthStore } from '../stores/authStore';
-import { useApplicationStore } from '../stores/applicationStore';
 import jobsData from '@/assets/jobs.json';
 import candidates from '@/assets/candidates.json';
 import aiSummaries from '@/assets/aiSummaries.json';
@@ -343,20 +246,9 @@ export default {
     authStore() {
       return useAuthStore();
     },
-    applicationStore() {
-      return useApplicationStore();
-    },
     job() {
       const jobId = parseInt(this.$route.params.id, 10);
       return jobsData.find((j) => j.id === jobId) || {};
-    },
-    application() {
-      return this.applicationStore.applications.find(
-        (app) => app.job.id === this.job.id
-      );
-    },
-    applicationStatus() {
-      return this.application?.status || null;
     },
     jobDescription() {
       const j = this.job;
@@ -392,12 +284,6 @@ We offer competitive compensation, flexible work hours, and a supportive environ
     goBack() {
       const from = this.$route.path.includes('/explore') ? '/explore' : '/jobs';
       this.$router.push(from);
-    },
-    startInterview() {
-      if (this.application) {
-        this.applicationStore.startInterview(this.application.id);
-        this.$router.push(`/interview/${this.job.id}`);
-      }
     },
     scheduleAIInterview() {
       alert(
