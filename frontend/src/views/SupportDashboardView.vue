@@ -104,7 +104,7 @@
                   </span>
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                  {{ formatDate(ticket.date) }}
+                  {{ formatDate(ticket.created_at) }}
                 </td>
               </tr>
             </tbody>
@@ -121,6 +121,8 @@
 </template>
 
 <script>
+import { useTicketStore } from '../stores/ticketStore';
+
 export default {
   name: 'SupportDashboardView',
   data() {
@@ -128,56 +130,12 @@ export default {
       searchQuery: '',
       selectedCategory: '',
       selectedPriority: '',
-      tickets: [
-        {
-          id: 12345,
-          sender: 'John Doe (Applicant)',
-          category: 'Technical Issue',
-          priority: 'High',
-          subject: "Can't upload my resume",
-          status: 'open',
-          date: '2023-10-27',
-        },
-        {
-          id: 12346,
-          sender: 'HR Department',
-          category: 'Account Help',
-          priority: 'Medium',
-          subject: 'Password reset required',
-          status: 'in-progress',
-          date: '2023-10-27',
-        },
-        {
-          id: 12347,
-          sender: 'Jane Roe (Applicant)',
-          category: 'Application Inquiry',
-          priority: 'Low',
-          subject: 'Question about job description',
-          status: 'closed',
-          date: '2023-10-26',
-        },
-        {
-          id: 12348,
-          sender: 'HR Department',
-          category: 'Technical Issue',
-          priority: 'High',
-          subject: 'System access issue',
-          status: 'open',
-          date: '2023-10-26',
-        },
-        {
-          id: 12349,
-          sender: 'Sam Wilson (Applicant)',
-          category: 'Account Help',
-          priority: 'Medium',
-          subject: 'Unable to log in',
-          status: 'open',
-          date: '2023-10-25',
-        },
-      ],
     };
   },
   computed: {
+    tickets() {
+      return useTicketStore().getTickets;
+    },
     filteredTickets() {
       return this.tickets.filter((ticket) => {
         const matchesSearch =
