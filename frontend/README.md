@@ -29,13 +29,25 @@
 npm install
 ```
 
-### Running the Application
+### Development
 
 ```bash
-npm run serve
+npm run dev
 ```
 
-The application will be available at `http://localhost:8080`.
+The application will be available at `http://localhost:5173`.
+
+### Production Build
+
+```bash
+npm run build
+```
+
+### Preview Production Build
+
+```bash
+npm run preview
+```
 
 ## Screenshots
 

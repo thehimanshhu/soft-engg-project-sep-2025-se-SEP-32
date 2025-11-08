@@ -1,7 +1,7 @@
 [
   {
     "id": 1,
-    "applicantName": "John Doe",
+    "applicantName": "Arjun Kumar",
     "jobTitle": "Frontend Developer",
     "company": "Infosys",
     "appliedDate": "2024-01-15",
@@ -9,7 +9,7 @@
   },
   {
     "id": 2,
-    "applicantName": "Jane Smith",
+    "applicantName": "Priya Singh",
     "jobTitle": "Backend Engineer",
     "company": "TCS",
     "appliedDate": "2024-01-14",
@@ -17,7 +17,7 @@
   },
   {
     "id": 3,
-    "applicantName": "Bob Johnson",
+    "applicantName": "Rajesh Patel",
     "jobTitle": "Full Stack Developer",
     "company": "Wipro",
     "appliedDate": "2024-01-13",
@@ -25,7 +25,7 @@
   },
   {
     "id": 4,
-    "applicantName": "Alice Williams",
+    "applicantName": "Neha Sharma",
     "jobTitle": "UI/UX Designer",
     "company": "Accenture",
     "appliedDate": "2024-01-12",
@@ -33,7 +33,7 @@
   },
   {
     "id": 5,
-    "applicantName": "Charlie Brown",
+    "applicantName": "Vikram Desai",
     "jobTitle": "DevOps Engineer",
     "company": "Capgemini",
     "appliedDate": "2024-01-11",
@@ -41,7 +41,7 @@
   },
   {
     "id": 6,
-    "applicantName": "Diana Prince",
+    "applicantName": "Ananya Gupta",
     "jobTitle": "Software Architect",
     "company": "Deloitte",
     "appliedDate": "2024-01-10",
@@ -49,7 +49,7 @@
   },
   {
     "id": 7,
-    "applicantName": "Eve Adams",
+    "applicantName": "Sanjay Nair",
     "jobTitle": "Data Scientist",
     "company": "PwC",
     "appliedDate": "2024-01-09",
@@ -57,7 +57,7 @@
   },
   {
     "id": 8,
-    "applicantName": "Frank Miller",
+    "applicantName": "Divya Iyer",
     "jobTitle": "Mobile App Developer",
     "company": "IBM",
     "appliedDate": "2024-01-08",
@@ -65,7 +65,7 @@
   },
   {
     "id": 9,
-    "applicantName": "Grace Lee",
+    "applicantName": "Rohit Verma",
     "jobTitle": "QA Engineer",
     "company": "Microsoft",
     "appliedDate": "2024-01-07",
@@ -73,7 +73,7 @@
   },
   {
     "id": 10,
-    "applicantName": "Henry Ford",
+    "applicantName": "Pooja Agarwal",
     "jobTitle": "System Analyst",
     "company": "Google",
     "appliedDate": "2024-01-06",
@@ -81,7 +81,7 @@
   },
   {
     "id": 11,
-    "applicantName": "Ivy Chen",
+    "applicantName": "Ashok Reddy",
     "jobTitle": "Blockchain Developer",
     "company": "Amazon",
     "appliedDate": "2024-01-05",
@@ -89,7 +89,7 @@
   },
   {
     "id": 12,
-    "applicantName": "Jack Ryan",
+    "applicantName": "Sneha Chatterjee",
     "jobTitle": "Cybersecurity Specialist",
     "company": "Cisco",
     "appliedDate": "2024-01-04",
@@ -97,7 +97,7 @@
   },
   {
     "id": 13,
-    "applicantName": "Kara Danvers",
+    "applicantName": "Nikhil Kapoor",
     "jobTitle": "AI Engineer",
     "company": "Meta",
     "appliedDate": "2024-01-03",
@@ -105,7 +105,7 @@
   },
   {
     "id": 14,
-    "applicantName": "Liam Neeson",
+    "applicantName": "Isha Malhotra",
     "jobTitle": "Database Administrator",
     "company": "Oracle",
     "appliedDate": "2024-01-02",
@@ -113,7 +113,7 @@
   },
   {
     "id": 15,
-    "applicantName": "Mia Khalifa",
+    "applicantName": "Manish Joshi",
     "jobTitle": "Network Engineer",
     "company": "Juniper Networks",
     "appliedDate": "2024-01-01",
@@ -121,7 +121,7 @@
   },
   {
     "id": 16,
-    "applicantName": "Noah Wilson",
+    "applicantName": "Anjali Bhat",
     "jobTitle": "Cloud Engineer",
     "company": "AWS",
     "appliedDate": "2023-12-31",
@@ -129,7 +129,7 @@
   },
   {
     "id": 17,
-    "applicantName": "Olivia Taylor",
+    "applicantName": "Suresh Kumar",
     "jobTitle": "Embedded Systems Engineer",
     "company": "Intel",
     "appliedDate": "2023-12-30",
@@ -137,7 +137,7 @@
   },
   {
     "id": 18,
-    "applicantName": "Peter Parker",
+    "applicantName": "Riya Walia",
     "jobTitle": "Web Developer",
     "company": "Shopify",
     "appliedDate": "2023-12-29",
@@ -145,7 +145,7 @@
   },
   {
     "id": 19,
-    "applicantName": "Quinn Fabray",
+    "applicantName": "Karan Singh",
     "jobTitle": "Machine Learning Engineer",
     "company": "Tesla",
     "appliedDate": "2023-12-28",
@@ -153,7 +153,7 @@
   },
   {
     "id": 20,
-    "applicantName": "Ryan Reynolds",
+    "applicantName": "Meera Reddy",
     "jobTitle": "Game Developer",
     "company": "Ubisoft",
     "appliedDate": "2023-12-27",
@@ -161,7 +161,7 @@
   },
   {
     "id": 21,
-    "applicantName": "Sophia Turner",
+    "applicantName": "Aditya Bhattacharya",
     "jobTitle": "Product Manager",
     "company": "Spotify",
     "appliedDate": "2023-12-26",
@@ -169,7 +169,7 @@
   },
   {
     "id": 22,
-    "applicantName": "Tyler Durden",
+    "applicantName": "Simran Kapoor",
     "jobTitle": "Scrum Master",
     "company": "Atlassian",
     "appliedDate": "2023-12-25",
@@ -177,7 +177,7 @@
   },
   {
     "id": 23,
-    "applicantName": "Uma Thurman",
+    "applicantName": "Varun Chopra",
     "jobTitle": "Technical Writer",
     "company": "Adobe",
     "appliedDate": "2023-12-24",
@@ -185,7 +185,7 @@
   },
   {
     "id": 24,
-    "applicantName": "Victor Stone",
+    "applicantName": "Deepika Nair",
     "jobTitle": "VR Developer",
     "company": "Oculus",
     "appliedDate": "2023-12-23",
@@ -193,7 +193,7 @@
   },
   {
     "id": 25,
-    "applicantName": "Wanda Maximoff",
+    "applicantName": "Aryan Sharma",
     "jobTitle": "Frontend Developer",
     "company": "Netflix",
     "appliedDate": "2023-12-22",
@@ -201,7 +201,7 @@
   },
   {
     "id": 26,
-    "applicantName": "Xavier Charles",
+    "applicantName": "Nisha Pandey",
     "jobTitle": "Backend Engineer",
     "company": "Twitter",
     "appliedDate": "2023-12-21",
@@ -209,7 +209,7 @@
   },
   {
     "id": 27,
-    "applicantName": "Yara Greyjoy",
+    "applicantName": "Rajeev Nambiar",
     "jobTitle": "Full Stack Developer",
     "company": "GitHub",
     "appliedDate": "2023-12-20",
@@ -217,7 +217,7 @@
   },
   {
     "id": 28,
-    "applicantName": "Zachary Levi",
+    "applicantName": "Veena Deshmukh",
     "jobTitle": "DevOps Engineer",
     "company": "GitLab",
     "appliedDate": "2023-12-19",
@@ -225,7 +225,7 @@
   },
   {
     "id": 29,
-    "applicantName": "Ava Gardner",
+    "applicantName": "Nirupam Roy",
     "jobTitle": "UI/UX Designer",
     "company": "Figma",
     "appliedDate": "2023-12-18",
@@ -233,7 +233,7 @@
   },
   {
     "id": 30,
-    "applicantName": "Ben Affleck",
+    "applicantName": "Kavya Sinha",
     "jobTitle": "Software Architect",
     "company": "Red Hat",
     "appliedDate": "2023-12-17",
