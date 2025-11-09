@@ -115,8 +115,10 @@ export default {
       // Applicants only see open jobs
       if (!this.authStore.isHR) {
         filtered = filtered.filter((job) => job.status === 'open');
-      } else if (this.statusFilter !== 'all') {
-        filtered = filtered.filter((job) => job.status === this.statusFilter);
+      } else {
+        if (this.statusFilter !== 'all') {
+          filtered = filtered.filter((job) => job.status === this.statusFilter);
+        }
       }
 
       if (this.searchQuery) {
