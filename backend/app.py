@@ -5,16 +5,22 @@ from flask_sqlalchemy import SQLAlchemy
 from flask_migrate import Migrate
 from flask_security import SQLAlchemyUserDatastore , Security
 from flask_cors import CORS
+from authlib.integrations.flask_client import OAuth
+from application.extensions import db, security
+from application.routes import register_routes
+from application.swagger_config import init_swagger
 
 from sqlalchemy import text
 def create_app():
     app=Flask(__name__)
     app.config.from_object(LocalDevelopmentConfig)
     db.init_app(app)
+    init_swagger(app)
     Migrate(app,db)
     CORS(app)
-    datastore= SQLAlchemyUserDatastore(db,User,Role)
-    app.security =Security(app, datastore=datastore , register_blueprint=False)
+    datastore = SQLAlchemyUserDatastore(db,User,Role)
+    app.security = Security(app, datastore=datastore , register_blueprint=False)
+
 
     @app.security.unauthn_handler
     def unautn_handler(reason,headers):
@@ -39,12 +45,12 @@ def create_app():
         }
         return jsonify(response_body), 403
     
-    app.app_context().push()
+    register_routes(app, datastore)
     return app
 
-app = create_app()
 
 from application.routes import *
 
 if __name__ =="__main__":
+    app = create_app()
     app.run(debug=True)

@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia';
 import { useApplicationStore } from './applicationStore';
+import AuthService from "../Services/authService";
 
 export const useAuthStore = defineStore('authStore', {
   state: () => ({
@@ -30,13 +31,22 @@ export const useAuthStore = defineStore('authStore', {
     isHR: (state) => state.role === 'HR',
   },
   actions: {
-    login(user, role = 'Applicant') {
-      this.isLoggedIn = true;
-      this.role = role;
-      this.user = { ...this.user, ...user };
-      localStorage.setItem('auth_isLoggedIn', 'true');
-      localStorage.setItem('auth_role', role);
-      localStorage.setItem('auth_user', JSON.stringify(this.user));
+    async login(user, role = 'Applicant') {
+      const credentials = {
+      email: user?.email,
+      password: user?.password,
+    };
+      const result =  await AuthService.login(credentials);
+      if (result.success && result.data.token) {
+        console.log(result.data)
+        this.isLoggedIn = true;
+        this.role = role;
+        this.role = result.data.user.roles[0].toUpperCase();
+        this.user = { ...this.user, ...user };
+        localStorage.setItem('auth_isLoggedIn', 'true');
+        localStorage.setItem('auth_role', result.data.user.roles[0].toUpperCase());
+        localStorage.setItem('auth_user', JSON.stringify(result.data.user));
+      }
     },
     setProfile(profile) {
       this.hasProfile = true;
