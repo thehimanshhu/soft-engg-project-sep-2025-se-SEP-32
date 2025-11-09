@@ -7,7 +7,7 @@ from flask_security import SQLAlchemyUserDatastore , Security
 from flask_cors import CORS
 from authlib.integrations.flask_client import OAuth
 from application.extensions import db, security
-from application.routes import register_routes
+
 from application.swagger_config import init_swagger
 
 from sqlalchemy import text
@@ -44,13 +44,13 @@ def create_app():
             }
         }
         return jsonify(response_body), 403
-    
-    register_routes(app, datastore)
+    app.app_context().push()
     return app
 
+app = create_app()
 
 from application.routes import *
 
 if __name__ =="__main__":
-    app = create_app()
+   
     app.run(debug=True)
