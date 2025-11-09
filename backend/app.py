@@ -39,7 +39,6 @@ def create_app():
         return jsonify(response_body), 403
     
     app.app_context().push()
-    db.create_all()
     return app
 
 app = create_app()

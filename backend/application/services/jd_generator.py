@@ -36,11 +36,11 @@ class JDGeneratorService:
                 "4) Preferred Qualifications\n5) Skills and Technologies\n6) Location & Work Setup\n"
                 "7) Compensation & Benefits\n8) About the Company\n9) How to Apply\n\n"
                 "Inputs:\n"
-                "- Title: {title}\n- Location: {location}\n- Work Type: {employment_type}\n"
+                "- Title: {title}\n- Location: {location}\n- Work Type: {employment_type}\n - Department: {department}\n"
                 "- Experience (years): {experience_years}\n- Salary Range: {salary_range}\n"
                 "- Responsibilities (free-form): {responsibilities}\n"
                 "- Required Skills (comma-separated): {required_skills}\n"
-                "- Company Overview: {company_overview}\n- Benefits: {benefits}\n- Keywords/Focus Areas: {keywords}\n\n"
+                "- Company Overview: {description}\n- Benefits: {benefits}\n- Keywords/Focus Areas: {keywords}\n\n"
                 "Constraints:\n"
                 "- Keep it concise but thorough (700-900 words).\n"
                 "- Use inclusive language and avoid bias.\n"
@@ -58,7 +58,7 @@ class JDGeneratorService:
             "salary_range": params.get("salary_range", "Competitive"),
             "responsibilities": params.get("responsibilities", ""),
             "required_skills": ", ".join(params.get("required_skills", [])) if isinstance(params.get("required_skills"), list) else params.get("required_skills", ""),
-            "company_overview": params.get("company_overview", ""),
+            "description": params.get("description", ""),
             "benefits": params.get("benefits", ""),
             "keywords": ", ".join(params.get("keywords", [])) if isinstance(params.get("keywords"), list) else params.get("keywords", ""),
         }

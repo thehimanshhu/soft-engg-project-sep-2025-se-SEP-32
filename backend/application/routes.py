@@ -195,41 +195,69 @@ def list_resumes():
     except Exception as e:
         return jsonify({'error': f'Failed to retrieve resumes: {str(e)}'}), 500
 
-
-
-@app.route('/api/job-descriptions', methods=['POST'])
-@auth_required()
-def create_job_description():
+@app.route('/api/job-descriptions/generate', methods=['POST'])
+# @auth_required()
+def generate_job_description():
+    """Generate a job description using AI and save it to the database."""
     try:
-        data = request.get_json()
-        
-        if not data or not data.get('title') or not data.get('description'):
-            return jsonify({'error': 'Title and description are required'}), 400
-        
+        data = request.get_json() or {}
+        required_fields = ["title", "description"]
+        missing = [f for f in required_fields if not data.get(f)]
+        if missing:
+            return jsonify({
+                'error': f"Missing required fields: {', '.join(missing)}"
+            }), 400
+
+        # Generate JD using JDGeneratorService
+        generator = JDGeneratorService()
+        jd_markdown = generator.generate(data)
+
+        # Create and save JobDescription with all parameters
         job_description = JobDescription(
             title=data['title'],
             description=data['description'],
-            requirements=data.get('requirements', ''),
+            department=data.get('department'),
+            location=data.get('location'),
+            employment_type=data.get('employment_type'),
+            experience_years=data.get('experience_years'),
+            salary_range=data.get('salary_range'),
+            responsibilities=data.get('responsibilities'),
+            required_skills=data.get('required_skills'),
+            benefits=data.get('benefits'),
+            keywords=data.get('keywords'),
+            generated_description=jd_markdown,
             created_by=current_user.id
         )
-        
+
         db.session.add(job_description)
         db.session.commit()
-        
+
         return jsonify({
-            'message': 'Job description created successfully',
+            'message': 'Job description generated and created successfully',
             'job_description': {
                 'id': str(job_description.id),
                 'title': job_description.title,
                 'description': job_description.description,
-                'requirements': job_description.requirements,
-                'created_at': job_description.created_at.isoformat()
+                'department': job_description.department,
+                'location': job_description.location,
+                'employment_type': job_description.employment_type,
+                'experience_years': job_description.experience_years,
+                'salary_range': job_description.salary_range,
+                'responsibilities': job_description.responsibilities,
+                'required_skills': job_description.required_skills,
+                'benefits': job_description.benefits,
+                'keywords': job_description.keywords,
+                'generated_description': job_description.generated_description,
+                'created_at': job_description.created_at.isoformat(),
+                'created_by': str(job_description.created_by)
             }
         }), 201
-        
-    except Exception as e:
-        return jsonify({'error': f'Failed to create job description: {str(e)}'}), 500
 
+    except ValueError as ve:
+        return jsonify({'error': str(ve)}), 400
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({'error': f'Failed to generate job description: {str(e)}'}), 500
 
 @app.route('/api/job-descriptions', methods=['GET'])
 @auth_required()
@@ -244,8 +272,11 @@ def list_job_descriptions():
                 'id': str(jd.id),
                 'title': jd.title,
                 'description': jd.description,
-                'requirements': jd.requirements,
+                'is_active': jd.is_active,
+                'employment_type': jd.employment_type,
                 'created_at': jd.created_at.isoformat(),
+                'location': jd.location,
+                'salary_range': jd.salary_range,
                 'created_by': str(jd.created_by)
             } for jd in job_descriptions]
         }), 200
@@ -268,8 +299,19 @@ def get_job_description(job_description_id):
                 'id': str(job_description.id),
                 'title': job_description.title,
                 'description': job_description.description,
-                'requirements': job_description.requirements,
+                'department': job_description.department,
+                'location': job_description.location,
+                'employment_type': job_description.employment_type,
+                'experience_years': job_description.experience_years,
+                'salary_range': job_description.salary_range,
+                'responsibilities': job_description.responsibilities,
+                'required_skills': job_description.required_skills,
+                'benefits': job_description.benefits,
+                'keywords': job_description.keywords,
+                'generated_description': job_description.generated_description,
+                'is_active': job_description.is_active,
                 'created_at': job_description.created_at.isoformat(),
+                'updated_at': job_description.updated_at.isoformat() if job_description.updated_at else None,
                 'created_by': str(job_description.created_by)
             }
         }), 200
@@ -278,29 +320,110 @@ def get_job_description(job_description_id):
         return jsonify({'error': f'Failed to retrieve job description: {str(e)}'}), 500
 
 
-@app.route('/api/job-descriptions/generate', methods=['POST'])
+@app.route('/api/job-descriptions/<job_description_id>', methods=['PUT'])
 @auth_required()
-def generate_job_description():
+def update_job_description(job_description_id):
+    """Update a job description. Allows editing all fields including regenerating the description."""
     try:
+        job_description = JobDescription.query.get(job_description_id)
+        if not job_description:
+            return jsonify({'error': 'Job description not found'}), 404
+        
+        # Check if user has permission to edit (only creator can edit)
+        if job_description.created_by != current_user.id:
+            return jsonify({'error': 'Permission denied. You can only edit your own job descriptions.'}), 403
+        
         data = request.get_json() or {}
-
-        required_fields = ["title"]
-        missing = [f for f in required_fields if not data.get(f)]
-        if missing:
-            return jsonify({
-                'error': f"Missing required fields: {', '.join(missing)}"
-            }), 400
-
+        
+        # Allowed fields that can be updated
+        updatable_fields = [
+            'title', 'description', 'department', 'location', 
+            'employment_type', 'experience_years', 'salary_range',
+            'responsibilities', 'required_skills', 'benefits', 
+            'keywords', 'generated_description', 'is_active'
+        ]
+        
+        # Update fields if provided
+        for field in updatable_fields:
+            if field in data:
+                setattr(job_description, field, data[field])
+        
         generator = JDGeneratorService()
-        jd_markdown = generator.generate(data)
-
+        params = {
+            'title': job_description.title,
+            'description': job_description.description,
+            'department': job_description.department,
+            'location': job_description.location,
+            'employment_type': job_description.employment_type,
+            'experience_years': job_description.experience_years,
+            'salary_range': job_description.salary_range,
+            'responsibilities': job_description.responsibilities,
+            'required_skills': job_description.required_skills,
+            'benefits': job_description.benefits,
+            'keywords': job_description.keywords,
+        }
+        job_description.generated_description = generator.generate(params)
+        
+        db.session.commit()
+        
         return jsonify({
-            'generated_description': jd_markdown
+            'message': 'Job description updated successfully',
+            'job_description': {
+                'id': str(job_description.id),
+                'title': job_description.title,
+                'description': job_description.description,
+                'department': job_description.department,
+                'location': job_description.location,
+                'employment_type': job_description.employment_type,
+                'experience_years': job_description.experience_years,
+                'salary_range': job_description.salary_range,
+                'responsibilities': job_description.responsibilities,
+                'required_skills': job_description.required_skills,
+                'benefits': job_description.benefits,
+                'keywords': job_description.keywords,
+                'generated_description': job_description.generated_description,
+                'is_active': job_description.is_active,
+                'created_at': job_description.created_at.isoformat(),
+                'updated_at': job_description.updated_at.isoformat() if job_description.updated_at else None,
+                'created_by': str(job_description.created_by)
+            }
         }), 200
+        
     except ValueError as ve:
+        db.session.rollback()
         return jsonify({'error': str(ve)}), 400
     except Exception as e:
-        return jsonify({'error': f'Failed to generate job description: {str(e)}'}), 500
+        db.session.rollback()
+        return jsonify({'error': f'Failed to update job description: {str(e)}'}), 500
+
+
+@app.route('/api/job-descriptions/<job_description_id>', methods=['DELETE'])
+@auth_required()
+def delete_job_description(job_description_id):
+    """Delete a job description. Only the creator can delete their own job descriptions."""
+    try:
+        job_description = JobDescription.query.get(job_description_id)
+        if not job_description:
+            return jsonify({'error': 'Job description not found'}), 404
+        
+        # Check if user has permission to delete (only creator can delete)
+        if job_description.created_by != current_user.id:
+            return jsonify({'error': 'Permission denied. You can only delete your own job descriptions.'}), 403
+        
+        # Store title for response message
+        title = job_description.title
+        
+        # Delete the job description
+        db.session.delete(job_description)
+        db.session.commit()
+        
+        return jsonify({
+            'message': f'Job description "{title}" deleted successfully'
+        }), 200
+        
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({'error': f'Failed to delete job description: {str(e)}'}), 500
 
 
 @app.route('/api/interviews/invite', methods=['POST'])
