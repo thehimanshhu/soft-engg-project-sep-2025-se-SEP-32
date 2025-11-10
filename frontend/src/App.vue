@@ -4,6 +4,19 @@
     class="fixed inset-0 bg-black z-[9999] animate-reveal"
   ></div>
 
+  <!-- Global Confirmation Modal -->
+  <ConfirmationModal
+    :open="confirmationModalStore.isOpen"
+    :title="confirmationModalStore.config.title"
+    :description="confirmationModalStore.config.description"
+    :confirm-label="confirmationModalStore.config.confirmLabel"
+    :cancel-label="confirmationModalStore.config.cancelLabel"
+    :is-destructive="confirmationModalStore.config.isDestructive"
+    :on-confirm="confirmationModalStore.confirm"
+    :on-cancel="confirmationModalStore.cancel"
+    @update:open="confirmationModalStore.close"
+  />
+
   <div class="flex h-screen w-screen overflow-hidden">
     <AppSidebar
       v-if="
@@ -95,9 +108,11 @@ import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { useRoute } from 'vue-router';
 import AppHeader from './components/AppHeader.vue';
 import AppSidebar from './components/AppSidebar.vue';
+import ConfirmationModal from './components/ConfirmationModal.vue';
 import Chatbot from './components/Chatbot.vue'; //shouldn't be lazy loaded
 import { useAuthStore } from './stores/authStore';
 import { useSidebarStore } from './stores/sidebarStore';
+import { useConfirmationModalStore } from './stores/confirmationModalStore';
 import { IconMenu } from '@tabler/icons-vue';
 
 const route = useRoute();
@@ -105,6 +120,7 @@ const showReveal = ref(false);
 const windowWidth = ref(0);
 const authStore = useAuthStore();
 const sidebarStore = useSidebarStore();
+const confirmationModalStore = useConfirmationModalStore();
 const isChatOpen = ref(false);
 const chatMessages = ref([]);
 

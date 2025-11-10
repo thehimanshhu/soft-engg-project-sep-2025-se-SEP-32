@@ -79,7 +79,7 @@
                   'flex items-center rounded-full gap-2.5 px-3 py-2.5 transition-colors font-display text-sm',
                   activeItem === item.key
                     ? 'bg-gray-200 dark:bg-neutral-800 text-neutral-900 dark:text-white'
-                    : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100/60 dark:hover:bg-neutral-800/60',
+                    : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-gray-200/60 dark:hover:bg-neutral-800/60',
                 ]"
               >
                 <component
@@ -97,7 +97,7 @@
                 'flex items-center rounded-full gap-2.5 px-3 py-2.5 transition-colors font-display text-sm',
                 activeItem === item.key
                   ? 'bg-gray-200 dark:bg-neutral-800 text-neutral-900 dark:text-white'
-                  : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100/60 dark:hover:bg-neutral-800/60',
+                  : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-gray-200/60 dark:hover:bg-neutral-800/60',
               ]"
             >
               <component
@@ -169,12 +169,12 @@
                   ]"
                 >
                   <IconUser class="w-4 h-4" />
-                  <span class="font-display">Profile</span>
+                  <span class="font-display font-medium">Profile</span>
                 </router-link>
               </MenuItem>
               <MenuItem v-slot="{ active }">
                 <button
-                  @click="logout"
+                  @click="openLogoutModal"
                   :class="[
                     'flex items-center w-full gap-3 px-3 py-2 text-[14px] rounded-xl transition-colors',
                     'hover:bg-red-50 dark:hover:bg-red-900/20 hover:text-red-700 dark:hover:text-red-300',
@@ -184,7 +184,7 @@
                   ]"
                 >
                   <IconLogout class="w-4 h-4" />
-                  <span class="font-display">Logout</span>
+                  <span class="font-display font-medium">Logout</span>
                 </button>
               </MenuItem>
             </MenuItems>
@@ -197,6 +197,7 @@
 
 <script>
 import { useAuthStore } from '../stores/authStore';
+import { useConfirmationModalStore } from '../stores/confirmationModalStore';
 import { Menu, MenuButton, MenuItems, MenuItem } from '@headlessui/vue';
 import {
   IconUser,
@@ -237,6 +238,7 @@ export default {
   emits: ['update:collapsed', 'update:sidebarOpen'],
   computed: {
     authStore: () => useAuthStore(),
+    confirmationModalStore: () => useConfirmationModalStore(),
     activeItem() {
       const route = this.$route.name;
       if (route === 'Dashboard') return 'dashboard';
@@ -322,7 +324,19 @@ export default {
       if (this.$refs.sidebarRef && !this.$refs.sidebarRef.contains(e.target))
         this.$emit('update:collapsed', true);
     },
-    logout() {
+    openLogoutModal() {
+      this.confirmationModalStore.open({
+        title: 'Confirm logout?',
+        description:
+          'You will be logged out of your account. You can log back in anytime.',
+        confirmLabel: 'Logout',
+        cancelLabel: 'Cancel',
+        isDestructive: true,
+        onConfirm: () => this.executeLogout(),
+        onCancel: () => {},
+      });
+    },
+    executeLogout() {
       this.authStore.logout();
       this.$router.push('/');
     },

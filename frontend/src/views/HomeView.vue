@@ -489,6 +489,7 @@ import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '../stores/authStore';
 import { useApplicationStore } from '../stores/applicationStore';
+import { useConfirmationModalStore } from '../stores/confirmationModalStore';
 import {
   IconTrash,
   IconBriefcase,
@@ -511,6 +512,7 @@ import {
 const router = useRouter();
 const authStore = useAuthStore();
 const applicationStore = useApplicationStore();
+const confirmationModalStore = useConfirmationModalStore();
 
 const startInterview = (applicationId) => {
   const application = allApplications.value.find(
@@ -560,9 +562,19 @@ const interviews = computed(() =>
 );
 
 const withdrawApplication = (applicationId) => {
-  if (confirm('Are you sure you want to withdraw this application?')) {
-    applicationStore.removeApplication(applicationId);
-  }
+  const application = allApplications.value.find((app) => app.id === applicationId);
+  confirmationModalStore.open({
+    title: 'Withdraw application?',
+    description: `You will withdraw your application for "${application.job.title}". This action cannot be undone.`,
+    confirmLabel: 'Withdraw',
+    cancelLabel: 'Cancel',
+    isDestructive: true,
+    onConfirm: () => executeWithdraw(applicationId),
+  });
+};
+
+const executeWithdraw = (applicationId) => {
+  applicationStore.removeApplication(applicationId);
 };
 
 const contactHR = (application) => {

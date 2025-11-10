@@ -113,17 +113,17 @@
                     leave-to-class="opacity-0 scale-95"
                   >
                     <MenuItems
-                      :class="[
-                        'absolute z-[100] bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl shadow-lg p-2 w-32',
-                        index >= paginatedJobs.length - 2
-                          ? 'bottom-full right-0 mb-2'
-                          : 'top-full right-0 -mt-2',
-                      ]"
-                    >
+                       :class="[
+                         'absolute z-[100] bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl shadow-lg p-2 w-32',
+                         index >= paginatedJobs.length - 2
+                           ? 'bottom-full right-0 mb-2 origin-bottom-right'
+                           : 'top-full right-0 mt-1 origin-top-right',
+                       ]"
+                     >
                       <MenuItem>
                         <button
                           @click="$emit('edit-job', row)"
-                          class="flex w-full items-center gap-2 text-left px-2 py-2 text-sm text-neutral-600 dark:text-grey-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-xl"
+                          class="flex w-full items-center gap-2 text-left px-3 py-2 text-sm text-neutral-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg"
                         >
                           <IconPencil class="w-4 h-4" /> Edit
                         </button>

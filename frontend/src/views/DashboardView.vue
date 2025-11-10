@@ -188,6 +188,7 @@
 <script>
 import { useApplicationStore } from '../stores/applicationStore';
 import { useTicketStore } from '../stores/ticketStore';
+import { useConfirmationModalStore } from '../stores/confirmationModalStore';
 import { Menu, MenuButton, MenuItems, MenuItem } from '@headlessui/vue';
 import { IconTrash } from '@tabler/icons-vue';
 
@@ -212,6 +213,9 @@ export default {
       const store = useApplicationStore();
       return store.getApplications;
     },
+    confirmationModalStore() {
+      return useConfirmationModalStore();
+    },
   },
   methods: {
     formatDate(dateString) {
@@ -232,11 +236,19 @@ export default {
       }
     },
     withdrawApplication(applicationId) {
-      if (confirm('Are you sure you want to withdraw this application?')) {
-        const applicationStore = useApplicationStore();
-        applicationStore.removeApplication(applicationId);
-        // Could show a toast here
-      }
+      const application = this.applications.find((app) => app.id === applicationId);
+      this.confirmationModalStore.open({
+        title: 'Withdraw application?',
+        description: `You will withdraw your application for "${application.job.title}". This action cannot be undone.`,
+        confirmLabel: 'Withdraw',
+        cancelLabel: 'Cancel',
+        isDestructive: true,
+        onConfirm: () => this.executeWithdraw(applicationId),
+      });
+    },
+    executeWithdraw(applicationId) {
+      const applicationStore = useApplicationStore();
+      applicationStore.removeApplication(applicationId);
     },
     submitTicket() {
       const ticketStore = useTicketStore();
