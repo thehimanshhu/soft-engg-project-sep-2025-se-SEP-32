@@ -1,7 +1,7 @@
 # Genhire
 
 <p align="center">
-  <img src="./frontend/public/favicon.svg" alt="Genhire Logo" width="100" height="100">
+  <img src="./public/favicon.svg" alt="Genhire Logo" width="100" height="100">
 </p>
 
 <p>
