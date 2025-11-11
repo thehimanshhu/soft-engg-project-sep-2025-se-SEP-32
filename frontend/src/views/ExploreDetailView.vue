@@ -136,6 +136,7 @@
 <script>
 import { useApplicationStore } from '../stores/applicationStore';
 import { useAuthStore } from '../stores/authStore';
+import { useConfirmationModalStore } from '../stores/confirmationModalStore';
 import { formatSalary, formatDate } from '@/utils/formatters';
 import jobsData from '@/assets/jobs.json';
 
@@ -144,6 +145,9 @@ export default {
   computed: {
     authStore() {
       return useAuthStore();
+    },
+    confirmationModalStore() {
+      return useConfirmationModalStore();
     },
     job() {
       const jobId = parseInt(this.$route.params.id);
@@ -192,10 +196,18 @@ export default {
     editJob() {
       alert('Edit functionality coming soon!');
     },
-    deleteJob() {
-      if (confirm('Are you sure you want to delete this job?')) {
-        alert('Delete functionality coming soon!');
-      }
+    deleteJob(jobId) {
+      this.confirmationModalStore.open({
+        title: 'Delete job posting?',
+        description: `"${this.job.title}" will be permanently deleted. This cannot be undone.`,
+        confirmLabel: 'Delete',
+        cancelLabel: 'Cancel',
+        isDestructive: true,
+        onConfirm: () => this.executeDelete(jobId),
+      });
+    },
+    executeDelete(jobId) {
+      alert('Delete functionality coming soon!');
     },
     formatSalary,
     formatDate,

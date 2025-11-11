@@ -71,6 +71,7 @@
 <script>
 import { useApplicationStore } from '../stores/applicationStore';
 import { useAuthStore } from '../stores/authStore';
+import { useConfirmationModalStore } from '../stores/confirmationModalStore';
 import { IconPlus } from '@tabler/icons-vue';
 import jobsData from '@/assets/jobs.json';
 import JobCard from '@/components/JobCard.vue';
@@ -108,6 +109,9 @@ export default {
   computed: {
     authStore() {
       return useAuthStore();
+    },
+    confirmationModalStore() {
+      return useConfirmationModalStore();
     },
     filteredJobs() {
       let filtered = this.jobs;
@@ -181,11 +185,21 @@ export default {
       alert(`Edit job: ${job.title}`);
     },
 
-    deleteJob(job) {
-      if (confirm(`Delete "${job.title}"? This cannot be undone.`)) {
-        this.jobs = this.jobs.filter((j) => j.id !== job.id);
-        this.toast.Show('Job deleted.');
-      }
+    deleteJob(jobId) {
+      const job = this.jobs.find((j) => j.id === jobId);
+      this.confirmationModalStore.open({
+        title: 'Delete job posting?',
+        description: `"${job.title}" will be permanently deleted. This cannot be undone.`,
+        confirmLabel: 'Delete',
+        cancelLabel: 'Cancel',
+        isDestructive: true,
+        onConfirm: () => this.executeDeleteJob(jobId),
+      });
+    },
+
+    executeDeleteJob(jobId) {
+      this.jobs = this.jobs.filter((j) => j.id !== jobId);
+      this.toast.Show('Job deleted.');
     },
 
     prevPage() {
