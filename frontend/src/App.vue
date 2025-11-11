@@ -44,7 +44,7 @@
           'hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors',
         ]"
       >
-        <Menu class="w-5 h-5 text-neutral-700 dark:text-neutral-300" />
+        <IconMenu class="w-5 h-5 text-neutral-700 dark:text-neutral-300" />
       </button>
       <AppHeader
         v-if="
@@ -59,17 +59,17 @@
       />
       <RouterView v-slot="{ Component }">
         <Transition
-        enter-active-class="transition-all duration-200 ease-out"
-        enter-from-class="opacity-0 translate-y-4"
-        enter-to-class="opacity-100 translate-y-0"
-        leave-active-class="transition-all duration-100 ease-in"
-        leave-from-class="opacity-100 translate-y-0"
-        leave-to-class="opacity-0 -translate-y-4"
-        mode="out-in"
+          enter-active-class="transition-all duration-200 ease-out"
+          enter-from-class="opacity-0 translate-y-4"
+          enter-to-class="opacity-100 translate-y-0"
+          leave-active-class="transition-all duration-100 ease-in"
+          leave-from-class="opacity-100 translate-y-0"
+          leave-to-class="opacity-0 -translate-y-4"
+          mode="out-in"
         >
-        <component :is="Component" />
+          <component :is="Component" />
         </Transition>
-        </RouterView>
+      </RouterView>
       <!-- Chatbot Backdrop -->
       <div
         v-if="isChatOpen"
@@ -95,10 +95,10 @@ import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { useRoute } from 'vue-router';
 import AppHeader from './components/AppHeader.vue';
 import AppSidebar from './components/AppSidebar.vue';
-import Chatbot from './components/Chatbot.vue';
+import Chatbot from './components/Chatbot.vue'; //shouldn't be lazy loaded
 import { useAuthStore } from './stores/authStore';
 import { useSidebarStore } from './stores/sidebarStore';
-import { Menu } from 'lucide-vue-next';
+import { IconMenu } from '@tabler/icons-vue';
 
 const route = useRoute();
 const showReveal = ref(false);

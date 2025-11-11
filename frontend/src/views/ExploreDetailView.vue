@@ -96,11 +96,13 @@
           <button
             v-if="!authStore.isHR"
             @click="startInterview(job)"
-            :disabled="isInterviewed(job.id)"
+            :disabled="isInterviewed(job.id) || job.status === 'closed'"
             class="btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {{
-              !authStore.isLoggedIn
+              job.status === 'closed'
+                ? 'Job Closed'
+                : !authStore.isLoggedIn
                 ? 'Login to apply'
                 : !authStore.hasProfile
                 ? 'Complete Profile to apply'
@@ -167,8 +169,13 @@ export default {
   methods: {
     startInterview(job) {
       const authStore = useAuthStore();
+      if (job.status === 'closed') return;
       if (!authStore.isLoggedIn) return this.$router.push('/login');
-      if (!authStore.hasProfile) return this.$router.push({ path: '/profile-setup', query: { redirect: this.$route.fullPath } });
+      if (!authStore.hasProfile)
+        return this.$router.push({
+          path: '/profile-setup',
+          query: { redirect: this.$route.fullPath },
+        });
       const appStore = useApplicationStore();
       if (!appStore.isApplied(job.id)) {
         appStore.addApplication(job);

@@ -21,7 +21,7 @@
           @click="$router.push('/jobs/create')"
           class="btn-primary flex items-center whitespace-nowrap"
         >
-          <Plus class="w-4 h-4 mr-1" />
+          <IconPlus class="w-4 h-4 mr-1" />
           Create
         </button>
       </div>
@@ -71,7 +71,7 @@
 <script>
 import { useApplicationStore } from '../stores/applicationStore';
 import { useAuthStore } from '../stores/authStore';
-import { Plus } from 'lucide-vue-next';
+import { IconPlus } from '@tabler/icons-vue';
 import jobsData from '@/assets/jobs.json';
 import JobCard from '@/components/JobCard.vue';
 import JobTable from '@/components/JobTable.vue';
@@ -83,7 +83,7 @@ export default {
     JobCard,
     JobTable,
     JobSearchFilter,
-    Plus,
+    IconPlus,
   },
   data() {
     return {
@@ -112,8 +112,13 @@ export default {
     filteredJobs() {
       let filtered = this.jobs;
 
-      if (this.statusFilter !== 'all') {
-        filtered = filtered.filter((job) => job.status === this.statusFilter);
+      // Applicants only see open jobs
+      if (!this.authStore.isHR) {
+        filtered = filtered.filter((job) => job.status === 'open');
+      } else {
+        if (this.statusFilter !== 'all') {
+          filtered = filtered.filter((job) => job.status === this.statusFilter);
+        }
       }
 
       if (this.searchQuery) {
@@ -132,7 +137,9 @@ export default {
   },
   watch: {
     filteredJobs() {
-      const totalPages = Math.ceil(this.filteredJobs.length / this.itemsPerPage);
+      const totalPages = Math.ceil(
+        this.filteredJobs.length / this.itemsPerPage
+      );
       if (this.currentPage > totalPages) {
         this.currentPage = totalPages > 0 ? totalPages : 1;
       }
@@ -157,12 +164,16 @@ export default {
       }
       if (!authStore.hasProfile) {
         this.$router.push('/profile-setup');
-        this.toast.Show('Please complete your profile before applying for jobs.');
+        this.toast.Show(
+          'Please complete your profile before applying for jobs.'
+        );
         return;
       }
       const applicationStore = useApplicationStore();
       applicationStore.addApplication(job);
-      this.toast.Show(`Application submitted for ${job.title} at ${job.company}!`);
+      this.toast.Show(
+        `Application submitted for ${job.title} at ${job.company}!`
+      );
     },
 
     // 'job' is used in alert and confirm
@@ -184,7 +195,9 @@ export default {
     },
 
     nextPage() {
-      const totalPages = Math.ceil(this.filteredJobs.length / this.itemsPerPage);
+      const totalPages = Math.ceil(
+        this.filteredJobs.length / this.itemsPerPage
+      );
       if (this.currentPage < totalPages) {
         this.currentPage++;
       }

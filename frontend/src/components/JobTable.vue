@@ -125,7 +125,7 @@
                           @click="$emit('edit-job', row)"
                           class="flex w-full items-center gap-2 text-left px-2 py-2 text-sm text-neutral-600 dark:text-grey-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-xl"
                         >
-                          <Pencil class="w-4 h-4" /> Edit
+                          <IconPencil class="w-4 h-4" /> Edit
                         </button>
                       </MenuItem>
                       <MenuItem>
@@ -133,7 +133,7 @@
                           @click="$emit('delete-job', row.id)"
                           class="flex w-full items-center gap-2 px-3 py-2 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-700 rounded-lg"
                         >
-                          <Trash2 class="w-4 h-4" /> Delete
+                          <IconTrash class="w-4 h-4" /> Delete
                         </button>
                       </MenuItem>
                     </MenuItems>
@@ -158,7 +158,7 @@
         entries
       </div>
       <div class="flex items-center gap-3">
-        <ChevronLeft
+        <IconChevronLeft
           @click="currentPage > 1 && $emit('prev-page')"
           :class="[
             'w-4 h-4',
@@ -168,7 +168,7 @@
           ]"
         />
         <span>{{ currentPage }} / {{ totalPages }}</span>
-        <ChevronRight
+        <IconChevronRight
           @click="currentPage < totalPages && $emit('next-page')"
           :class="[
             'w-4 h-4',
@@ -184,7 +184,7 @@
 
 <script>
 import { Menu, MenuButton, MenuItems, MenuItem } from '@headlessui/vue';
-import { Pencil, Trash2, ChevronRight, ChevronLeft } from 'lucide-vue-next';
+import { IconPencil, IconTrash, IconChevronRight, IconChevronLeft } from '@tabler/icons-vue';
 import { formatSalary, formatDate } from '@/utils/formatters';
 
 export default {
@@ -194,10 +194,10 @@ export default {
     MenuButton,
     MenuItems,
     MenuItem,
-    Pencil,
-    Trash2,
-    ChevronRight,
-    ChevronLeft,
+    IconPencil,
+    IconTrash,
+    IconChevronRight,
+    IconChevronLeft,
   },
   props: {
     filteredJobs: { type: Array, required: true },

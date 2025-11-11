@@ -1,0 +1,216 @@
+[
+  {
+    "id": "1",
+    "name": "Liam Johnson",
+    "date": "2025-10-18",
+    "time": "3:00 PM",
+    "status": "Pending",
+    "candidateInfo": {
+      "fullName": "Liam Johnson",
+      "email": "liam.j@example.com",
+      "phone": "+1 (555) 123-4567",
+      "location": "San Francisco, CA",
+      "summary": "Senior Data Analyst with 8+ years of experience in data visualization, machine learning, and business intelligence. Proven track record of delivering data-driven solutions that improve business outcomes by 25%. Strong expertise in Python, SQL, Tableau, and statistical analysis.",
+      "experience": [
+        {
+          "position": "Senior Data Analyst",
+          "company": "TechCorp Inc.",
+          "period": "2020 - Present",
+          "description": "Led data analysis projects that improved operational efficiency by 30%. Developed predictive models for customer behavior analysis.",
+          "technologies": ["Python", "SQL", "Tableau", "Machine Learning", "AWS"]
+        },
+        {
+          "position": "Data Analyst",
+          "company": "DataSystems LLC",
+          "period": "2017 - 2020",
+          "description": "Created dashboards and reports for stakeholders. Performed data cleaning and validation for large datasets.",
+          "technologies": ["Python", "R", "Excel", "Power BI", "SQL"]
+        },
+        {
+          "position": "Junior Data Analyst",
+          "company": "StartUp Innovations",
+          "period": "2015 - 2017",
+          "description": "Supported senior analysts in data collection and analysis. Created basic visualizations and reports.",
+          "technologies": ["Excel", "SQL", "Tableau", "Statistics"]
+        }
+      ],
+      "skills": [
+        {
+          "category": "Programming Languages",
+          "items": ["Python", "SQL", "R", "JavaScript"]
+        },
+        {
+          "category": "Data Analysis",
+          "items": ["Pandas", "NumPy", "Scikit-learn", "Statistical Analysis"]
+        },
+        {
+          "category": "Data Visualization",
+          "items": ["Tableau", "Power BI", "Matplotlib", "Seaborn"]
+        },
+        {
+          "category": "Tools & Technologies",
+          "items": ["AWS", "Docker", "Git", "Jupyter", "Airflow"]
+        },
+        {
+          "category": "Database",
+          "items": ["MySQL", "PostgreSQL", "MongoDB", "Redis"]
+        },
+        {
+          "category": "Machine Learning",
+          "items": ["Regression", "Classification", "Clustering", "NLP"]
+        }
+      ],
+      "education": [
+        {
+          "degree": "MS in Data Science",
+          "institution": "Stanford University",
+          "year": "2015"
+        },
+        {
+          "degree": "BS in Computer Science",
+          "institution": "University of California, Berkeley",
+          "year": "2013"
+        }
+      ],
+      "certifications": [
+        "AWS Certified Data Analytics",
+        "Google Data Analytics Professional",
+        "Tableau Desktop Specialist",
+        "Python for Data Science"
+      ]
+    },
+    "notes": "Strong technical background with excellent communication skills. Demonstrated deep understanding of machine learning concepts. Recommended for next technical round with engineering team."
+  },
+  {
+    "id": "2",
+    "name": "Sophia Miller",
+    "date": "2025-10-15",
+    "time": "11:00 AM",
+    "status": "Done",
+    "candidateInfo": {
+      "fullName": "Sophia Miller",
+      "email": "sophia.m@example.com",
+      "phone": "+1 (555) 987-6543",
+      "location": "Remote",
+      "summary": "Data Scientist with 5 years of experience in building machine learning models and data pipelines. Passionate about solving complex business problems through data-driven insights.",
+      "experience": [
+        {
+          "position": "Data Scientist",
+          "company": "AI Solutions Inc.",
+          "period": "2021 - Present",
+          "description": "Developed and deployed machine learning models for customer segmentation and recommendation systems.",
+          "technologies": ["Python", "TensorFlow", "PyTorch", "MLflow", "Kubernetes"]
+        },
+        {
+          "position": "Machine Learning Engineer",
+          "company": "DataTech StartUp",
+          "period": "2019 - 2021",
+          "description": "Built end-to-end ML pipelines and implemented NLP solutions for text classification.",
+          "technologies": ["Python", "Scikit-learn", "NLTK", "Docker", "Azure"]
+        }
+      ],
+      "skills": [
+        {
+          "category": "Machine Learning",
+          "items": ["Deep Learning", "NLP", "Computer Vision", "Reinforcement Learning"]
+        },
+        {
+          "category": "Programming",
+          "items": ["Python", "Java", "Scala", "Bash"]
+        },
+        {
+          "category": "MLOps",
+          "items": ["Docker", "Kubernetes", "MLflow", "Kubeflow"]
+        },
+        {
+          "category": "Cloud Platforms",
+          "items": ["AWS", "Azure", "GCP", "Databricks"]
+        }
+      ],
+      "education": [
+        {
+          "degree": "MS in Artificial Intelligence",
+          "institution": "MIT",
+          "year": "2019"
+        },
+        {
+          "degree": "BS in Mathematics",
+          "institution": "Harvard University",
+          "year": "2017"
+        }
+      ],
+      "certifications": [
+        "TensorFlow Developer Certificate",
+        "AWS Machine Learning Specialty",
+        "Azure AI Engineer"
+      ]
+    },
+    "notes": "Excellent problem-solving skills with strong mathematical foundation. Performed well in technical assessment. Ready for final round with hiring manager."
+  },
+  {
+    "id": "3",
+    "name": "Aarav Patel",
+    "date": "2025-10-20",
+    "time": "10:30 AM",
+    "status": "Pending",
+    "candidateInfo": {
+      "fullName": "Aarav Patel",
+      "email": "aarav.p@example.com",
+      "phone": "+1 (555) 456-7890",
+      "location": "New York, NY",
+      "summary": "Business Intelligence Analyst with 6 years of experience in data warehousing and dashboard development. Strong background in SQL and data modeling.",
+      "experience": [
+        {
+          "position": "BI Analyst",
+          "company": "FinanceCorp",
+          "period": "2020 - Present",
+          "description": "Designed and implemented data warehouses and created interactive dashboards for business stakeholders.",
+          "technologies": ["SQL", "Power BI", "Snowflake", "ETL", "Data Modeling"]
+        },
+        {
+          "position": "Data Analyst",
+          "company": "Retail Insights",
+          "period": "2018 - 2020",
+          "description": "Developed reporting systems and performed data analysis for retail optimization.",
+          "technologies": ["SQL", "Excel", "Tableau", "Python", "Statistics"]
+        }
+      ],
+      "skills": [
+        {
+          "category": "BI Tools",
+          "items": ["Power BI", "Tableau", "Looker", "Qlik"]
+        },
+        {
+          "category": "Database",
+          "items": ["SQL", "Snowflake", "Redshift", "BigQuery"]
+        },
+        {
+          "category": "Data Warehousing",
+          "items": ["ETL", "Data Modeling", "Star Schema", "Data Governance"]
+        },
+        {
+          "category": "Analytics",
+          "items": ["Business Intelligence", "KPI Development", "Dashboard Design"]
+        }
+      ],
+      "education": [
+        {
+          "degree": "MBA in Business Analytics",
+          "institution": "Wharton School",
+          "year": "2018"
+        },
+        {
+          "degree": "BS in Information Systems",
+          "institution": "NYU",
+          "year": "2016"
+        }
+      ],
+      "certifications": [
+        "Tableau Desktop Certified",
+        "Microsoft Power BI Certification",
+        "Snowflake SnowPro Core"
+      ]
+    },
+    "notes": "Strong business acumen with excellent data visualization skills. Good understanding of financial metrics and KPIs. Scheduled for technical interview."
+  }
+]

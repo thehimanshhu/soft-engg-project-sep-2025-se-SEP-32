@@ -10,7 +10,7 @@
           @click="$emit('toggle-sidebar')"
           class="md:hidden flex items-center justify-center w-8 h-8 hover:bg-white dark:hover:bg-gray-800 rounded-full transition-all duration-200"
         >
-          <MenuIcon
+          <IconMenu2
             class="w-5 h-5 text-gray-400 hover:text-gray-700 transition-colors duration-200"
           />
         </button>
@@ -30,8 +30,8 @@
           </svg>
           <span
             class="opacity-0 sm:opacity-100 text-2xl text-black/90 font-brand leading-none tracking-ultra-tight overflow-visible relative -top-[3px] transition-opacity duration-300"
-            ><span class="font-normal text-black/60">gen</span
-            ><span class="font-semibold">hire</span></span
+            ><span class="font-semibold">gen</span
+            ><span class="font-normal text-black/60">hire</span></span
           >
         </router-link>
       </div>
@@ -64,7 +64,7 @@
             >
               {{ authStore.userInitials }}
             </div>
-            <ChevronDown
+            <IconChevronDown
               class="w-4 h-4 text-neutral-600 dark:text-neutral-400"
             />
           </MenuButton>
@@ -90,7 +90,7 @@
                       : 'text-neutral-700 dark:text-neutral-300',
                   ]"
                 >
-                  <User class="w-4 h-4" />
+                  <IconUser class="w-4 h-4" />
                   <span>Profile</span>
                 </router-link>
               </MenuItem>
@@ -104,7 +104,7 @@
                       : 'text-red-600 dark:text-red-400',
                   ]"
                 >
-                  <LogOut class="w-4 h-4" />
+                  <IconLogout class="w-4 h-4" />
                   <span>Logout</span>
                 </button>
               </MenuItem>
@@ -119,7 +119,12 @@
 <script>
 import { useAuthStore } from '../stores/authStore';
 import { Menu, MenuButton, MenuItems, MenuItem } from '@headlessui/vue';
-import { Menu as MenuIcon, User, LogOut, ChevronDown } from 'lucide-vue-next';
+import {
+  IconUser,
+  IconLogout,
+  IconChevronDown,
+  IconMenu2,
+} from '@tabler/icons-vue';
 
 export default {
   name: 'AppHeader',
@@ -128,10 +133,10 @@ export default {
     MenuButton,
     MenuItems,
     MenuItem,
-    MenuIcon,
-    User,
-    LogOut,
-    ChevronDown,
+    IconUser,
+    IconLogout,
+    IconChevronDown,
+    IconMenu2,
   },
   emits: ['toggle-sidebar'],
 

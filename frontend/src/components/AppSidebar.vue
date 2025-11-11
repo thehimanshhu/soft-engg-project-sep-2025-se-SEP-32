@@ -27,7 +27,11 @@
         class="h-[64px] px-2 flex items-center justify-between relative group/header"
         @click.stop
       >
-        <router-link to="/" class="flex items-center gap-3 pl-3">
+        <router-link
+          to="/"
+          class="flex items-center gap-3 pl-3"
+          @click.prevent="toggleCollapse"
+        >
           <svg
             class="w-6 h-6 text-primary shrink-0 overflow-visible"
             viewBox="0 0 1000 1000"
@@ -43,9 +47,10 @@
           <!-- <transition name="fade">
             <span
               v-if="!collapsed"
-              class="hidden sm:inline text-2xl font-semibold text-black font-brand leading-none tracking-extra-tight overflow-visible relative -bottom-[1px]"
+              class="hidden sm:inline text-2xl font-semibold text-black/90 font-brand leading-none tracking-ultra-tight overflow-visible relative -top-[3px]"
             >
-              Genhire
+              <span class="font-semibold">gen</span
+              ><span class="font-normal text-black/60">hire</span>
             </span>
           </transition> -->
         </router-link>
@@ -58,16 +63,36 @@
               collapsed ? 'cursor-e-resize' : 'cursor-w-resize',
             ]"
           >
-            <PanelLeft class="w-5 h-5 text-neutral-400 dark:text-neutral-400" />
+            <IconLayoutSidebar
+              class="w-5 h-5 text-neutral-400 dark:text-neutral-400"
+            />
           </button>
         </transition>
       </div>
       <nav class="flex-1 overflow-y-auto py-0 px-2">
         <ul :class="['flex flex-col gap-1.5']" @click.stop>
           <li v-for="item in navItems" :key="item.key" class="relative">
+            <AppTooltip v-if="collapsed" :text="item.label">
+              <router-link
+                :to="item.to"
+                :class="[
+                  'flex items-center rounded-full gap-2.5 px-3 py-2.5 transition-colors font-display text-sm',
+                  activeItem === item.key
+                    ? 'bg-gray-200 dark:bg-neutral-800 text-neutral-900 dark:text-white'
+                    : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100/60 dark:hover:bg-neutral-800/60',
+                ]"
+              >
+                <component
+                  :is="item.icon"
+                  class="w-5 h-5 shrink-0 ml-[1.5px]"
+                  stroke-width="1.75"
+                />
+                <span v-if="!collapsed">{{ item.label }}</span>
+              </router-link>
+            </AppTooltip>
             <router-link
+              v-else
               :to="item.to"
-              :title="collapsed ? '' : item.label"
               :class="[
                 'flex items-center rounded-full gap-2.5 px-3 py-2.5 transition-colors font-display text-sm',
                 activeItem === item.key
@@ -104,13 +129,13 @@
                 collapsed ? 'opacity-0 max-w-0' : 'opacity-100 max-w-[180px]'
               "
             >
-              <span class="text-[14px] font-medium font-display truncate">
+              <span class="text-sm font-medium font-display truncate">
                 {{ authStore.user?.name || 'User' }}
               </span>
               <span class="text-xs text-neutral-500">
                 {{ authStore.role }}
               </span>
-              <MoreHorizontal
+              <IconDots
                 class="w-4 h-4 text-neutral-500 absolute right-2 top-1/2 transform -translate-y-1/2"
                 stroke-width="1.5"
               />
@@ -143,7 +168,7 @@
                       : 'text-neutral-700 dark:text-neutral-300',
                   ]"
                 >
-                  <User class="w-4 h-4" />
+                  <IconUser class="w-4 h-4" />
                   <span class="font-display">Profile</span>
                 </router-link>
               </MenuItem>
@@ -158,7 +183,7 @@
                       : 'text-red-600 dark:text-red-400',
                   ]"
                 >
-                  <LogOut class="w-4 h-4" />
+                  <IconLogout class="w-4 h-4" />
                   <span class="font-display">Logout</span>
                 </button>
               </MenuItem>
@@ -174,33 +199,35 @@
 import { useAuthStore } from '../stores/authStore';
 import { Menu, MenuButton, MenuItems, MenuItem } from '@headlessui/vue';
 import {
-  User,
-  LogOut,
-  PanelLeft,
-  LayoutDashboard,
-  Briefcase,
-  Settings,
-  MoreHorizontal,
-  Search,
-  Home,
-} from 'lucide-vue-next';
+  IconUser,
+  IconLogout,
+  IconLayoutSidebar,
+  IconLayoutDashboard,
+  IconBriefcase,
+  IconSettings,
+  IconDots,
+  IconSearch,
+  IconHome,
+} from '@tabler/icons-vue';
+import AppTooltip from './AppTooltip.vue';
 
 export default {
   name: 'AppSidebar',
   components: {
-    User,
-    LogOut,
-    PanelLeft,
-    LayoutDashboard,
-    Briefcase,
-    Settings,
-    MoreHorizontal,
-    Search,
-    Home,
+    IconUser,
+    IconLogout,
+    IconLayoutSidebar,
+    IconLayoutDashboard,
+    IconBriefcase,
+    IconSettings,
+    IconDots,
+    IconSearch,
+    IconHome,
     Menu,
     MenuButton,
     MenuItems,
     MenuItem,
+    AppTooltip,
   },
   props: {
     sidebarOpen: Boolean,
@@ -215,7 +242,7 @@ export default {
       if (route === 'Dashboard') return 'dashboard';
       if (route === 'Jobs') return 'jobs';
       if (route === 'Explore') return 'explore';
-      if (route === 'Home') return 'home'; // /home
+      if (route === 'Home') return 'home';
       if (route === 'Profile') return 'profile';
       if (route === 'SupportDashboard') return 'support-dashboard';
       if (route === 'HRDashboard') return 'hr-dashboard';
@@ -229,13 +256,13 @@ export default {
           key: 'explore',
           label: 'Explore',
           to: '/explore',
-          icon: Search,
+          icon: IconSearch,
         });
         items.push({
           key: 'home',
           label: 'Home',
           to: '/home',
-          icon: Home,
+          icon: IconHome,
         });
       }
       if (a.isHR) {
@@ -243,13 +270,13 @@ export default {
           key: 'hr-dashboard',
           label: 'Dashboard',
           to: '/hr-dashboard',
-          icon: LayoutDashboard,
+          icon: IconLayoutDashboard,
         });
         items.push({
           key: 'jobs',
           label: 'Jobs',
           to: '/jobs',
-          icon: Briefcase,
+          icon: IconBriefcase,
         });
       }
       if (a.isSupport)
@@ -257,7 +284,7 @@ export default {
           key: 'support-dashboard',
           label: 'Support',
           to: '/support-dashboard',
-          icon: Settings,
+          icon: IconSettings,
         });
       return items;
     },

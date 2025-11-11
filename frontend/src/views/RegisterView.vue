@@ -27,33 +27,36 @@
           </router-link>
         </p>
       </div>
+
       <form
         ref="registerForm"
         class="mt-8 space-y-6"
         @submit.prevent="handleRegister"
       >
         <div class="space-y-4">
-          <div>
-            <label
-              for="name"
-              class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
-              >Full Name</label
-            >
-            <input
-              id="name"
-              type="text"
-              v-model="name"
-              placeholder="Enter your full name"
-              required
-              class="input"
-            />
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <input
+                id="firstName"
+                type="text"
+                v-model="firstName"
+                placeholder="First name"
+                required
+                class="input"
+              />
+            </div>
+            <div>
+              <input
+                id="lastName"
+                type="text"
+                v-model="lastName"
+                placeholder="Last name"
+                required
+                class="input"
+              />
+            </div>
           </div>
           <div>
-            <label
-              for="email"
-              class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
-              >Email address</label
-            >
             <input
               id="email"
               type="email"
@@ -64,45 +67,54 @@
             />
           </div>
           <div>
-            <label
-              for="password"
-              class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
-              >Password</label
-            >
+            <RoleSelector v-model="selectedRole" />
+          </div>
+          <div class="relative">
             <input
               id="password"
-              type="password"
+              :type="showPassword ? 'text' : 'password'"
               v-model="password"
               placeholder="Enter your password"
               required
               minlength="6"
-              class="input"
+              class="input pr-10"
             />
-          </div>
-          <div>
-            <label
-              for="confirmPassword"
-              class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
-              >Confirm Password</label
+            <button
+              @click="showPassword = !showPassword"
+              type="button"
+              class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600"
             >
+              <IconEyeOff v-if="showPassword" class="h-5 w-5" />
+              <IconEye v-else class="h-5 w-5" />
+            </button>
+          </div>
+          <div class="relative">
             <input
               id="confirmPassword"
-              type="password"
+              :type="showConfirmPassword ? 'text' : 'password'"
               v-model="confirmPassword"
               placeholder="Confirm your password"
               required
-              class="input"
+              class="input pr-10"
             />
+            <button
+              @click="showConfirmPassword = !showConfirmPassword"
+              type="button"
+              class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600"
+            >
+              <IconEyeOff v-if="showConfirmPassword" class="h-5 w-5" />
+              <IconEye v-else class="h-5 w-5" />
+            </button>
           </div>
         </div>
 
-        <div class="flex items-center">
+        <!-- <div class="flex items-center">
           <input
             id="terms"
             name="terms"
             type="checkbox"
             v-model="acceptTerms"
-            class="h-4 w-4 text-primary focus:ring-primary border-gray-300 rounded"
+            class="h-4 w-4 bg-gray-100 text-primary focus:ring-primary border-gray-300 dark:border-gray-600 rounded-full"
           />
           <label
             for="terms"
@@ -113,13 +125,13 @@
               >Terms and Conditions</a
             >
           </label>
-        </div>
+        </div> -->
 
         <div>
           <button
             type="submit"
             :disabled="loading || !acceptTerms"
-            class="btn-primary w-full flex justify-center items-center"
+            class="btn-primary w-full h-12 flex justify-center items-center"
           >
             <template v-if="loading">
               <svg
@@ -167,7 +179,7 @@
               @click="registerWithGoogle"
               :disabled="googleLoading"
               type="button"
-              class="btn-secondary bg-white w-full flex justify-center items-center"
+              class="btn-secondary bg-white w-full h-12 flex justify-center items-center"
             >
               <template v-if="googleLoading">
                 <svg
@@ -227,12 +239,16 @@
 </template>
 <script>
 import { useAuthStore } from '../stores/authStore';
+import RoleSelector from '../components/RoleSelector.vue';
+import { IconEye, IconEyeOff } from '@tabler/icons-vue';
 
 export default {
+  components: { RoleSelector, IconEye, IconEyeOff },
   name: 'RegisterView',
   data() {
     return {
-      name: '',
+      firstName: '',
+      lastName: '',
       email: '',
       password: '',
       confirmPassword: '',
@@ -240,17 +256,18 @@ export default {
       loading: false,
       googleLoading: false,
       errorMessage: '',
-      selectedRole: 'hr',
-      showRoleSelector: false,
+      selectedRole: '',
+      showPassword: false,
+      showConfirmPassword: false,
     };
   },
   methods: {
     _handleRegistrationSuccess(authStore) {
       authStore.setRole(this.selectedRole);
 
-      if (this.selectedRole === 'support') {
+      if (this.selectedRole === 'Support') {
         this.$router.push('/support-dashboard');
-      } else if (this.selectedRole === 'hr') {
+      } else if (this.selectedRole === 'HR') {
         this.$router.push('/jobs');
       } else {
         this.$router.push('/profile-setup');
@@ -258,13 +275,17 @@ export default {
     },
 
     registerWithGoogle() {
+      if (!this.selectedRole) {
+      this.errorMessage = 'Please select a role.';
+        return;
+      }
       this.googleLoading = true;
       const authStore = useAuthStore();
       setTimeout(() => {
         const name =
-          this.selectedRole === 'support'
+          this.selectedRole === 'Support'
             ? 'Support Agent'
-            : this.selectedRole === 'hr'
+            : this.selectedRole === 'HR'
             ? 'HR Manager'
             : 'Google User';
 
@@ -277,12 +298,17 @@ export default {
     },
 
     handleRegister() {
+      this.errorMessage = '';
       if (!this.$refs.registerForm.checkValidity()) {
         return;
       }
       if (this.password !== this.confirmPassword) {
         this.errorMessage = 'Passwords do not match.';
         return;
+    }
+    if (!this.selectedRole) {
+    this.errorMessage = 'Please select a role.';
+      return;
       }
       this.loading = true;
 
@@ -290,11 +316,11 @@ export default {
         const authStore = useAuthStore();
         authStore.login({
           name:
-            this.selectedRole === 'support'
+            this.selectedRole === 'Support'
               ? 'Support Agent'
-              : this.selectedRole === 'hr'
+              : this.selectedRole === 'HR'
               ? 'HR Manager'
-              : this.name,
+              : this.firstName + ' ' + this.lastName,
           email: this.email,
         });
         this._handleRegistrationSuccess(authStore);

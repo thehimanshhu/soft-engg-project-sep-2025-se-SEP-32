@@ -1,0 +1,35 @@
+[
+  {
+    "id": "liam-johnson",
+    "name": "Liam Johnson",
+    "linkedin": "https://linkedin.com/in/liamjohnson",
+    "match": 92,
+    "email": "liam.j@example.com",
+    "experience": 8,
+    "location": "San Francisco",
+    "appliedDate": "2024-06-25",
+    "skills": ["Python", "Data Science", "SQL"]
+  },
+  {
+    "id": "olivia-chen",
+    "name": "Olivia Chen",
+    "linkedin": "https://linkedin.com/in/oliviachen",
+    "match": 88,
+    "email": "olivia.c@example.com",
+    "experience": 6,
+    "location": "New York",
+    "appliedDate": "2024-06-24",
+    "skills": ["Python", "SQL"]
+  },
+  {
+    "id": "sophia-miller",
+    "name": "Sophia Miller",
+    "linkedin": "https://linkedin.com/in/sophiamiller",
+    "match": 85,
+    "email": "sophia.m@example.com",
+    "experience": 5,
+    "location": "Remote",
+    "appliedDate": "2024-06-23",
+    "skills": ["Python", "Machine Learning"]
+  }
+]

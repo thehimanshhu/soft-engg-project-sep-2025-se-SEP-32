@@ -1,6 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
-  content: ['./index.html', './src/**/*.{vue,js,ts,jsx,tsx}'],
+  content: ['./index.html', './src/**/*.{vue,js,ts,jsx,tsx}', './public/index.html'],
   darkMode: 'class',
   theme: {
     extend: {
@@ -28,7 +28,7 @@ module.exports = {
         sans: ['Inter Tight', 'sans-serif'],
         display: ['Inter Tight', 'sans-serif'],
         brand: ['Figtree', 'sans-serif'],
-        mono: ['IBM Plex Mono', 'monospace'],
+        mono: ['JetBrains Mono', 'monospace'],
       },
       fontFeatureSettings: {
         ss01: true,

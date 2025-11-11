@@ -265,29 +265,29 @@
 
 <script>
 import {
-  Mic,
-  MicOff,
-  Send,
-  PhoneOff,
-  MessageCircle,
-  Check,
-  X,
-  ArrowRight,
-} from 'lucide-vue-next';
+  IconMicrophone,
+  IconMicrophoneOff,
+  IconSend,
+  IconPhoneOff,
+  IconMessageCircle,
+  IconCheck,
+  IconX,
+  IconArrowRight,
+} from '@tabler/icons-vue';
 import { useApplicationStore } from '../stores/applicationStore';
 import jobsData from '@/assets/jobs.json';
 
 export default {
   name: 'InterviewView',
   components: {
-    MicIcon: Mic,
-    MicOffIcon: MicOff,
-    SendIcon: Send,
-    PhoneOffIcon: PhoneOff,
-    ChatIcon: MessageCircle,
-    CheckIcon: Check,
-    XIcon: X,
-    ArrowRightIcon: ArrowRight,
+    MicIcon: IconMicrophone,
+    MicOffIcon: IconMicrophoneOff,
+    SendIcon: IconSend,
+    PhoneOffIcon: IconPhoneOff,
+    ChatIcon: IconMessageCircle,
+    CheckIcon: IconCheck,
+    XIcon: IconX,
+    ArrowRightIcon: IconArrowRight,
   },
   data() {
     return {

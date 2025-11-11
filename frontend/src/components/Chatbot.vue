@@ -182,15 +182,15 @@
 </template>
 
 <script>
-import { Send, MessageCircle, X } from 'lucide-vue-next';
+import { IconSend, IconMessageCircle, IconX } from '@tabler/icons-vue';
 import chatbotData from '@/assets/chatbotData.json';
 
 export default {
   name: 'ChatBot',
   components: {
-    SendIcon: Send,
-    MessageCircleIcon: MessageCircle,
-    XIcon: X,
+    SendIcon: IconSend,
+    MessageCircleIcon: IconMessageCircle,
+    XIcon: IconX,
   },
   props: {
     isOpen: { type: Boolean, default: false },
