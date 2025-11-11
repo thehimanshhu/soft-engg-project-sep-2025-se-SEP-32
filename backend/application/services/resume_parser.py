@@ -2,11 +2,16 @@ import os
 import json
 import io
 from typing import Dict, TypedDict, Any, Optional
+from datetime import datetime, timezone
+
+import requests
 from dotenv import load_dotenv
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_huggingface import ChatHuggingFace, HuggingFaceEndpoint
 from PyPDF2 import PdfReader
 from langgraph.graph import StateGraph, END
+
+from ..models import db, Application, JobPost, ResumeParsingData
 
 load_dotenv()
 
@@ -59,6 +64,22 @@ class ResumeParserService:
             return text.strip()
         except Exception as e:
             print(f"Error reading PDF: {e}")
+            return None
+
+    def _fetch_file_bytes(self, file_url_or_path: str) -> Optional[bytes]:
+        """Fetch bytes from an HTTP(S) URL or read from a local filesystem path."""
+        if not file_url_or_path:
+            return None
+        try:
+            if file_url_or_path.lower().startswith(("http://", "https://")):
+                resp = requests.get(file_url_or_path, timeout=30)
+                resp.raise_for_status()
+                return resp.content
+            # Local path
+            with open(file_url_or_path, "rb") as f:
+                return f.read()
+        except Exception as e:
+            print(f"Error fetching file '{file_url_or_path}': {e}")
             return None
     
     def _analyze_and_decide(self, state: GraphState):
@@ -159,40 +180,104 @@ class ResumeParserService:
         # Analyze the resume
         return self.analyze_resume(resume_text, job_description)
 
+    def process_application(self, application_id: str) -> Dict[str, Any]:
+        """
+        Load Application, fetch resume from resume_file_url, analyze against its JobPost,
+        and persist structured output into ResumeParsingData.ai_output_structured.
+        """
+        # 1) Load application and job
+        application: Optional[Application] = Application.query.get(application_id)
+        if not application:
+            return {"success": False, "error": "Application not found", "status": 404}
 
-# Default job description for GenAI-LLM Research Intern position
-DEFAULT_JOB_DESCRIPTION = """
-Job Title: GenAI-LLM Research Intern (REMOTE)
-Job Description:
-This is a remote position.
-Conduct experiments and reports results reliably, with guidance.
-Experiments include (but are not limited to):
-- Benchmark open-source LLMs (gpt-oss-120/20b, Llama models, etc.) against the proprietary LLMs (like OpenAI's GPT-4o/-mini, Grok, etc.)
-- Experiment with LLMs to create the scalable and search-efficient KB, synthetic QA generation from the digital documents, and Prompting optimizations to build the scalable chatbots
-- Evaluate language translation models/services for Indian languages (e.g., Bhashini, Sarvam, Google Translate, etc.)
-- Assess Speech models for Indian languages for ASR (STT) and TTS tasks (e.g., Amazon Polly, AI4Bharat's Conformers, Sarvam, etc.)
-- Improve the existing RAG-QA pipeline by finding performance gaps, benchmark different Retrieval (Embedding) and chunking techniques
-- Gather, clean, analyze, and process the text and speech data for building the knowledge base (KB) for conversational chatbots.
-- Learns to derive insights from experiments and next steps
-- Watches incoming data regularly and performs quality checks
-- Collaborates with cross-functional teams to complete tasks on time
-- Proactively seeks help and required information from peers
-- Communicate the research findings in a clean and compact manner
-- Supports development of good and clean codebases with documentation of code and work consistently with high standards
-- Communicates and presents results effectively with peers
-- Stay updated with recent advancements in GenAI-LLMs, ASR (STT and TTS), RAG-QA, Evaluation of LLMs, etc. (that can be applied in our product)
-- Develops expertise with typical ML tooling such as Pandas, ML frameworks (Pytorch, Scikit-Learn), Excel (Pivot tables), Visualization libraries, Experiment monitoring (Weights & Biases), GitHub
-- Learns to work efficiently with tooling: Unix, VSCode, Google office suite, Calendar, Slack
-- Ability to work in a fast-paced startup environment
-- Eagerness to learn, and apply the latest research/work happening in the domain in the solution
-Requirements:
-- Good at AI/ML fundamentals
-- Good at LLM fundamentals like RAG-QA, Prompt Engineering, Evaluations, Vector Stores, Retrievals and Chunking, Fine-tuning, Synthetic data generation, model deployment, etc.
-- Experience with GenAI tools (but not limited to) like LangChain, LlamaIndex, LlamaParse, Langfuse, FAISS, Chroma, vLLM, OpenAI toolkits and SDK, etc.
-- Familiarity with OpenAI models and tools, Open-source LLM models like gpt-oss, Llama, Gemma, Mistral, Wave2Vec2, Bhashini's or AI4Bharat's language translation model, etc.
-- Familiarity with Docker, AWS, GCP is a plus
-- Strong Python coding and debugging skills, hands-on experience with some of the Data Science toolkits like Pandas, Numpy, Matplotlib/Seaborn, etc. and preferably at least one Deep Learning Framework among Pytorch (preferably), Keras, TensorFlow, etc.
-- Should have completed coursework in Probability, Linear Algebra, Calculus and preferably has some exposure to AI / Machine Learning.
-- Highly preferred to have demonstrated experience of working in the field via an internship or project. Do provide links to some of your open-source projects.
-- Prior exposure to Linux/Unix is expected before joining for the internship.
-"""
+        job_post: Optional[JobPost] = JobPost.query.get(application.job_id)
+        if not job_post:
+            return {"success": False, "error": "Related job post not found", "status": 404}
+
+        # 2) Fetch resume bytes
+        resume_bytes = self._fetch_file_bytes(application.resume_file_url)
+        if not resume_bytes:
+            return {"success": False, "error": "Failed to fetch resume file bytes", "status": 400}
+
+        # 3) Extract text and analyze
+        resume_text = self.extract_text_from_pdf(resume_bytes)
+        if not resume_text:
+            return {"success": False, "error": "Failed to extract text from resume PDF", "status": 400}
+
+        job_description = job_post.description or ""
+        started_at = datetime.now(timezone.utc)
+        analysis_result = self.analyze_resume(resume_text, job_description)
+        finished_at = datetime.now(timezone.utc)
+        processing_time_ms = int((finished_at - started_at).total_seconds() * 1000)
+
+        # 4) Build structured JSON as requested schema
+        now_iso = finished_at.replace(microsecond=0).isoformat().replace("+00:00", "Z")
+        ai_assessment_summary = None
+        if isinstance(analysis_result.get("analysis"), dict):
+            # Place the whole dict as a compact string summary
+            try:
+                ai_assessment_summary = json.dumps(analysis_result["analysis"], ensure_ascii=False)
+            except Exception:
+                ai_assessment_summary = str(analysis_result["analysis"])
+        else:
+            ai_assessment_summary = str(analysis_result.get("analysis"))
+
+        structured_output: Dict[str, Any] = {
+            "parsing_audit": {
+                "model_version": "mistralai/Mixtral-8x7B-Instruct-v0.1",
+                "parsing_status": "Success" if analysis_result.get("success") else "Failed",
+                "parsed_at": now_iso,
+                "error_log": None if analysis_result.get("success") else analysis_result.get("analysis", {}),
+                "processing_time_ms": processing_time_ms,
+            },
+            "extraction_summary": {
+                "total_experience_years": None,
+                "latest_role": None,
+                "latest_company": None,
+                "is_prefill_successful": bool(analysis_result.get("success")),
+                "red_flags": [],
+                "ai_tags": [],
+            },
+            "structured_data": {
+                "contact_info": {
+                    "linkedin_url": None,
+                    "portfolio_url": None,
+                },
+                "skills": [],
+                "education_history": [],
+                "work_experience": [],
+            },
+            "ai_assessment": {
+                "ai_summary": ai_assessment_summary,
+                "overall_fit_score": None,
+                "match_breakdown": {
+                    "experience_relevance_score": None,
+                    "skills_overlap_score": None,
+                    "education_level_score": None,
+                    "total_calculated_score": None,
+                },
+            },
+        }
+
+        # 5) Upsert ResumeParsingData
+        parsing_row: Optional[ResumeParsingData] = ResumeParsingData.query.filter_by(application_id=application.id).first()
+        if parsing_row is None:
+            parsing_row = ResumeParsingData(
+                application_id=application.id,
+                raw_text=resume_text,
+                ai_output_structured=structured_output,
+            )
+            db.session.add(parsing_row)
+        else:
+            parsing_row.raw_text = resume_text
+            parsing_row.ai_output_structured = structured_output
+
+        db.session.commit()
+
+        return {
+            "success": True,
+            "application_id": str(application.id),
+            "job_id": str(application.job_id),
+            "ai_output_structured": structured_output,
+        }
+
