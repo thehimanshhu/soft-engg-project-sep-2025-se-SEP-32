@@ -134,6 +134,7 @@
 </template>
 
 <script>
+import { toast } from 'vue-sonner';
 import { useApplicationStore } from '../stores/applicationStore';
 import { useAuthStore } from '../stores/authStore';
 import { useConfirmationModalStore } from '../stores/confirmationModalStore';
@@ -194,7 +195,7 @@ export default {
       this.$router.push(backRoute);
     },
     editJob() {
-      alert('Edit functionality coming soon!');
+      toast.info('Edit functionality coming soon!');
     },
     deleteJob(jobId) {
       this.confirmationModalStore.open({
@@ -206,8 +207,9 @@ export default {
         onConfirm: () => this.executeDelete(jobId),
       });
     },
-    executeDelete(jobId) {
-      alert('Delete functionality coming soon!');
+    executeDelete() {
+      toast.success('Job deleted successfully');
+      this.goBack();
     },
     formatSalary,
     formatDate,

@@ -79,7 +79,7 @@
         <button
           type="submit"
           :disabled="loading"
-          class="btn-primary w-full h-12 flex items-center justify-center text-base font-medium"
+          class="btn-primary w-full flex items-center justify-center text-base font-medium"
         >
           <svg
             v-if="loading"
@@ -126,7 +126,7 @@
       <button
         @click="loginWithGoogle"
         :disabled="googleLoading"
-        class="btn-secondary bg-white dark:bg-gray-800 w-full h-12 flex items-center justify-center space-x-3 border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+        class="btn-secondary bg-white dark:bg-gray-800 w-full flex items-center justify-center space-x-3 border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
       >
         <svg
           v-if="googleLoading"
@@ -171,9 +171,6 @@
           <span class="font-medium">Continue with Google</span>
         </template>
       </button>
-      <div v-if="errorMessage" class="mt-4 text-red-600 text-sm text-center">
-        {{ errorMessage }}
-      </div>
     </div>
   </div>
 </template>
@@ -182,6 +179,7 @@
 import { useAuthStore } from '../stores/authStore';
 import RoleSelector from '../components/RoleSelector.vue';
 import { IconEye, IconEyeOff } from '@tabler/icons-vue';
+import { toast } from 'vue-sonner';
 
 export default {
   name: 'LoginView',
@@ -194,12 +192,12 @@ export default {
       loading: false,
       googleLoading: false,
       showPassword: false,
-      errorMessage: '',
     };
   },
   methods: {
     _handleLoginSuccess(authStore) {
       authStore.setRole(this.selectedRole);
+      toast.success('Welcome back!');
 
       if (this.selectedRole === 'Support') {
         this.$router.push('/support-dashboard');
@@ -212,7 +210,7 @@ export default {
 
     loginWithGoogle() {
       if (!this.selectedRole) {
-      this.errorMessage = 'Please select a role.';
+        toast.error('Please select a role.');
         return;
       }
       this.googleLoading = true;
@@ -232,13 +230,12 @@ export default {
     },
 
     handleLogin() {
-      this.errorMessage = '';
       if (!this.email || !this.password) {
-        this.errorMessage = 'Please fill in all fields.';
+        toast.error('Please fill in all fields.');
         return;
       }
       if (!this.selectedRole) {
-        this.errorMessage = 'Please select a role.';
+        toast.error('Please select a role.');
         return;
       }
 

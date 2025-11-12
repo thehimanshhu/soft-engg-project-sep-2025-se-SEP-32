@@ -189,6 +189,7 @@
 import { useApplicationStore } from '../stores/applicationStore';
 import { useTicketStore } from '../stores/ticketStore';
 import { useConfirmationModalStore } from '../stores/confirmationModalStore';
+import { toast } from 'vue-sonner';
 import { Menu, MenuButton, MenuItems, MenuItem } from '@headlessui/vue';
 import { IconTrash } from '@tabler/icons-vue';
 
@@ -249,6 +250,7 @@ export default {
     executeWithdraw(applicationId) {
       const applicationStore = useApplicationStore();
       applicationStore.removeApplication(applicationId);
+      toast.success('Application withdrawn successfully');
     },
     submitTicket() {
       const ticketStore = useTicketStore();
@@ -260,7 +262,7 @@ export default {
       this.showTicketModal = false;
       this.ticketSubject = '';
       this.ticketDescription = '';
-      // Could show a toast here
+      toast.success('Support ticket submitted successfully!');
     },
   },
 };

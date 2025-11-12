@@ -75,6 +75,7 @@
 
 <script>
 import { useTicketStore } from '../stores/ticketStore';
+import { toast } from 'vue-sonner';
 
 export default {
   name: 'TicketDetailView',
@@ -118,7 +119,7 @@ export default {
           .filter((tag) => tag),
       };
       ticketStore.updateTicket(parseInt(this.$route.params.id), updates);
-      // Could show success message
+      toast.success('Ticket updated successfully!');
     },
   },
 };

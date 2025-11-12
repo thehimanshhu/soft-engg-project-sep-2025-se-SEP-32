@@ -131,7 +131,7 @@
           <button
             type="submit"
             :disabled="loading || !acceptTerms"
-            class="btn-primary w-full h-12 flex justify-center items-center"
+            class="btn-primary w-full flex justify-center items-center"
           >
             <template v-if="loading">
               <svg
@@ -179,7 +179,7 @@
               @click="registerWithGoogle"
               :disabled="googleLoading"
               type="button"
-              class="btn-secondary bg-white w-full h-12 flex justify-center items-center"
+              class="btn-secondary bg-white w-full flex justify-center items-center"
             >
               <template v-if="googleLoading">
                 <svg
@@ -228,19 +228,15 @@
             </button>
           </div>
         </div>
-        <div v-if="errorMessage" class="mt-4 text-red-600 text-sm text-center">
-          {{ errorMessage }}
+        </form>
         </div>
-      </form>
-    </div>
-
-    <div class="fixed bottom-4 right-4 z-20"></div>
-  </div>
-</template>
+        </div>
+        </template>
 <script>
 import { useAuthStore } from '../stores/authStore';
 import RoleSelector from '../components/RoleSelector.vue';
 import { IconEye, IconEyeOff } from '@tabler/icons-vue';
+import { toast } from 'vue-sonner';
 
 export default {
   components: { RoleSelector, IconEye, IconEyeOff },
@@ -255,7 +251,6 @@ export default {
       acceptTerms: false,
       loading: false,
       googleLoading: false,
-      errorMessage: '',
       selectedRole: '',
       showPassword: false,
       showConfirmPassword: false,
@@ -264,6 +259,7 @@ export default {
   methods: {
     _handleRegistrationSuccess(authStore) {
       authStore.setRole(this.selectedRole);
+      toast.success('Account created successfully!');
 
       if (this.selectedRole === 'Support') {
         this.$router.push('/support-dashboard');
@@ -276,7 +272,7 @@ export default {
 
     registerWithGoogle() {
       if (!this.selectedRole) {
-      this.errorMessage = 'Please select a role.';
+        toast.error('Please select a role.');
         return;
       }
       this.googleLoading = true;
@@ -298,17 +294,16 @@ export default {
     },
 
     handleRegister() {
-      this.errorMessage = '';
       if (!this.$refs.registerForm.checkValidity()) {
         return;
       }
       if (this.password !== this.confirmPassword) {
-        this.errorMessage = 'Passwords do not match.';
+        toast.error('Passwords do not match.');
         return;
-    }
-    if (!this.selectedRole) {
-    this.errorMessage = 'Please select a role.';
-      return;
+      }
+      if (!this.selectedRole) {
+        toast.error('Please select a role.');
+        return;
       }
       this.loading = true;
 

@@ -192,6 +192,7 @@ import jobsData from '@/assets/jobs.json';
 import candidates from '@/assets/candidates.json';
 import aiSummaries from '@/assets/aiSummaries.json';
 import interviews from '@/assets/interviews.json';
+import { toast } from 'vue-sonner';
 import { TabGroup, TabList, Tab, TabPanels, TabPanel } from '@headlessui/vue';
 import {
   IconFileText,
@@ -286,10 +287,10 @@ We offer competitive compensation, flexible work hours, and a supportive environ
       this.$router.push(from);
     },
     scheduleAIInterview() {
-      alert(
-        `AI Interview scheduled for ${this.aiFilter.date} at ${this.aiFilter.time} (Match ≥ ${this.aiFilter.score}%)`
-      );
-    },
+       toast.info(
+         `AI Interview scheduled for ${this.aiFilter.date} at ${this.aiFilter.time} (Match ≥ ${this.aiFilter.score}%)`
+       );
+     },
 
     // MODAL: Candidate Details
     openCandidateModal(candidate) {
@@ -330,9 +331,8 @@ We offer competitive compensation, flexible work hours, and a supportive environ
     async copyDescription() {
       try {
         await navigator.clipboard.writeText(this.jobDescription);
-        alert('Job description copied!');
+        toast.success('Job description copied!');
       } catch (error) {
-        console.error('Failed to copy text: ', error);
         const textArea = document.createElement('textarea');
         textArea.value = this.jobDescription;
         textArea.style.position = 'fixed';
@@ -341,9 +341,13 @@ We offer competitive compensation, flexible work hours, and a supportive environ
         document.body.appendChild(textArea);
         textArea.focus();
         textArea.select();
-        document.execCommand('copy');
+        try {
+          document.execCommand('copy');
+          toast.success('Job description copied!');
+        } catch (fallbackError) {
+          toast.error('Failed to copy to clipboard');
+        }
         document.body.removeChild(textArea);
-        alert('Job description copied!');
       }
     },
 

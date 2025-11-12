@@ -35,7 +35,7 @@
       <div>
         <router-link
           to="/"
-          class="btn-primary flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden h-12 px-6 text-base font-bold leading-normal tracking-[0.015em]"
+          class="btn-primary flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden px-6 text-base font-bold leading-normal tracking-[0.015em]"
         >
           <span class="truncate">Go Home</span>
         </router-link>

@@ -1,18 +1,53 @@
 <template>
   <div class="bg-background-light dark:bg-background-dark min-h-screen">
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-8">
-      <div class="text-center">
-        <h1 class="mb-2 heading-1">Complete Your Profile</h1>
-        <p class="text-gray-600 dark:text-gray-400 mb-8">
-          Upload your resume to get started.
-        </p>
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <!-- Header with Step Indicator -->
+      <div class="mb-10">
+        <!-- Step Progress Dots -->
+        <div class="flex justify-center gap-2 mb-6">
+          <div
+            v-for="step in 3"
+            :key="step"
+            class="h-2 rounded-full transition-all"
+            :class="[
+              step <= currentStep
+                ? 'bg-primary w-8'
+                : 'bg-gray-300 dark:bg-gray-600 w-6',
+            ]"
+          ></div>
+        </div>
+
+        <!-- Step Breadcrumb -->
+        <div
+          class="text-center pb-6 border-b border-gray-100 dark:border-gray-700"
+        >
+          <p class="text-sm font-medium text-gray-600 dark:text-gray-400 mb-1">
+            Step {{ currentStep }} of 3
+          </p>
+          <h1 class="heading-2">
+            <template v-if="currentStep === 1">Upload Your Resume</template>
+            <template v-else-if="currentStep === 2"
+              >Review Your Profile Details</template
+            >
+            <template v-else>Confirm Your Profile</template>
+          </h1>
+        </div>
       </div>
 
-      <div class="mb-8">
+      <!-- Step 1: Upload Resume -->
+      <div v-if="currentStep === 1" class="animate-in fade-in">
         <div
           @dragover.prevent
+          @dragenter.prevent="isDragging = true"
+          @dragleave.prevent="isDragging = false"
           @drop.prevent="onDrop"
-          class="border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg p-8 text-center hover:border-primary transition-colors"
+          :class="[
+            'border-2 border-dashed rounded-xl p-16 text-center transition-all duration-200 flex flex-col items-center justify-center',
+            isDragging
+              ? 'border-primary bg-primary/5 dark:bg-primary/10'
+              : 'border-gray-300 dark:border-gray-600 hover:border-primary',
+          ]"
+          style="min-height: calc(100vh - 300px)"
         >
           <input
             ref="fileInput"
@@ -22,53 +57,103 @@
             class="hidden"
           />
           <div v-if="!uploadedFile" class="space-y-4">
-            <DocumentAddIcon class="mx-auto h-12 w-12 text-gray-400" />
+            <IconUpload class="mx-auto h-12 w-12 text-gray-400" />
             <div>
-              <p class="text-lg font-medium text-gray-900 dark:text-white">
-                Drop your resume here, or
+              <p
+                class="text-base font-medium text-gray-900 dark:text-white mb-2"
+              >
+                Drop your resume here,
                 <button
                   @click="$refs.fileInput.click()"
-                  class="text-primary hover:text-primary/80"
+                  class="text-primary hover:text-blue-700 dark:hover:text-blue-400 transition-colors underline"
                 >
-                  browse
+                  or click to browse
                 </button>
               </p>
-              <p class="text-sm text-gray-500 dark:text-gray-400">
-                PDF files only
-              </p>
+              <div
+                class="flex items-center justify-center gap-2 text-sm text-muted"
+              >
+                <span>PDF files only • Maximum 10 MB</span>
+                <div class="group relative cursor-help">
+                  <IconInfoCircle
+                    class="w-4 h-4 text-gray-400 dark:text-gray-500"
+                  />
+                  <div
+                    class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-2 bg-gray-900 dark:bg-gray-800 text-white text-xs rounded whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"
+                  >
+                    Only PDF format is supported. File size must not exceed 10
+                    MB.
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
           <div v-else class="space-y-4">
             <IconCircleCheck class="mx-auto h-12 w-12 text-green-500" />
-            <p class="text-lg font-medium text-gray-900 dark:text-white">
-              {{ uploadedFile.name }}
-            </p>
-            <p class="text-sm text-muted">
-              {{ (uploadedFile.size / 1024 / 1024).toFixed(2) }} MB
-            </p>
+            <div>
+              <p class="text-base font-medium text-gray-900 dark:text-white">
+                {{ uploadedFile.name }}
+              </p>
+              <p class="text-sm text-muted mt-1">
+                {{ (uploadedFile.size / 1024 / 1024).toFixed(2) }} MB
+              </p>
+            </div>
+            <button
+              @click="resetFile"
+              type="button"
+              class="px-4 py-2 text-sm font-medium text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg hover:bg-red-100 dark:hover:bg-red-900/30 transition-colors"
+            >
+              Remove file
+            </button>
           </div>
         </div>
-        <div v-if="uploadedFile" class="mt-4 flex justify-center">
+        <div v-if="uploadedFile" class="mt-8 flex justify-center">
           <button
             @click="generateProfile"
             :disabled="generating"
             class="btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {{ generating ? 'Extracting...' : 'Generate Profile from Resume' }}
+            <span v-if="generating" class="flex items-center gap-2">
+              <svg
+                class="animate-spin h-5 w-5"
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+              >
+                <circle
+                  class="opacity-25"
+                  cx="12"
+                  cy="12"
+                  r="10"
+                  stroke="currentColor"
+                  stroke-width="4"
+                ></circle>
+                <path
+                  class="opacity-75"
+                  fill="currentColor"
+                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                ></path>
+              </svg>
+              Extracting...
+            </span>
+            <span v-else class="flex items-center gap-2">
+              <IconWand class="w-5 h-5" :stroke-width="1.5" />
+              Extract
+            </span>
           </button>
         </div>
       </div>
 
-      <!-- Profile Form -->
-      <div v-if="profileGenerated">
-        <h2 class="heading-3">Your Profile Details</h2>
-        <form @submit.prevent="submitProfile" class="space-y-6">
+      <!-- Step 2: Review Profile Details -->
+      <div v-if="currentStep === 2" class="animate-in fade-in">
+        <form @submit.prevent="goToStep(3)" class="space-y-6">
           <div class="grid md:grid-cols-2 gap-6">
             <div>
               <label
-                class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
-                >Full Name</label
+                class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
               >
+                Full Name
+              </label>
               <input
                 v-model="profile.name"
                 type="text"
@@ -78,9 +163,10 @@
             </div>
             <div>
               <label
-                class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
-                >Email</label
+                class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
               >
+                Email
+              </label>
               <input
                 v-model="profile.email"
                 type="email"
@@ -90,9 +176,10 @@
             </div>
             <div>
               <label
-                class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
-                >Phone</label
+                class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
               >
+                Phone
+              </label>
               <input
                 v-model="profile.phone"
                 type="tel"
@@ -102,9 +189,10 @@
             </div>
             <div>
               <label
-                class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
-                >Years of Experience</label
+                class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
               >
+                Years of Experience
+              </label>
               <input
                 v-model.number="profile.experience"
                 type="number"
@@ -116,9 +204,10 @@
           </div>
           <div>
             <label
-              class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
-              >Skills (comma-separated)</label
+              class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
             >
+              Skills (comma-separated)
+            </label>
             <input
               v-model="profile.skills"
               type="text"
@@ -128,39 +217,163 @@
           </div>
           <div>
             <label
-              class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
-              >Professional Summary</label
+              class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
             >
+              Professional Summary
+            </label>
             <textarea
               v-model="profile.summary"
-              rows="4"
+              rows="5"
               required
-              class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+              class="textarea"
             ></textarea>
           </div>
-          <div class="flex justify-center">
-            <button
-              type="submit"
-              class="px-6 py-2 bg-primary text-white rounded-full hover:bg-primary/90 transition-colors"
-            >
-              Save
+
+          <!-- Step 2 Navigation -->
+          <div class="flex justify-between gap-4 pt-8">
+            <button type="button" @click="goToStep(1)" class="btn-secondary">
+              Back
             </button>
+            <button type="submit" class="btn-primary">Continue</button>
           </div>
         </form>
+      </div>
+
+      <!-- Step 3: Confirm & Save -->
+      <div v-if="currentStep === 3" class="animate-in fade-in">
+        <div class="bg-white dark:bg-gray-800 rounded-xl p-10 space-y-8">
+          <div class="grid md:grid-cols-2 gap-8">
+            <div>
+              <p
+                class="text-sm font-medium text-gray-600 dark:text-gray-400 mb-2"
+              >
+                Full Name
+              </p>
+              <p class="text-base text-gray-900 dark:text-white">
+                {{ profile.name }}
+              </p>
+            </div>
+            <div>
+              <p
+                class="text-sm font-medium text-gray-600 dark:text-gray-400 mb-2"
+              >
+                Email
+              </p>
+              <p class="text-base text-gray-900 dark:text-white">
+                {{ profile.email }}
+              </p>
+            </div>
+            <div>
+              <p
+                class="text-sm font-medium text-gray-600 dark:text-gray-400 mb-2"
+              >
+                Phone
+              </p>
+              <p class="text-base text-gray-900 dark:text-white">
+                {{ profile.phone }}
+              </p>
+            </div>
+            <div>
+              <p
+                class="text-sm font-medium text-gray-600 dark:text-gray-400 mb-2"
+              >
+                Experience
+              </p>
+              <p class="text-base text-gray-900 dark:text-white">
+                {{ profile.experience }} years
+              </p>
+            </div>
+          </div>
+          <div>
+            <p
+              class="text-sm font-medium text-gray-600 dark:text-gray-400 mb-3"
+            >
+              Skills
+            </p>
+            <div class="flex flex-wrap gap-2">
+              <span
+                v-for="skill in profile.skills.split(',')"
+                :key="skill"
+                class="px-3 py-1.5 bg-primary/10 text-primary rounded-full text-sm font-medium"
+              >
+                {{ skill.trim() }}
+              </span>
+            </div>
+          </div>
+          <div>
+            <p
+              class="text-sm font-medium text-gray-600 dark:text-gray-400 mb-3"
+            >
+              Professional Summary
+            </p>
+            <p
+              class="text-base text-gray-900 dark:text-gray-100 leading-relaxed"
+            >
+              {{ profile.summary }}
+            </p>
+          </div>
+
+          <!-- Step 3 Navigation -->
+          <div
+            class="flex justify-between gap-4 pt-6 border-t border-gray-200 dark:border-gray-700"
+          >
+            <button type="button" @click="goToStep(2)" class="btn-secondary">
+              Back
+            </button>
+            <button
+              @click="submitProfile"
+              :disabled="saving"
+              class="btn-primary disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+            >
+              <span v-if="saving" class="flex items-center gap-2">
+                <svg
+                  class="animate-spin h-5 w-5"
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                >
+                  <circle
+                    class="opacity-25"
+                    cx="12"
+                    cy="12"
+                    r="10"
+                    stroke="currentColor"
+                    stroke-width="4"
+                  ></circle>
+                  <path
+                    class="opacity-75"
+                    fill="currentColor"
+                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                  ></path>
+                </svg>
+                Saving...
+              </span>
+              <span v-else>Complete</span>
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
 </template>
 
 <script>
-import { IconFilePlus as DocumentAddIcon, IconCircleCheck } from '@tabler/icons-vue';
+import {
+  IconUpload,
+  IconCircleCheck,
+  IconInfoCircle,
+  IconWand,
+} from '@tabler/icons-vue';
+import { toast } from 'vue-sonner';
 import { useAuthStore } from '../stores/authStore';
 
 export default {
   name: 'ProfileSetupView',
   components: {
-    DocumentAddIcon,
+    IconUpload,
     IconCircleCheck,
+    IconInfoCircle,
+    IconWand,
   },
   mounted() {
     const authStore = useAuthStore();
@@ -170,9 +383,11 @@ export default {
   },
   data() {
     return {
+      currentStep: 1,
       uploadedFile: null,
       generating: false,
-      profileGenerated: false,
+      saving: false,
+      isDragging: false,
       profile: {
         name: '',
         email: '',
@@ -185,6 +400,7 @@ export default {
   },
   methods: {
     onDrop(e) {
+      this.isDragging = false;
       const files = e.dataTransfer.files;
       if (files.length > 0) {
         this.setFile(files[0]);
@@ -197,16 +413,30 @@ export default {
       }
     },
     setFile(file) {
-      if (file.type === 'application/pdf') {
-        this.uploadedFile = file;
-      } else {
-        alert('Please upload a PDF file.');
+      const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10 MB
+
+      if (file.type !== 'application/pdf') {
+        toast.error('Please upload a PDF file.');
+        return;
       }
+
+      if (file.size > MAX_FILE_SIZE) {
+        toast.error('File size must not exceed 10 MB.');
+        return;
+      }
+
+      this.uploadedFile = file;
+      toast.success('Resume uploaded successfully!');
+    },
+    resetFile() {
+      this.uploadedFile = null;
+      this.$refs.fileInput.value = '';
     },
     generateProfile() {
       if (!this.uploadedFile) return;
 
       this.generating = true;
+      toast.info('Extracting profile from resume...');
       // Simulate AI processing
       setTimeout(() => {
         this.profile = {
@@ -218,18 +448,47 @@ export default {
           summary:
             'Experienced full-stack developer with 3 years in web technologies. Passionate about creating efficient and user-friendly applications.',
         };
-        this.profileGenerated = true;
         this.generating = false;
+        toast.success('Profile extracted successfully!');
+        this.goToStep(2);
       }, 2000);
     },
+    goToStep(step) {
+      if (step === 2 && !this.profile.name) {
+        toast.error('Please extract your profile first.');
+        return;
+      }
+      this.currentStep = step;
+    },
     submitProfile() {
+      this.saving = true;
       const authStore = useAuthStore();
-      authStore.setProfile(this.profile);
-      // Simulate saving profile
-      alert('Profile saved successfully!');
-      const redirectPath = this.$route.query.redirect || '/explore';
-      this.$router.push(redirectPath);
+
+      setTimeout(() => {
+        authStore.setProfile(this.profile);
+        this.saving = false;
+        toast.success('Profile saved successfully!');
+        const redirectPath = this.$route.query.redirect || '/explore';
+        this.$router.push(redirectPath);
+      }, 1500);
     },
   },
 };
 </script>
+
+<style scoped>
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-in {
+  animation: fadeIn 0.3s ease-in;
+}
+</style>

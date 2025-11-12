@@ -4,6 +4,9 @@
     class="fixed inset-0 bg-black z-[9999] animate-reveal"
   ></div>
 
+  <!-- Vue Sonner Toaster -->
+  <Toaster position="top-right" richColors duration="2000" />
+
   <!-- Global Confirmation Modal -->
   <ConfirmationModal
     :open="confirmationModalStore.isOpen"
@@ -106,6 +109,8 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { useRoute } from 'vue-router';
+import { Toaster } from 'vue-sonner';
+import 'vue-sonner/style.css';
 import AppHeader from './components/AppHeader.vue';
 import AppSidebar from './components/AppSidebar.vue';
 import ConfirmationModal from './components/ConfirmationModal.vue';
