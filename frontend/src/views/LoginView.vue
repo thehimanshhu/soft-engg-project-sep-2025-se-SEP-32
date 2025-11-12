@@ -171,9 +171,6 @@
           <span class="font-medium">Continue with Google</span>
         </template>
       </button>
-      <div v-if="errorMessage" class="mt-4 text-red-600 text-sm text-center">
-        {{ errorMessage }}
-      </div>
     </div>
   </div>
 </template>
@@ -182,6 +179,7 @@
 import { useAuthStore } from '../stores/authStore';
 import RoleSelector from '../components/RoleSelector.vue';
 import { IconEye, IconEyeOff } from '@tabler/icons-vue';
+import { toast } from 'vue-sonner';
 
 export default {
   name: 'LoginView',
@@ -194,12 +192,12 @@ export default {
       loading: false,
       googleLoading: false,
       showPassword: false,
-      errorMessage: '',
     };
   },
   methods: {
     _handleLoginSuccess(authStore) {
       authStore.setRole(this.selectedRole);
+      toast.success('Welcome back!');
 
       if (this.selectedRole === 'Support') {
         this.$router.push('/support-dashboard');
@@ -212,7 +210,7 @@ export default {
 
     loginWithGoogle() {
       if (!this.selectedRole) {
-      this.errorMessage = 'Please select a role.';
+        toast.error('Please select a role.');
         return;
       }
       this.googleLoading = true;
@@ -232,13 +230,12 @@ export default {
     },
 
     handleLogin() {
-      this.errorMessage = '';
       if (!this.email || !this.password) {
-        this.errorMessage = 'Please fill in all fields.';
+        toast.error('Please fill in all fields.');
         return;
       }
       if (!this.selectedRole) {
-        this.errorMessage = 'Please select a role.';
+        toast.error('Please select a role.');
         return;
       }
 

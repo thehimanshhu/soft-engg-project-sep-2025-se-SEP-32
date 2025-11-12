@@ -56,19 +56,12 @@
         @prev-page="prevPage"
         @next-page="nextPage"
       />
-
-      <!-- Toast Notification -->
-      <div
-        v-if="toast.show"
-        class="fixed bottom-4 right-4 bg-green-500 text-white px-4 py-2 rounded-lg shadow-lg z-50 transition-opacity duration-300"
-      >
-        {{ toast.message }}
-      </div>
     </div>
   </div>
 </template>
 
 <script>
+import { toast } from 'vue-sonner';
 import { useApplicationStore } from '../stores/applicationStore';
 import { useAuthStore } from '../stores/authStore';
 import { useConfirmationModalStore } from '../stores/confirmationModalStore';
@@ -92,17 +85,6 @@ export default {
       statusFilter: 'all',
       currentPage: 1,
       itemsPerPage: 7,
-      toast: {
-        show: false,
-        message: '',
-        Show(message) {
-          this.message = message;
-          this.show = true;
-          setTimeout(() => {
-            this.show = false;
-          }, 3000);
-        },
-      },
       jobs: jobsData,
     };
   },
@@ -159,7 +141,6 @@ export default {
       this.$router.push(route);
     },
 
-    // FIXED: 'job' is now USED in toast
     applyToJob(job) {
       const authStore = useAuthStore();
       if (!authStore.isLoggedIn) {
@@ -168,21 +149,18 @@ export default {
       }
       if (!authStore.hasProfile) {
         this.$router.push('/profile-setup');
-        this.toast.Show(
-          'Please complete your profile before applying for jobs.'
-        );
+        toast('Please complete your profile before applying for jobs.');
         return;
       }
       const applicationStore = useApplicationStore();
       applicationStore.addApplication(job);
-      this.toast.Show(
+      toast.success(
         `Application submitted for ${job.title} at ${job.company}!`
       );
     },
 
-    // 'job' is used in alert and confirm
     editJob(job) {
-      alert(`Edit job: ${job.title}`);
+      toast(`Edit job: ${job.title}`);
     },
 
     deleteJob(jobId) {
@@ -199,7 +177,7 @@ export default {
 
     executeDeleteJob(jobId) {
       this.jobs = this.jobs.filter((j) => j.id !== jobId);
-      this.toast.Show('Job deleted.');
+      toast.success('Job deleted.');
     },
 
     prevPage() {

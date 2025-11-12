@@ -149,6 +149,7 @@
 </template>
 
 <script>
+import { toast } from 'vue-sonner';
 import { IconSparkles } from '@tabler/icons-vue';
 import ListboxSelector from '../components/ListboxSelector.vue';
 
@@ -222,7 +223,7 @@ export default {
         !this.form.location ||
         !this.form.employmentType
       ) {
-        alert('Please fill in all required fields.');
+        toast.error('Please fill in all required fields.');
         return;
       }
 

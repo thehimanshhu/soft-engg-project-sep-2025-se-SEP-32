@@ -123,9 +123,9 @@
             class="overflow-y-auto flex-1"
             style="max-height: 500px"
           >
-            <pre
-              class="text-sm text-gray-700 dark:text-gray-300 font-sans leading-relaxed whitespace-pre-wrap"
-              >{{ description }}</pre
+            <div
+              class="text-sm text-gray-700 dark:text-gray-300 leading-relaxed whitespace-pre-wrap break-words"
+              >{{ description }}</div
             >
           </div>
 
@@ -195,34 +195,15 @@
           </div>
         </div>
 
-        <!-- Success Message -->
-        <Transition name="slide-fade">
-          <div
-            v-if="showSuccess"
-            class="fixed bottom-4 right-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg p-4 shadow-lg flex items-center gap-3"
-          >
-            <svg
-              class="w-5 h-5 text-green-600 dark:text-green-400 flex-shrink-0"
-              fill="currentColor"
-              viewBox="0 0 20 20"
-            >
-              <path
-                fill-rule="evenodd"
-                d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-                clip-rule="evenodd"
-              ></path>
-            </svg>
-            <span class="text-green-800 dark:text-green-200"
-              >Job published successfully!</span
-            >
-          </div>
-        </Transition>
+
       </template>
     </div>
   </div>
 </template>
 
 <script>
+import { toast } from 'vue-sonner';
+
 export default {
   name: 'JobDescriptionView',
   data() {
@@ -234,7 +215,6 @@ export default {
       hasError: false,
       errorMessage: '',
       copied: false,
-      showSuccess: false,
       isEditing: false,
     };
   },
@@ -337,9 +317,8 @@ export default {
       try {
         await new Promise((resolve) => setTimeout(resolve, 1500));
 
-        this.showSuccess = true;
+        toast.success('Job published successfully!');
         setTimeout(() => {
-          this.showSuccess = false;
           this.$router.push('/jobs');
         }, 1500);
       } catch (error) {
