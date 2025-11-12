@@ -263,11 +263,11 @@ export default {
       try {
         await navigator.clipboard.writeText(this.description);
         this.copied = true;
+        toast.success('Description copied!');
         setTimeout(() => {
           this.copied = false;
         }, 2000);
       } catch (error) {
-        console.error('Failed to copy to clipboard:', error);
         const textArea = document.createElement('textarea');
         textArea.value = this.description;
         textArea.style.position = 'fixed';
@@ -279,11 +279,12 @@ export default {
         try {
           document.execCommand('copy');
           this.copied = true;
+          toast.success('Description copied!');
           setTimeout(() => {
             this.copied = false;
           }, 2000);
         } catch (err) {
-          console.error('Fallback copy failed:', err);
+          toast.error('Failed to copy to clipboard');
         }
         document.body.removeChild(textArea);
       }

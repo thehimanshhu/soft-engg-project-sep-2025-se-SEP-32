@@ -132,7 +132,7 @@
 
               <!-- Delete Button -->
               <div
-                @click.stop="notificationStore.deleteNotification(notif.id)"
+                @click.stop="deleteNotification(notif.id)"
                 class="opacity-0 group-hover:opacity-100 text-gray-300 hover:text-red-600 dark:hover:text-red-400 transition-all shrink-0 mt-0.5 cursor-pointer"
               >
                 <IconX class="w-3.5 h-3.5" stroke-width="2.5" />
@@ -148,6 +148,7 @@
 <script>
 import { useNotificationStore } from '../stores/notificationStore';
 import { computed, ref } from 'vue';
+import { toast } from 'vue-sonner';
 import { IconMailbox, IconX } from '@tabler/icons-vue';
 
 export default {
@@ -244,6 +245,11 @@ export default {
       }
     };
 
+    const deleteNotification = (notifId) => {
+      notificationStore.deleteNotification(notifId);
+      toast.success('Notification deleted');
+    };
+
     return {
       notificationStore,
       activeFilter,
@@ -252,6 +258,7 @@ export default {
       groupedNotifications,
       formatTime,
       handleNotificationClick,
+      deleteNotification,
     };
   },
 };

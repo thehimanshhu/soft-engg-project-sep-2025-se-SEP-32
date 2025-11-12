@@ -490,6 +490,7 @@ import { useRouter } from 'vue-router';
 import { useAuthStore } from '../stores/authStore';
 import { useApplicationStore } from '../stores/applicationStore';
 import { useConfirmationModalStore } from '../stores/confirmationModalStore';
+import { toast } from 'vue-sonner';
 import {
   IconTrash,
   IconBriefcase,
@@ -575,6 +576,7 @@ const withdrawApplication = (applicationId) => {
 
 const executeWithdraw = (applicationId) => {
   applicationStore.removeApplication(applicationId);
+  toast.success('Application withdrawn successfully');
 };
 
 const contactHR = (application) => {

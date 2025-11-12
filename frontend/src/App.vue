@@ -5,7 +5,7 @@
   ></div>
 
   <!-- Vue Sonner Toaster -->
-  <Toaster position="top-right" richColors />
+  <Toaster position="top-right" richColors duration="2000" />
 
   <!-- Global Confirmation Modal -->
   <ConfirmationModal

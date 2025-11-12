@@ -10,10 +10,17 @@
         @click="copyDescription"
         class="btn-secondary text-sm flex items-center space-x-1 relative z-10"
       >
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-        </svg>
-        <span>Copy</span>
+        <IconCopy
+          v-if="!isCopied"
+          class="w-4 h-4 transition-all duration-200"
+          :stroke-width="1.5"
+        />
+        <IconCheck
+          v-else
+          class="w-4 h-4 transition-all duration-200"
+          :stroke-width="1.5"
+        />
+        <span>{{ isCopied ? 'Copied!' : 'Copy' }}</span>
       </button>
     </div>
     <pre
@@ -24,15 +31,30 @@
 </template>
 
 <script>
+import { IconCopy, IconCheck } from '@tabler/icons-vue';
+
 export default {
   name: 'JobDescriptionPanel',
+  components: {
+    IconCopy,
+    IconCheck,
+  },
   props: {
     jobDescription: { type: String, required: true },
   },
   emits: ['copy-description'],
+  data() {
+    return {
+      isCopied: false,
+    };
+  },
   methods: {
     copyDescription() {
       this.$emit('copy-description');
+      this.isCopied = true;
+      setTimeout(() => {
+        this.isCopied = false;
+      }, 2000);
     },
   },
 };

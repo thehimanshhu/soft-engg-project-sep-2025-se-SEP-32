@@ -287,10 +287,10 @@ We offer competitive compensation, flexible work hours, and a supportive environ
       this.$router.push(from);
     },
     scheduleAIInterview() {
-      toast(
-        `AI Interview scheduled for ${this.aiFilter.date} at ${this.aiFilter.time} (Match ≥ ${this.aiFilter.score}%)`
-      );
-    },
+       toast.info(
+         `AI Interview scheduled for ${this.aiFilter.date} at ${this.aiFilter.time} (Match ≥ ${this.aiFilter.score}%)`
+       );
+     },
 
     // MODAL: Candidate Details
     openCandidateModal(candidate) {
@@ -333,7 +333,6 @@ We offer competitive compensation, flexible work hours, and a supportive environ
         await navigator.clipboard.writeText(this.jobDescription);
         toast.success('Job description copied!');
       } catch (error) {
-        console.error('Failed to copy text: ', error);
         const textArea = document.createElement('textarea');
         textArea.value = this.jobDescription;
         textArea.style.position = 'fixed';
@@ -342,9 +341,13 @@ We offer competitive compensation, flexible work hours, and a supportive environ
         document.body.appendChild(textArea);
         textArea.focus();
         textArea.select();
-        document.execCommand('copy');
+        try {
+          document.execCommand('copy');
+          toast.success('Job description copied!');
+        } catch (fallbackError) {
+          toast.error('Failed to copy to clipboard');
+        }
         document.body.removeChild(textArea);
-        toast.success('Job description copied!');
       }
     },
 

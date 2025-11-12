@@ -149,7 +149,7 @@ export default {
       }
       if (!authStore.hasProfile) {
         this.$router.push('/profile-setup');
-        toast('Please complete your profile before applying for jobs.');
+        toast.info('Please complete your profile before applying for jobs.');
         return;
       }
       const applicationStore = useApplicationStore();
@@ -160,7 +160,7 @@ export default {
     },
 
     editJob(job) {
-      toast(`Edit job: ${job.title}`);
+      toast.info(`Edit job: ${job.title}`);
     },
 
     deleteJob(jobId) {

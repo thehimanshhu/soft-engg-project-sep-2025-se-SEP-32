@@ -38,8 +38,16 @@
       <div v-if="currentStep === 1" class="animate-in fade-in">
         <div
           @dragover.prevent
+          @dragenter.prevent="isDragging = true"
+          @dragleave.prevent="isDragging = false"
           @drop.prevent="onDrop"
-          class="border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-xl p-12 text-center hover:border-primary transition-colors"
+          :class="[
+            'border-2 border-dashed rounded-xl p-16 text-center transition-all duration-200 flex flex-col items-center justify-center',
+            isDragging
+              ? 'border-primary bg-primary/5 dark:bg-primary/10'
+              : 'border-gray-300 dark:border-gray-600 hover:border-primary',
+          ]"
+          style="min-height: calc(100vh - 300px)"
         >
           <input
             ref="fileInput"
@@ -49,20 +57,35 @@
             class="hidden"
           />
           <div v-if="!uploadedFile" class="space-y-4">
-            <DocumentAddIcon class="mx-auto h-12 w-12 text-gray-400" />
+            <IconUpload class="mx-auto h-12 w-12 text-gray-400" />
             <div>
               <p
                 class="text-base font-medium text-gray-900 dark:text-white mb-2"
               >
-                Drop your resume here, or
+                Drop your resume here,
                 <button
                   @click="$refs.fileInput.click()"
-                  class="text-primary hover:text-blue-700 dark:hover:text-blue-400 transition-colors"
+                  class="text-primary hover:text-blue-700 dark:hover:text-blue-400 transition-colors underline"
                 >
-                  browse
+                  or click to browse
                 </button>
               </p>
-              <p class="text-sm text-muted">PDF files only</p>
+              <div
+                class="flex items-center justify-center gap-2 text-sm text-muted"
+              >
+                <span>PDF files only • Maximum 10 MB</span>
+                <div class="group relative cursor-help">
+                  <IconInfoCircle
+                    class="w-4 h-4 text-gray-400 dark:text-gray-500"
+                  />
+                  <div
+                    class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-2 bg-gray-900 dark:bg-gray-800 text-white text-xs rounded whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"
+                  >
+                    Only PDF format is supported. File size must not exceed 10
+                    MB.
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
           <div v-else class="space-y-4">
@@ -78,7 +101,7 @@
             <button
               @click="resetFile"
               type="button"
-              class="text-sm text-red-500 hover:text-red-600 transition-colors"
+              class="px-4 py-2 text-sm font-medium text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg hover:bg-red-100 dark:hover:bg-red-900/30 transition-colors"
             >
               Remove file
             </button>
@@ -113,7 +136,10 @@
               </svg>
               Extracting...
             </span>
-            <span v-else>Generate Profile from Resume</span>
+            <span v-else class="flex items-center gap-2">
+              <IconWand class="w-5 h-5" :stroke-width="1.5" />
+              Extract
+            </span>
           </button>
         </div>
       </div>
@@ -322,7 +348,7 @@
                 </svg>
                 Saving...
               </span>
-              <span v-else>Save & Complete</span>
+              <span v-else>Complete</span>
             </button>
           </div>
         </div>
@@ -333,8 +359,10 @@
 
 <script>
 import {
-  IconFilePlus as DocumentAddIcon,
+  IconUpload,
   IconCircleCheck,
+  IconInfoCircle,
+  IconWand,
 } from '@tabler/icons-vue';
 import { toast } from 'vue-sonner';
 import { useAuthStore } from '../stores/authStore';
@@ -342,8 +370,10 @@ import { useAuthStore } from '../stores/authStore';
 export default {
   name: 'ProfileSetupView',
   components: {
-    DocumentAddIcon,
+    IconUpload,
     IconCircleCheck,
+    IconInfoCircle,
+    IconWand,
   },
   mounted() {
     const authStore = useAuthStore();
@@ -357,6 +387,7 @@ export default {
       uploadedFile: null,
       generating: false,
       saving: false,
+      isDragging: false,
       profile: {
         name: '',
         email: '',
@@ -369,6 +400,7 @@ export default {
   },
   methods: {
     onDrop(e) {
+      this.isDragging = false;
       const files = e.dataTransfer.files;
       if (files.length > 0) {
         this.setFile(files[0]);
@@ -381,12 +413,20 @@ export default {
       }
     },
     setFile(file) {
-      if (file.type === 'application/pdf') {
-        this.uploadedFile = file;
-        toast.success('Resume uploaded successfully!');
-      } else {
+      const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10 MB
+
+      if (file.type !== 'application/pdf') {
         toast.error('Please upload a PDF file.');
+        return;
       }
+
+      if (file.size > MAX_FILE_SIZE) {
+        toast.error('File size must not exceed 10 MB.');
+        return;
+      }
+
+      this.uploadedFile = file;
+      toast.success('Resume uploaded successfully!');
     },
     resetFile() {
       this.uploadedFile = null;
@@ -396,7 +436,7 @@ export default {
       if (!this.uploadedFile) return;
 
       this.generating = true;
-      toast('Extracting profile from resume...');
+      toast.info('Extracting profile from resume...');
       // Simulate AI processing
       setTimeout(() => {
         this.profile = {

@@ -79,7 +79,7 @@
         <button
           type="submit"
           :disabled="loading"
-          class="btn-primary w-full h-12 flex items-center justify-center text-base font-medium"
+          class="btn-primary w-full flex items-center justify-center text-base font-medium"
         >
           <svg
             v-if="loading"
@@ -126,7 +126,7 @@
       <button
         @click="loginWithGoogle"
         :disabled="googleLoading"
-        class="btn-secondary bg-white dark:bg-gray-800 w-full h-12 flex items-center justify-center space-x-3 border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+        class="btn-secondary bg-white dark:bg-gray-800 w-full flex items-center justify-center space-x-3 border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
       >
         <svg
           v-if="googleLoading"

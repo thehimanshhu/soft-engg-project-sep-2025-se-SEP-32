@@ -131,7 +131,7 @@
           <button
             type="submit"
             :disabled="loading || !acceptTerms"
-            class="btn-primary w-full h-12 flex justify-center items-center"
+            class="btn-primary w-full flex justify-center items-center"
           >
             <template v-if="loading">
               <svg
@@ -179,7 +179,7 @@
               @click="registerWithGoogle"
               :disabled="googleLoading"
               type="button"
-              class="btn-secondary bg-white w-full h-12 flex justify-center items-center"
+              class="btn-secondary bg-white w-full flex justify-center items-center"
             >
               <template v-if="googleLoading">
                 <svg

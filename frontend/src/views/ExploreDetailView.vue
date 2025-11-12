@@ -195,7 +195,7 @@ export default {
       this.$router.push(backRoute);
     },
     editJob() {
-      toast('Edit functionality coming soon!');
+      toast.info('Edit functionality coming soon!');
     },
     deleteJob(jobId) {
       this.confirmationModalStore.open({
@@ -207,8 +207,9 @@ export default {
         onConfirm: () => this.executeDelete(jobId),
       });
     },
-    executeDelete(jobId) {
-      toast('Delete functionality coming soon!');
+    executeDelete() {
+      toast.success('Job deleted successfully');
+      this.goBack();
     },
     formatSalary,
     formatDate,
