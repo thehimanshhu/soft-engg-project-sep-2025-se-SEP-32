@@ -69,7 +69,7 @@
           </button>
         </transition>
       </div>
-      <nav class="flex-1 overflow-y-auto py-0 px-2">
+      <nav class="flex-1 overflow-y-auto pt-2 px-2">
         <ul :class="['flex flex-col gap-1.5']" @click.stop>
           <li v-for="item in navItems" :key="item.key" class="relative">
             <AppTooltip v-if="collapsed" :text="item.label">
@@ -111,7 +111,47 @@
         </ul>
       </nav>
 
-      <div class="px-2 py-2" @click.stop>
+      <!-- Controls Section -->
+      <div class="py-2 px-2 mb-1">
+        <ul class="flex flex-col gap-1.5" @click.stop>
+          <!-- Notifications -->
+          <NotificationBell :collapsed="collapsed" />
+
+          <!-- Support -->
+          <!-- TODO: Add support page/modal implementation -->
+          <li class="relative">
+            <AppTooltip v-if="collapsed" text="Support">
+              <button
+                :class="[
+                  'flex items-center rounded-full gap-2.5 px-3 py-2.5 transition-colors font-display text-sm w-full',
+                  'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-gray-200/60 dark:hover:bg-neutral-800/60',
+                ]"
+              >
+                <IconHeadset
+                  class="w-5 h-5 shrink-0 ml-[1.5px]"
+                  stroke-width="1.75"
+                />
+                <span v-if="!collapsed">Support</span>
+              </button>
+            </AppTooltip>
+            <button
+              v-if="!collapsed"
+              :class="[
+                'flex items-center rounded-full gap-2.5 px-3 py-2.5 transition-colors font-display text-sm w-full',
+                'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-gray-200/60 dark:hover:bg-neutral-800/60',
+              ]"
+            >
+              <IconHeadset
+                class="w-5 h-5 shrink-0 ml-[1.5px]"
+                stroke-width="1.75"
+              />
+              <span>Support</span>
+            </button>
+          </li>
+        </ul>
+      </div>
+
+      <div class="px-2 pb-2" @click.stop>
         <Menu as="div" class="relative" portal>
           <MenuButton
             :class="[
@@ -209,8 +249,10 @@ import {
   IconDots,
   IconSearch,
   IconHome,
+  IconHeadset,
 } from '@tabler/icons-vue';
 import AppTooltip from './AppTooltip.vue';
+import NotificationBell from './NotificationBell.vue';
 
 export default {
   name: 'AppSidebar',
@@ -224,11 +266,13 @@ export default {
     IconDots,
     IconSearch,
     IconHome,
+    IconHeadset,
     Menu,
     MenuButton,
     MenuItems,
     MenuItem,
     AppTooltip,
+    NotificationBell,
   },
   props: {
     sidebarOpen: Boolean,
