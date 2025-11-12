@@ -1,0 +1,302 @@
+[
+  {
+    "id": "notif-1",
+    "type": "application",
+    "title": "Application Status Update",
+    "message": "Your application for Senior Developer has been reviewed",
+    "timestamp": "2025-11-12T10:30:00Z",
+    "read": false,
+    "actionUrl": "/home",
+    "userType": ["candidate"]
+  },
+  {
+    "id": "notif-2",
+    "type": "job",
+    "title": "New Job Match",
+    "message": "A new job matching your profile is available",
+    "timestamp": "2025-11-12T09:15:00Z",
+    "read": false,
+    "actionUrl": "/explore",
+    "userType": ["candidate"]
+  },
+  {
+    "id": "notif-3",
+    "type": "hr",
+    "title": "New Applicant",
+    "message": "5 new applications received for Frontend Developer role",
+    "timestamp": "2025-11-12T08:45:00Z",
+    "read": false,
+    "actionUrl": "/jobs",
+    "userType": ["hr"]
+  },
+  {
+    "id": "notif-4",
+    "type": "support",
+    "title": "New Support Ticket",
+    "message": "High priority support ticket from user123 requires attention",
+    "timestamp": "2025-11-12T08:00:00Z",
+    "read": false,
+    "actionUrl": "/support-dashboard",
+    "userType": ["support"]
+  },
+  {
+    "id": "notif-5",
+    "type": "message",
+    "title": "New Message",
+    "message": "You have a new message from Recruiter",
+    "timestamp": "2025-11-11T15:20:00Z",
+    "read": true,
+    "actionUrl": "/home",
+    "userType": ["candidate", "hr"]
+  },
+  {
+    "id": "notif-6",
+    "type": "interview",
+    "title": "Interview Scheduled",
+    "message": "Interview scheduled for Nov 15 at 2:00 PM",
+    "timestamp": "2025-11-11T12:10:00Z",
+    "read": true,
+    "actionUrl": "/home",
+    "userType": ["candidate"]
+  },
+  {
+    "id": "notif-7",
+    "type": "hr",
+    "title": "Job Posting Published",
+    "message": "Senior Developer job has been published successfully",
+    "timestamp": "2025-11-10T10:00:00Z",
+    "read": true,
+    "actionUrl": "/jobs",
+    "userType": ["hr"]
+  },
+  {
+    "id": "notif-8",
+    "type": "application",
+    "title": "Application Rejected",
+    "message": "Unfortunately, your application for Backend Engineer was not selected",
+    "timestamp": "2025-11-10T09:30:00Z",
+    "read": true,
+    "actionUrl": "/home",
+    "userType": ["candidate"]
+  },
+  {
+    "id": "notif-9",
+    "type": "job",
+    "title": "Job Alert: DevOps Engineer",
+    "message": "A DevOps Engineer position in your area is now available",
+    "timestamp": "2025-11-09T14:20:00Z",
+    "read": true,
+    "actionUrl": "/explore",
+    "userType": ["candidate"]
+  },
+  {
+    "id": "notif-10",
+    "type": "hr",
+    "title": "Applicant Rejection",
+    "message": "3 applicants have been rejected for Software Engineer role",
+    "timestamp": "2025-11-09T11:00:00Z",
+    "read": true,
+    "actionUrl": "/jobs",
+    "userType": ["hr"]
+  },
+  {
+    "id": "notif-11",
+    "type": "support",
+    "title": "Ticket Resolved",
+    "message": "Support ticket #2456 has been resolved",
+    "timestamp": "2025-11-08T16:45:00Z",
+    "read": true,
+    "actionUrl": "/support-dashboard",
+    "userType": ["support"]
+  },
+  {
+    "id": "notif-12",
+    "type": "message",
+    "title": "New Message from HR",
+    "message": "HR team has sent you a follow-up message",
+    "timestamp": "2025-11-08T13:15:00Z",
+    "read": true,
+    "actionUrl": "/home",
+    "userType": ["candidate"]
+  },
+  {
+    "id": "notif-13",
+    "type": "application",
+    "title": "Application Accepted",
+    "message": "Congratulations! You've advanced to the next round",
+    "timestamp": "2025-11-07T10:00:00Z",
+    "read": true,
+    "actionUrl": "/home",
+    "userType": ["candidate"]
+  },
+  {
+    "id": "notif-14",
+    "type": "interview",
+    "title": "Interview Reminder",
+    "message": "Reminder: Your interview is tomorrow at 3:00 PM",
+    "timestamp": "2025-11-07T09:30:00Z",
+    "read": false,
+    "actionUrl": "/home",
+    "userType": ["candidate"]
+  },
+  {
+    "id": "notif-15",
+    "type": "hr",
+    "title": "Interview Scheduled",
+    "message": "Interview scheduled with candidate for QA Engineer role",
+    "timestamp": "2025-11-06T15:00:00Z",
+    "read": true,
+    "actionUrl": "/jobs",
+    "userType": ["hr"]
+  },
+  {
+    "id": "notif-16",
+    "type": "job",
+    "title": "Trending Job Alert",
+    "message": "Full Stack Developer positions are trending in your region",
+    "timestamp": "2025-11-06T12:00:00Z",
+    "read": true,
+    "actionUrl": "/explore",
+    "userType": ["candidate"]
+  },
+  {
+    "id": "notif-17",
+    "type": "support",
+    "title": "New Priority Ticket",
+    "message": "Critical support issue requires immediate attention",
+    "timestamp": "2025-11-05T10:30:00Z",
+    "read": true,
+    "actionUrl": "/support-dashboard",
+    "userType": ["support"]
+  },
+  {
+    "id": "notif-18",
+    "type": "message",
+    "title": "Message from Hiring Manager",
+    "message": "The hiring manager wants to discuss next steps",
+    "timestamp": "2025-11-05T09:00:00Z",
+    "read": true,
+    "actionUrl": "/home",
+    "userType": ["candidate"]
+  },
+  {
+    "id": "notif-19",
+    "type": "application",
+    "title": "New Application Submitted",
+    "message": "You've applied for Data Scientist role",
+    "timestamp": "2025-11-04T14:30:00Z",
+    "read": true,
+    "actionUrl": "/home",
+    "userType": ["candidate"]
+  },
+  {
+    "id": "notif-20",
+    "type": "hr",
+    "title": "Bulk Applications Received",
+    "message": "20+ new applications for Product Manager role",
+    "timestamp": "2025-11-04T11:00:00Z",
+    "read": true,
+    "actionUrl": "/jobs",
+    "userType": ["hr"]
+  },
+  {
+    "id": "notif-21",
+    "type": "interview",
+    "title": "Interview Feedback",
+    "message": "Interview feedback has been posted for your review",
+    "timestamp": "2025-11-03T16:20:00Z",
+    "read": true,
+    "actionUrl": "/home",
+    "userType": ["candidate"]
+  },
+  {
+    "id": "notif-22",
+    "type": "job",
+    "title": "Saved Job Alert",
+    "message": "One of your saved jobs has new applicants",
+    "timestamp": "2025-11-03T13:45:00Z",
+    "read": true,
+    "actionUrl": "/explore",
+    "userType": ["candidate"]
+  },
+  {
+    "id": "notif-23",
+    "type": "support",
+    "title": "Ticket Response",
+    "message": "Your support ticket #2451 has received a response",
+    "timestamp": "2025-11-02T10:15:00Z",
+    "read": true,
+    "actionUrl": "/support-dashboard",
+    "userType": ["candidate", "support"]
+  },
+  {
+    "id": "notif-24",
+    "type": "message",
+    "title": "Team Chat Update",
+    "message": "You've been added to a team chat for candidates",
+    "timestamp": "2025-11-02T09:00:00Z",
+    "read": true,
+    "actionUrl": "/home",
+    "userType": ["candidate"]
+  },
+  {
+    "id": "notif-25",
+    "type": "application",
+    "title": "Application In Review",
+    "message": "Your application for AI Engineer is being reviewed",
+    "timestamp": "2025-11-01T15:30:00Z",
+    "read": true,
+    "actionUrl": "/home",
+    "userType": ["candidate"]
+  },
+  {
+    "id": "notif-26",
+    "type": "hr",
+    "title": "Candidate Profile Viewed",
+    "message": "Hiring manager has viewed 5 candidate profiles",
+    "timestamp": "2025-11-01T12:00:00Z",
+    "read": true,
+    "actionUrl": "/jobs",
+    "userType": ["hr"]
+  },
+  {
+    "id": "notif-27",
+    "type": "interview",
+    "title": "Interview Rescheduled",
+    "message": "Your interview has been rescheduled to Nov 18",
+    "timestamp": "2025-10-31T14:00:00Z",
+    "read": true,
+    "actionUrl": "/home",
+    "userType": ["candidate"]
+  },
+  {
+    "id": "notif-28",
+    "type": "job",
+    "title": "New Opportunities",
+    "message": "5 new opportunities based on your skills",
+    "timestamp": "2025-10-31T11:20:00Z",
+    "read": true,
+    "actionUrl": "/explore",
+    "userType": ["candidate"]
+  },
+  {
+    "id": "notif-29",
+    "type": "support",
+    "title": "System Maintenance",
+    "message": "Scheduled maintenance will occur on Nov 15",
+    "timestamp": "2025-10-30T10:00:00Z",
+    "read": true,
+    "actionUrl": "/support-dashboard",
+    "userType": ["support"]
+  },
+  {
+    "id": "notif-30",
+    "type": "message",
+    "title": "New Discussion Started",
+    "message": "A new discussion has been started in your application channel",
+    "timestamp": "2025-10-30T08:45:00Z",
+    "read": true,
+    "actionUrl": "/home",
+    "userType": ["candidate"]
+  }
+]

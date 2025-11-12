@@ -52,6 +52,11 @@ const routes = [
     name: 'Profile',
     component: () => import('@/views/ProfileView.vue'),
   },
+  {
+    path: '/notifications',
+    name: 'Notifications',
+    component: () => import('@/pages/NotificationsPage.vue'),
+  },
 
   {
     path: '/hr-dashboard',
@@ -123,8 +128,9 @@ router.beforeEach((to, from, next) => {
     '/profile-setup',
     '/interview',
     '/interview/results',
+    '/notifications',
   ];
-  const supportRoutes = ['/support-dashboard', '/support/tickets'];
+  const supportRoutes = ['/support-dashboard', '/support/tickets', '/notifications'];
 
   // If not logged in, only allow public routes and job details
   if (
@@ -168,10 +174,11 @@ router.beforeEach((to, from, next) => {
       }
     }
 
-    // HR can access HR dashboard, jobs page and public routes
+    // HR can access HR dashboard, jobs page, notifications and public routes
     if (authStore.role === 'hr') {
       if (
         to.path === '/hr-dashboard' ||
+        to.path === '/notifications' ||
         to.path.startsWith('/jobs/') ||
         publicRoutes.includes(to.path)
       ) {
