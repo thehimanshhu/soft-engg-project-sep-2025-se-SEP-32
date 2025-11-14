@@ -93,7 +93,7 @@ class Application(db.Model):
     status = db.Column(db.String(50), default='Applied')
     ai_score = db.Column(db.Float) 
     application_date = db.Column(db.DateTime, default=db.func.current_timestamp())
-    resume_file_url = db.Column(db.Text) 
+    resume_storage_path = db.Column(db.Text)
     job_id = db.Column(UUID(as_uuid=True), db.ForeignKey('job_post.id'), nullable=False)
     applicant_id = db.Column(UUID(as_uuid=True), db.ForeignKey('user.id'), nullable=False)
     resumeparsingdata = db.relationship('ResumeParsingData', backref='application', uselist=False)
@@ -102,7 +102,6 @@ class ResumeParsingData(db.Model):
     __tablename__ = 'resume_parsing_data'
     id = db.Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     application_id = db.Column(UUID(as_uuid=True), db.ForeignKey('application.id'), unique=True, nullable=False)
-    raw_text = db.Column(db.Text) 
     ai_output_structured = db.Column(JSON) 
     # {
     #     "parsing_audit": {
@@ -203,11 +202,29 @@ class CandidateTestResult(db.Model):
     ai_screening_data = db.Column(JSON) 
     conversation = db.Column(JSON)
 
+class SupportChatSession(db.Model):
+    __tablename__ = 'support_chat_session'
+    id = db.Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    user_id = db.Column(UUID(as_uuid=True), db.ForeignKey('user.id'), nullable=False)
+    status = db.Column(db.String(64), default='Active') 
+    created_at = db.Column(db.DateTime, default=db.func.current_timestamp())
+    messages = db.relationship('SupportChatMessage', backref='session')
+    ticket = db.relationship('SupportTicket', backref='session', uselist=False)
+    user = db.relationship('User', backref='support_sessions') 
 
+class SupportChatMessage(db.Model):
+    __tablename__ = 'support_chat_message'
+    id = db.Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    session_id = db.Column(UUID(as_uuid=True), db.ForeignKey('support_chat_session.id'), nullable=False)
+    message_text = db.Column(db.Text, nullable=False) 
+    sender = db.Column(db.String(64), nullable=False) 
+    ai_sentiment = db.Column(db.String(20)) 
+    timestamp = db.Column(db.DateTime, default=db.func.current_timestamp())
 
 class SupportTicket(db.Model):
     __tablename__ = 'support_ticket'
     id = db.Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    session_id = db.Column(UUID(as_uuid=True), db.ForeignKey('support_chat_session.id'), nullable=False)
     subject = db.Column(db.String(255))
     description = db.Column(db.Text)
     status = db.Column(db.String(50), default='Open')
