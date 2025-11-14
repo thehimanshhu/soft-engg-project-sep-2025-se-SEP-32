@@ -6,15 +6,14 @@ from werkzeug.utils import secure_filename
 import os
 import uuid
 from datetime import datetime
-from .models import db, Application, JobPost, ResumeParsingData
-from .services.resume_parser import ResumeParserService 
+from .models import db, Application, JobPost, ResumeParsingData, User
+from .services.resume_parser import ResumeParserService
 from .services.jd_generator import JDGeneratorService
-import requests
+from .storage import upload_resume_file, get_signed_resume_url
 
 @app.route('/ping')
 def ping():
     return "Pong!"
-
 
 @app.route('/test-db')
 def test_db():
@@ -23,7 +22,6 @@ def test_db():
         return "Database connection successful!"
     except Exception as e:
         return f"Database connection failed: {e}"
-
 
 
 @app.route('/api/resumes/<resume_id>/analyze', methods=['POST'])
@@ -54,70 +52,97 @@ def analyze_resume(resume_id):
 @app.route('/api/applications/<application_id>/resume', methods=['POST'])
 # @auth_required()
 def upload_resume(application_id):
-    """Upload a resume file to Supabase Storage and save its URL to Application.resume_file_url."""
+    """Upload a resume file using Supabase helper and store the generated URL on the application."""
     try:
-        # Validate application exists
         application = Application.query.get(application_id)
         if not application:
             return jsonify({"error": "Application not found"}), 404
 
-        # Validate file presence
         if 'file' not in request.files:
             return jsonify({"error": "No file part in the request"}), 400
         file = request.files['file']
         if file.filename == '':
             return jsonify({"error": "No selected file"}), 400
 
-        # Basic mime/extension check (accept common resume types; PDF preferred)
         filename = secure_filename(file.filename)
         ext = os.path.splitext(filename)[1].lower()
-        allowed_ext = {'.pdf'}
-        if ext not in allowed_ext:
+        if ext != '.pdf':
             return jsonify({"error": "Only PDF files are allowed"}), 400
 
-        # Supabase configuration
-        supabase_url = os.environ.get("SUPABASE_URL")
-        supabase_key = os.environ.get("SUPABASE_SERVICE_ROLE_KEY") or os.environ.get("SUPABASE_ANON_KEY")
-        bucket = os.environ.get("SUPABASE_BUCKET", "resumes")
-        if not supabase_url or not supabase_key:
-            return jsonify({"error": "Supabase configuration missing (SUPABASE_URL/SUPABASE_SERVICE_ROLE_KEY)"}), 500
+        upload_result = upload_resume_file(
+            applicant_id=application.applicant_id,
+            file_data=file.read(),
+            file_name=filename
+        )
+        if not upload_result.get("success"):
+            return jsonify({"error": "Upload to Supabase failed", "details": upload_result.get("error")}), 502
 
-        # Prepare upload path
-        object_path = f"applications/{application_id}/{uuid.uuid4()}{ext}"
-        upload_url = f"{supabase_url}/storage/v1/object/{bucket}/{object_path}"
+        storage_path = upload_result["storage_path"]
+        signed_url = get_signed_resume_url(storage_path, expiry_seconds=24 * 60 * 60)
+        if not signed_url:
+            return jsonify({"error": "Failed to generate resume URL"}), 502
 
-        # Upload via REST
-        headers = {
-            "Authorization": f"Bearer {supabase_key}",
-            "apikey": supabase_key,
-            "x-upsert": "true",
-            "Content-Type": "application/pdf"
-        }
-        file_bytes = file.read()
-        resp = requests.post(upload_url, headers=headers, data=file_bytes, timeout=60)
-        if resp.status_code not in (200, 201):
-            try:
-                err_json = resp.json()
-            except Exception:
-                err_json = {"message": resp.text}
-            return jsonify({"error": "Upload to Supabase failed", "details": err_json}), 502
-
-        # Build public URL (requires bucket to be public). If private, switch to signed URL flow.
-        public_url = f"{supabase_url}/storage/v1/object/public/{bucket}/{object_path}"
-
-        # Persist URL on the application
-        application.resume_file_url = public_url
+        application.resume_storage_path = storage_path
         db.session.commit()
 
         return jsonify({
             "message": "Resume uploaded successfully",
             "application_id": str(application.id),
-            "resume_file_url": public_url
+            "resume_file_url": signed_url
         }), 201
 
     except Exception as e:
         db.session.rollback()
         return jsonify({"error": f"Failed to upload resume: {str(e)}"}), 500
+
+
+@app.route('/api/applications', methods=['POST'])
+# @auth_required()
+def create_application():
+    """Create a new application. Used for testing upload_resume and analyze_resume routes."""
+    try:
+        data = request.get_json() or {}
+        
+        # Validate required fields
+        if 'job_id' not in data:
+            return jsonify({"error": "job_id is required"}), 400
+        if 'applicant_id' not in data:
+            return jsonify({"error": "applicant_id is required"}), 400
+        
+        job_id = data['job_id']
+        applicant_id = data['applicant_id']
+        
+        # Validate that job_post exists
+        job_post = JobPost.query.get(job_id)
+        if not job_post:
+            return jsonify({"error": "Job post not found"}), 404
+        
+        # Validate that user exists
+        user = User.query.get(applicant_id)
+        if not user:
+            return jsonify({"error": "User not found"}), 404
+        
+        # Create application
+        application = Application(
+            job_id=job_id,
+            applicant_id=applicant_id,
+            status=data.get('status', 'Applied')
+        )
+        
+        db.session.add(application)
+        db.session.commit()
+        
+        return jsonify({
+            "message": "Application created successfully",
+            "application_id": str(application.id),
+            "job_id": str(application.job_id),
+            "applicant_id": str(application.applicant_id),
+            "status": application.status
+        }), 201
+        
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({"error": f"Failed to create application: {str(e)}"}), 500
 
 
 @app.route('/api/job-descriptions/generate', methods=['POST'])
