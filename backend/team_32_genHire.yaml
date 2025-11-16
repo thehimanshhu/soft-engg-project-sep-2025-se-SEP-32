@@ -1289,6 +1289,19 @@ paths:
         description: Interview session ID
         required: true
         schema: {}
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Candidate's audio file (.webm)
       responses:
         "200":
           description: Audio processed successfully
