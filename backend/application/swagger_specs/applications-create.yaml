@@ -1,0 +1,75 @@
+tags:
+  - Applications
+summary: Create a new job application
+parameters:
+  - in: body
+    name: body
+    required: true
+    schema:
+      type: object
+      required:
+        - job_id
+        - applicant_id
+      properties:
+        job_id:
+          type: string
+          example: "123e4567-e89b-12d3-a456-426614174001"
+        applicant_id:
+          type: string
+          example: "123e4567-e89b-12d3-a456-426614174002"
+        status:
+          type: string
+          example: "Applied"
+responses:
+  201:
+    description: Application created successfully
+    schema:
+      type: object
+      properties:
+        message:
+          type: string
+          example: "Application created successfully"
+        application_id:
+          type: string
+          example: "123e4567-e89b-12d3-a456-426614174000"
+        job_id:
+          type: string
+          example: "123e4567-e89b-12d3-a456-426614174001"
+        applicant_id:
+          type: string
+          example: "123e4567-e89b-12d3-a456-426614174002"
+        status:
+          type: string
+          example: "Applied"
+  400:
+    description: Missing required fields
+    schema:
+      type: object
+      properties:
+        error:
+          type: string
+          example: "job_id is required, applicant_id is required"
+  401:
+    description: Unauthorized - Authentication required
+    schema:
+      type: object
+      properties:
+        error:
+          type: string
+          example: "Invalid or missing token"
+  404:
+    description: Job post or user not found
+    schema:
+      type: object
+      properties:
+        error:
+          type: string
+          example: "Job post not found"
+  500:
+    description: Internal server error
+    schema:
+      type: object
+      properties:
+        error:
+          type: string
+          example: "Failed to create application"

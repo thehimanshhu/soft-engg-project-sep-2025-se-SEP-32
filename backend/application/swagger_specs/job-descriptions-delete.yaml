@@ -1,0 +1,60 @@
+tags:
+  - Job Descriptions
+summary: Delete a job description
+description: |
+  Deletes a job description by its ID. Only the creator (HR manager) of the job post can delete it.
+  This is permanent and cannot be undone.
+
+parameters:
+  - name: job_description_id
+    in: path
+    required: true
+    type: string
+    description: Unique identifier of the job description
+    example: "123e4567-e89b-12d3-a456-426614174001"
+
+responses:
+  200:
+    description: Job description deleted successfully
+    schema:
+      type: object
+      properties:
+        message:
+          type: string
+          example: 'Job description "Senior Software Engineer" deleted successfully'
+
+  401:
+    description: Unauthorized - Authentication required
+    schema:
+      type: object
+      properties:
+        error:
+          type: string
+          example: "Access denied due to invalid or missing credentials."
+
+  403:
+    description: Forbidden - User is not the creator
+    schema:
+      type: object
+      properties:
+        error:
+          type: string
+          example: "Permission denied. You can only delete your own job posts."
+
+  404:
+    description: Job description not found
+    schema:
+      type: object
+      properties:
+        error:
+          type: string
+          example: "Job post not found"
+
+  500:
+    description: Internal server error
+    schema:
+      type: object
+      properties:
+        error:
+          type: string
+          example: "Failed to delete job description"

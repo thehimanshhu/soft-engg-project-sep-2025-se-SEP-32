@@ -30,9 +30,9 @@ class ResumeParserService:
         self.va_headers = {"Authorization": f"Basic {self.va_api_key}"}
 
         # Initialize Gemini API key
-        self.api_key = os.environ.get("GEMINI_API_KEY")
+        self.api_key = os.environ.get("GOOGLE_API_KEY")
         if not self.api_key:
-            raise ValueError("GEMINI_API_KEY not found in environment variables.")
+            raise ValueError("GOOGLE_API_KEY not found in environment variables.")
         
         try:
             # Try to initialize with gemini-2.5-flash-lite first, fallback to gemini-2.5-flash
