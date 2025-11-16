@@ -24,13 +24,13 @@ def test_db():
         return f"Database connection failed: {e}"
 
 
-@app.route('/api/resumes/<resume_id>/analyze', methods=['POST'])
+@app.route('/api/resumes/<application_id>/analyze', methods=['POST'])
 # @auth_required()
-def analyze_resume(resume_id):
+def analyze_resume(application_id):
     """Analyze a uploaded resume using AI."""
     try:
         service = ResumeParserService()
-        result = service.process_application(resume_id)
+        result = service.process_application(application_id)
 
         if not result.get("success"):
             status = result.get("status", 400)
