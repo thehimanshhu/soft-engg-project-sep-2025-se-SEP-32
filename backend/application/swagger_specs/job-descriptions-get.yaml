@@ -1,0 +1,105 @@
+tags:
+  - Job Descriptions
+summary: Get a specific job description
+description: |
+  Retrieves detailed information about a job description using its ID.
+  Returns all metadata including AI-generated structured job description.
+
+parameters:
+  - name: job_description_id
+    in: path
+    required: true
+    type: string
+    description: Unique identifier of the job description
+    example: "123e4567-e89b-12d3-a456-426614174001"
+
+responses:
+  200:
+    description: Successfully retrieved job description
+    schema:
+      type: object
+      properties:
+        job_description:
+          type: object
+          properties:
+            id:
+              type: string
+              example: "123e4567-e89b-12d3-a456-426614174001"
+            title:
+              type: string
+              example: "Senior Software Engineer"
+            description:
+              type: string
+              example: "We are looking for an experienced software engineer to join our team."
+            department:
+              type: string
+              example: "Engineering"
+            location:
+              type: string
+              example: "San Francisco, CA"
+            employment_type:
+              type: string
+              example: "Full-time"
+            experience_years:
+              type: string
+              example: "5-7 years"
+            salary_range:
+              type: string
+              example: "$120,000 - $150,000"
+            education_level:
+              type: string
+              example: "Bachelor's degree in Computer Science"
+            responsibilities:
+              type: string
+              example: "Lead development of new features"
+            required_skills:
+              type: string
+              example: "Python, Flask, PostgreSQL"
+            company_overview:
+              type: string
+              example: "Our company is a leading technology firm..."
+            benefits:
+              type: string
+              example: "Health insurance, 401k, remote work"
+            keywords:
+              type: string
+              example: "python, flask, backend"
+            generated_jd:
+              type: object
+              description: AI-generated structured job description
+            status:
+              type: string
+              example: "Published"
+            created_at:
+              type: string
+              example: "2025-01-15T10:30:00"
+            hr_manager_id:
+              type: string
+              example: "123e4567-e89b-12d3-a456-426614174002"
+
+  401:
+    description: Unauthorized
+    schema:
+      type: object
+      properties:
+        error:
+          type: string
+          example: "Access denied due to invalid or missing credentials."
+
+  404:
+    description: Job description not found
+    schema:
+      type: object
+      properties:
+        error:
+          type: string
+          example: "Job post not found"
+
+  500:
+    description: Internal server error
+    schema:
+      type: object
+      properties:
+        error:
+          type: string
+          example: "Failed to retrieve job description"

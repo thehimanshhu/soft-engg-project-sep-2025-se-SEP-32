@@ -7,9 +7,11 @@ from langchain_google_genai import ChatGoogleGenerativeAI
 import os
 from flask import current_app   as app
 from dotenv import load_dotenv
+from flasgger import swag_from
 load_dotenv()
 @app.route("/support/ticket/create", methods=["POST"])
 @auth_required("token")
+@swag_from("../swagger_specs/support-post.yaml")
 def create_support_ticket():
     try:
         data = request.json or {}
@@ -105,6 +107,7 @@ def create_support_ticket():
     
 @app.route("/support/tickets", methods=["GET"])
 @auth_required("token")
+@swag_from("../swagger_specs/support-get.yaml")
 def fetch_support_tickets():
     try:
     

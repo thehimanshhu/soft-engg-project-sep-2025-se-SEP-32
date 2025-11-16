@@ -1,0 +1,52 @@
+tags:
+  - Support
+summary: Create a new support ticket
+description: Creates a new support ticket. Requires a valid Authentication-Token.
+security:
+  - tokenAuth: []
+
+parameters:
+  - in: body
+    name: body
+    required: true
+    schema:
+      type: object
+      required:
+        - subject
+        - description
+      properties:
+        subject:
+          type: string
+          example: "Unable to access dashboard"
+        description:
+          type: string
+          example: "I am getting a 403 error while accessing the dashboard."
+
+responses:
+  200:
+    description: Ticket created successfully
+    schema:
+      type: object
+      properties:
+        ticket_id:
+          type: string
+          example: "TCK-00123"
+        subject:
+          type: string
+        description:
+          type: string
+        ai_category:
+          type: string
+          example: "Access Issue"
+        ai_priority:
+          type: integer
+          example: 2
+        session_id:
+          type: string
+          example: "abcd1234"
+  
+  400:
+    description: Missing required fields
+  
+  500:
+    description: Server error or LLM failure

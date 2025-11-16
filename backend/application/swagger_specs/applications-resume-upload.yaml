@@ -1,0 +1,76 @@
+tags:
+  - Applications
+  - Resume Upload
+summary: Upload a resume (PDF) for an application
+parameters:
+  - name: application_id
+    in: path
+    required: true
+    type: string
+    description: Unique identifier of the application
+    example: "123e4567-e89b-12d3-a456-426614174000"
+
+  - name: file
+    in: formData
+    required: true
+    type: file
+    description: Resume PDF file to upload (only PDF allowed)
+
+responses:
+  201:
+    description: Resume uploaded successfully
+    schema:
+      type: object
+      properties:
+        message:
+          type: string
+          example: "Resume uploaded successfully"
+        application_id:
+          type: string
+          example: "123e4567-e89b-12d3-a456-426614174000"
+        resume_file_url:
+          type: string
+          example: "https://supabase-storage-url.com/resumes/.../resume.pdf"
+  400:
+    description: Bad request - Missing file or invalid PDF
+    schema:
+      type: object
+      properties:
+        error:
+          type: string
+          example: "Only PDF files are allowed"
+  401:
+    description: Unauthorized - Authentication required
+    schema:
+      type: object
+      properties:
+        error:
+          type: string
+          example: "Invalid or missing token"
+  404:
+    description: Application not found
+    schema:
+      type: object
+      properties:
+        error:
+          type: string
+          example: "Application not found"
+  500:
+    description: Internal server error
+    schema:
+      type: object
+      properties:
+        error:
+          type: string
+          example: "Failed to upload resume"
+  502:
+    description: Bad gateway - Supabase upload or URL generation failed
+    schema:
+      type: object
+      properties:
+        error:
+          type: string
+          example: "Upload to Supabase failed"
+        details:
+          type: string
+          example: "Supabase client not initialized."

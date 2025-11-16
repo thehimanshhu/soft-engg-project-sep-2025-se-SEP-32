@@ -1,0 +1,186 @@
+tags:
+  - Resume Analysis
+summary: Analyze an uploaded resume using AI
+description: |
+  Analyzes a resume previously uploaded for a specific application using AI.
+  Returns structured parsed data, extracted summaries, and AI assessment scores.
+
+parameters:
+  - name: application_id
+    in: path
+    required: true
+    type: string
+    description: Unique identifier of the application
+    example: "123e4567-e89b-12d3-a456-426614174000"
+
+responses:
+  200:
+    description: Resume analyzed successfully
+    schema:
+      type: object
+      properties:
+        message:
+          type: string
+          example: "Resume analyzed successfully"
+        application_id:
+          type: string
+          example: "123e4567-e89b-12d3-a456-426614174000"
+        job_id:
+          type: string
+          example: "123e4567-e89b-12d3-a456-426614174001"
+        ai_output_structured:
+          type: object
+          properties:
+            parsing_audit:
+              type: object
+              properties:
+                model_version:
+                  type: string
+                  example: "gemini-2.0-Flash"
+                parsing_status:
+                  type: string
+                  example: "Success"
+                parsed_at:
+                  type: string
+                  example: "2025-11-08T10:56:56Z"
+                error_log:
+                  type: string
+                  example: null
+                processing_time_ms:
+                  type: integer
+                  example: 5300
+            extraction_summary:
+              type: object
+              properties:
+                total_experience_years:
+                  type: number
+                  example: 8.5
+                latest_role:
+                  type: string
+                  example: "Senior Software Developer"
+                latest_company:
+                  type: string
+                  example: "Tech Solutions Inc."
+                is_prefill_successful:
+                  type: boolean
+                  example: true
+                red_flags:
+                  type: array
+                  items:
+                    type: string
+                ai_tags:
+                  type: array
+                  items:
+                    type: string
+            structured_data:
+              type: object
+              properties:
+                contact_info:
+                  type: object
+                  properties:
+                    linkedin_url:
+                      type: string
+                      example: "linkedin.com/in/applicant"
+                    portfolio_url:
+                      type: string
+                      example: "github.com/applicant_dev"
+                skills:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      name:
+                        type: string
+                        example: "Python"
+                      level:
+                        type: string
+                        example: "Expert"
+                      years:
+                        type: integer
+                        example: 5
+                education_history:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      degree:
+                        type: string
+                        example: "Master of Science in CS"
+                      institution:
+                        type: string
+                        example: "IIT Madras"
+                      end_date:
+                        type: string
+                        example: "2020-05-30"
+                work_experience:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      title:
+                        type: string
+                        example: "Senior Software Developer"
+                      company:
+                        type: string
+                        example: "Tech Solutions Inc."
+                      start_date:
+                        type: string
+                        example: "2020-06-01"
+                      is_current:
+                        type: boolean
+                        example: true
+                      highlights:
+                        type: array
+                        items:
+                          type: string
+            ai_assessment:
+              type: object
+              properties:
+                ai_summary:
+                  type: string
+                  example: "Highly experienced candidate..."
+                overall_fit_score:
+                  type: number
+                  example: 0.87
+                match_breakdown:
+                  type: object
+                  properties:
+                    experience_relevance_score:
+                      type: number
+                      example: 0.85
+                    skills_overlap_score:
+                      type: number
+                      example: 0.95
+                    education_level_score:
+                      type: number
+                      example: 1.0
+                    total_calculated_score:
+                      type: number
+                      example: 0.87
+
+  400:
+    description: Invalid request or missing data
+    schema:
+      type: object
+      properties:
+        error:
+          type: string
+          example: "Resume file not uploaded for this application"
+
+  404:
+    description: Application not found
+    schema:
+      type: object
+      properties:
+        error:
+          type: string
+          example: "Application not found"
+
+  500:
+    description: Internal server error
+    schema:
+      type: object
+      properties:
+        error:
+          type: string
+          example: "Failed to analyze resume"

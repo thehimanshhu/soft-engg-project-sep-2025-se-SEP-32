@@ -46,7 +46,7 @@ sessions = {}
 @app.route("/start_session", methods=["POST"])
 @auth_required("token")
 @roles_required("applicant")
-@swag_from("swagger_specs/start_session.yml")
+@swag_from("swagger_specs/start_session.yaml")
 def start_session():
     try:
         session_id = str(uuid.uuid4())
@@ -65,7 +65,7 @@ def start_session():
 @app.route("/get_question/<session_id>", methods=["GET"])
 @auth_required("token")
 @roles_required("applicant")
-@swag_from("swagger_specs/get_question.yml")
+@swag_from("swagger_specs/get_question.yaml")
 def get_question(session_id):
     if session_id not in sessions:
         return jsonify({"error": "Invalid or expired session"}), 404
@@ -92,7 +92,7 @@ def get_question(session_id):
 @app.route("/submit_audio/<session_id>", methods=["POST"])
 @auth_required("token")
 @roles_required("applicant")
-@swag_from("swagger_specs/submit_audio.yml")
+@swag_from("swagger_specs/submit_audio.yaml")
 def submit_audio(session_id):
     if session_id not in sessions:
         return jsonify({"error": "Invalid or expired session"}), 404
@@ -139,15 +139,7 @@ def submit_audio(session_id):
         "transcription": candidate_text,
         "next_question": next_question
     }), 200
-from werkzeug.utils import secure_filename
-import os
-import uuid
-from datetime import datetime
-from .models import db, Application, JobPost, ResumeParsingData, User
-from .services.resume_parser import ResumeParserService
-from .services.jd_generator import JDGeneratorService
-from .services.autofillForm import AutofillFormService
-from .storage import upload_resume_file, get_signed_resume_url
+
 
 @app.route('/ping')
 @auth_required("token")
@@ -207,7 +199,7 @@ def google_callback():
         }), 200
 
 @app.route("/api/login", methods=["POST"])
-@swag_from("swagger_specs/login.yml")
+@swag_from("swagger_specs/login.yaml")
 def api_login():
     
     req = request.get_json()
@@ -234,7 +226,7 @@ def api_login():
 
 
 @app.route("/api/register", methods=["POST"])
-@swag_from("swagger_specs/register.yml")
+@swag_from("swagger_specs/register.yaml")
 def register_user():
     user_data = request.get_json()
     email = user_data.get("email")
@@ -265,6 +257,7 @@ def register_user():
         }
     }), 201
 @app.route('/api/autofill-form', methods=['POST'])
+@swag_from("swagger_specs/autofill-form.yaml")
 def autofill_form():
     """Autofill a form using AI from uploaded PDF resume."""
     try:
@@ -306,6 +299,7 @@ def autofill_form():
         return jsonify({"error": f"Failed to autofill form: {str(e)}"}), 500
 
 @app.route('/api/resumes/<application_id>/analyze', methods=['POST'])
+@swag_from("swagger_specs/resumes-analyze.yaml")
 # @auth_required()
 def analyze_resume(application_id):
     """Analyze a uploaded resume using AI."""
@@ -331,6 +325,7 @@ def analyze_resume(application_id):
 
 
 @app.route('/api/applications/<application_id>/resume', methods=['POST'])
+@swag_from("swagger_specs/applications-resume-upload.yaml")
 # @auth_required()
 def upload_resume(application_id):
     """Upload a resume file using Supabase helper and store the generated URL on the application."""
@@ -378,6 +373,7 @@ def upload_resume(application_id):
 
 
 @app.route('/api/applications', methods=['POST'])
+@swag_from("swagger_specs/applications-create.yaml")
 # @auth_required()
 def create_application():
     """Create a new application. Used for testing upload_resume and analyze_resume routes."""
@@ -427,6 +423,7 @@ def create_application():
 
 
 @app.route('/api/job-descriptions/generate', methods=['POST'])
+@swag_from("swagger_specs/job-descriptions-generate.yaml")
 # @auth_required()
 def generate_job_description():
     """Generate a job description using AI and save it to the database."""
@@ -497,6 +494,7 @@ def generate_job_description():
 
 @app.route('/api/job-descriptions', methods=['GET'])
 @auth_required()
+@swag_from("swagger_specs/job-descriptions-list.yaml")
 def list_job_descriptions():
     try:
         job_posts = JobPost.query.filter_by(status='Published')\
@@ -523,6 +521,7 @@ def list_job_descriptions():
 
 @app.route('/api/job-descriptions/<job_description_id>', methods=['GET'])
 @auth_required()
+@swag_from("swagger_specs/job-descriptions-get.yaml")
 def get_job_description(job_description_id):
     """Get a specific job description."""
     try:
@@ -559,6 +558,7 @@ def get_job_description(job_description_id):
 
 @app.route('/api/job-descriptions/<job_description_id>', methods=['PUT'])
 @auth_required()
+@swag_from("swagger_specs/job-descriptions-update.yaml")
 def update_job_description(job_description_id):
     """Update a job description. Allows editing all fields including regenerating the description."""
     try:
@@ -637,6 +637,7 @@ def update_job_description(job_description_id):
 
 @app.route('/api/job-descriptions/<job_description_id>', methods=['DELETE'])
 @auth_required()
+@swag_from("swagger_specs/job-descriptions-delete.yaml")
 def delete_job_description(job_description_id):
     """Delete a job description. Only the creator can delete their own job descriptions."""
     try:

@@ -1,0 +1,62 @@
+tags:
+  - Support
+summary: Fetch all support tickets (Support role required)
+description: Fetch all support tickets. Optional filter by status. Support role required.
+security:
+  - tokenAuth: []
+
+parameters:
+  - name: status
+    in: query
+    required: false
+    type: string
+    description: Filter tickets by status
+    example: "open"
+
+responses:
+  200:
+    description: List of support tickets
+    schema:
+      type: object
+      properties:
+        count:
+          type: integer
+          example: 3
+        tickets:
+          type: array
+          items:
+            type: object
+            properties:
+              ticket_id:
+                type: string
+                example: "TCK-00123"
+              subject:
+                type: string
+              description:
+                type: string
+              status:
+                type: string
+                example: "open"
+              ai_category:
+                type: string
+              ai_priority:
+                type: string
+              created_at:
+                type: string
+                example: "2025-01-15T10:30:00"
+              session:
+                type: object
+                properties:
+                  session_id:
+                    type: string
+                  user_id:
+                    type: string
+                  created_at:
+                    type: string
+                    example: "2025-01-15T09:15:00"
+
+  403:
+    description: Access denied (requires Support role)
+
+  500:
+    description: Server error
