@@ -1,0 +1,55 @@
+tags:
+  - Authentication
+summary: Register a new user
+parameters:
+  - in: body
+    name: body
+    required: true
+    schema:
+      type: object
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          example: test@example.com
+        password:
+          type: string
+          example: Test@123
+        name:
+          type: string
+          example: John Doe
+        role:
+          type: string
+          example: hr
+responses:
+  201:
+    description: Registration successful
+    schema:
+      type: object
+      properties:
+        message:
+          type: string
+          example: Registration successful
+        user:
+          type: object
+          properties:
+            id:
+              type: integer
+              example: 1
+            name:
+              type: string
+              example: John Doe
+            email:
+              type: string
+              example: test@example.com
+            roles:
+              type: array
+              items:
+                type: string
+                example: user
+  400:
+    description: Missing required fields
+  409:
+    description: User already exists

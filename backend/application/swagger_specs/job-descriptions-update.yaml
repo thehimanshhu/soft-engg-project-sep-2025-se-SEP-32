@@ -1,0 +1,177 @@
+tags:
+  - Job Descriptions
+summary: Update a job description
+description: |
+  Updates an existing job description. Only the creator (HR manager) of the job post can update it.
+  All fields are optional — only provided fields will be updated.
+  After updating, the AI-generated job description (generated_jd) is automatically regenerated.
+
+parameters:
+  - name: job_description_id
+    in: path
+    required: true
+    description: Unique identifier of the job description to update
+    type: string
+    example: "123e4567-e89b-12d3-a456-426614174001"
+
+  - in: body
+    name: body
+    required: true
+    schema:
+      type: object
+      properties:
+        title:
+          type: string
+          example: "Senior Software Engineer - Updated"
+        description:
+          type: string
+          example: "Updated job description text"
+        department:
+          type: string
+          example: "Engineering"
+        location:
+          type: string
+          example: "Remote"
+        employment_type:
+          type: string
+          example: "Full-time"
+        experience_years:
+          type: string
+          example: "5-7 years"
+        salary_range:
+          type: string
+          example: "$120,000 - $150,000"
+        education_level:
+          type: string
+          example: "Bachelor's degree in Computer Science"
+        responsibilities:
+          type: string
+          example: "Updated responsibilities"
+        required_skills:
+          type: string
+          example: "Python, Flask, PostgreSQL"
+        company_overview:
+          type: string
+          example: "Updated company overview"
+        benefits:
+          type: string
+          example: "Updated benefits"
+        keywords:
+          type: string
+          example: "python, flask, backend"
+        status:
+          type: string
+          example: "Published"
+
+responses:
+  200:
+    description: Job description updated successfully
+    schema:
+      type: object
+      properties:
+        message:
+          type: string
+          example: "Job description updated successfully"
+        job_description:
+          type: object
+          properties:
+            id:
+              type: string
+              example: "123e4567-e89b-12d3-a456-426614174001"
+            title:
+              type: string
+              example: "Senior Software Engineer - Updated"
+            description:
+              type: string
+              example: "We are looking for an experienced software engineer."
+            department:
+              type: string
+              example: "Engineering"
+            location:
+              type: string
+              example: "Remote"
+            employment_type:
+              type: string
+              example: "Full-time"
+            experience_years:
+              type: string
+              example: "5-7 years"
+            salary_range:
+              type: string
+              example: "$120,000 - $150,000"
+            education_level:
+              type: string
+              example: "Bachelor's degree in CS"
+            responsibilities:
+              type: string
+              example: "Lead development of new features"
+            required_skills:
+              type: string
+              example: "Python, Flask, PostgreSQL"
+            company_overview:
+              type: string
+              example: "Our company is a leading technology firm."
+            benefits:
+              type: string
+              example: "Health insurance, 401k"
+            keywords:
+              type: string
+              example: "python, flask, backend"
+            generated_jd:
+              type: object
+              example:
+                markdown: "# Senior Software Engineer - Updated\n\n## Role Overview\n..."
+            status:
+              type: string
+              example: "Published"
+            created_at:
+              type: string
+              example: "2025-01-15T10:30:00"
+            hr_manager_id:
+              type: string
+              example: "123e4567-e89b-12d3-a456-426614174002"
+
+  400:
+    description: Bad request - Validation error
+    schema:
+      type: object
+      properties:
+        error:
+          type: string
+          example: "Invalid input data"
+
+  401:
+    description: Unauthorized - Authentication required
+    schema:
+      type: object
+      properties:
+        error:
+          type: string
+          example: "Access denied due to invalid or missing credentials."
+
+  403:
+    description: Forbidden - Permission denied (not the creator)
+    schema:
+      type: object
+      properties:
+        error:
+          type: string
+          example: "Permission denied. You can only edit your own job posts."
+
+  404:
+    description: Job description not found
+    schema:
+      type: object
+      properties:
+        error:
+          type: string
+          example: "Job post not found"
+
+  500:
+    description: Internal server error
+    schema:
+      type: object
+      properties:
+        error:
+          type: string
+          example: "Failed to update job description"

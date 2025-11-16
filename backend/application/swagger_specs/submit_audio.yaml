@@ -1,0 +1,72 @@
+tags:
+  - Interview
+summary: Submit audio response for the current question
+parameters:
+  - in: path
+    name: session_id
+    required: true
+    schema:
+      type: string
+    description: Interview session ID
+requestBody:
+  required: true
+  content:
+    multipart/form-data:
+      schema:
+        type: object
+        required:
+          - file
+        properties:
+          file:
+            type: string
+            format: binary
+            description: Candidate's audio file (.webm)
+responses:
+  200:
+    description: Audio processed successfully
+    content:
+      application/json:
+        schema:
+          type: object
+          properties:
+            message:
+              type: string
+              example: Answer processed successfully
+            transcription:
+              type: string
+              example: I have three years of experience in Python development.
+            next_question:
+              type: boolean
+              example: true
+  400:
+    description: Missing or invalid audio file
+    content:
+      application/json:
+        schema:
+          type: object
+          properties:
+            error:
+              type: string
+              example: No audio file uploaded
+  404:
+    description: Invalid or expired session
+    content:
+      application/json:
+        schema:
+          type: object
+          properties:
+            error:
+              type: string
+              example: Invalid or expired session
+  409:
+    description: Interview already completed
+    content:
+      application/json:
+        schema:
+          type: object
+          properties:
+            error:
+              type: string
+              example: Interview already completed
+  500:
+    description: Internal server error

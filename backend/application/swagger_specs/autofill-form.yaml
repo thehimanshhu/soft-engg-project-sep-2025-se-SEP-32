@@ -1,0 +1,74 @@
+tags:
+  - Form Autofill
+summary: Autofill a form from PDF resume
+description: |
+  Extracts information from a PDF resume using AI and returns structured form data
+  that can be used to auto-fill application forms.
+
+  Extracted fields:
+  - Personal information (name, email, phone)
+  - Skills
+  - Education
+  - Years of experience
+  - Professional experience
+  - Projects
+
+parameters:
+  - name: file
+    in: formData
+    required: true
+    type: file
+    description: PDF resume file to parse (only PDF is allowed)
+
+responses:
+  200:
+    description: Form autofilled successfully
+    schema:
+      type: object
+      properties:
+        message:
+          type: string
+          example: "Form autofilled successfully"
+        form_data:
+          type: object
+          properties:
+            full_name:
+              type: string
+              example: "John Doe"
+            email_address:
+              type: string
+              example: "john.doe@example.com"
+            phone_number:
+              type: string
+              example: "+1234567890"
+            skills:
+              type: string
+              example: "Python, Flask, JavaScript, React, PostgreSQL"
+            education:
+              type: string
+              example: "Bachelor CS - 2020; Master CS - 2022"
+            years_of_experience:
+              type: string
+              example: "3.5"
+            professional_experience:
+              type: string
+              example: "Software Engineer | Tech Corp | 2021 - Present | Built APIs"
+            projects:
+              type: string
+              example: "E-Commerce Platform: Full-stack solution"
+  400:
+    description: Missing file or invalid PDF
+    schema:
+      type: object
+      properties:
+        error:
+          type: string
+          example: "Only PDF files are allowed"
+  500:
+    description: Failed to parse resume or extract data
+    schema:
+      type: object
+      properties:
+        error:
+          type: string
+          example: "VA API request failed: Connection timeout"

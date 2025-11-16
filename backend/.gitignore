@@ -7,3 +7,4 @@ env
 application/chatagent/__pycache__
 application/chatagent/token.json
 application/chatagent/credentials.json
+myenv

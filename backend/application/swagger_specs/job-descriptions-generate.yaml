@@ -1,0 +1,138 @@
+tags:
+  - Job Descriptions
+summary: Generate a job description using AI
+description: |
+  Generates a job description using AI and saves it to the database.
+  Requires 'title' and 'description' as mandatory fields.
+
+parameters:
+  - in: body
+    name: body
+    required: true
+    schema:
+      type: object
+      required:
+        - title
+        - description
+      properties:
+        title:
+          type: string
+          example: "Senior Software Engineer"
+        description:
+          type: string
+          example: "We are looking for an experienced software engineer to join our team."
+        department:
+          type: string
+          example: "Engineering"
+        location:
+          type: string
+          example: "San Francisco, CA"
+        employment_type:
+          type: string
+          example: "Full-time"
+        experience_years:
+          type: string
+          example: "5-7 years"
+        salary_range:
+          type: string
+          example: "$120,000 - $150,000"
+        education_level:
+          type: string
+          example: "Bachelor's degree in CS"
+        responsibilities:
+          type: string
+          example: "Lead development of new features, mentor juniors"
+        required_skills:
+          type: string
+          example: "Python, Flask, PostgreSQL, Docker, AWS"
+        benefits:
+          type: string
+          example: "Health insurance, 401k, flexible work hours"
+        keywords:
+          type: string
+          example: "python, flask, backend, api"
+        status:
+          type: string
+          example: "Draft"
+
+responses:
+  201:
+    description: Job description generated successfully
+    schema:
+      type: object
+      properties:
+        message:
+          type: string
+          example: "Job description generated and created successfully"
+        job_description:
+          type: object
+          properties:
+            id:
+              type: string
+              example: "123e4567-e89b-12d3-a456-426614174000"
+            title:
+              type: string
+              example: "Senior Software Engineer"
+            description:
+              type: string
+              example: "We are looking for an experienced software engineer to join our team."
+            department:
+              type: string
+              example: "Engineering"
+            location:
+              type: string
+              example: "San Francisco, CA"
+            employment_type:
+              type: string
+              example: "Full-time"
+            experience_years:
+              type: string
+              example: "5-7 years"
+            salary_range:
+              type: string
+              example: "$120,000 - $150,000"
+            education_level:
+              type: string
+              example: "Bachelor's degree in Computer Science"
+            responsibilities:
+              type: string
+              example: "Lead development, mentor developers"
+            required_skills:
+              type: string
+              example: "Python, Flask, PostgreSQL"
+            benefits:
+              type: string
+              example: "Health insurance, remote work"
+            keywords:
+              type: string
+              example: "python, flask, backend"
+            generated_jd:
+              type: object
+              description: AI-generated structured job description
+            status:
+              type: string
+              example: "Draft"
+            created_at:
+              type: string
+              example: "2025-01-15T10:30:00"
+            hr_manager_id:
+              type: string
+              example: "123e4567-e89b-12d3-a456-426614174001"
+
+  400:
+    description: Missing required fields or invalid data
+    schema:
+      type: object
+      properties:
+        error:
+          type: string
+          example: "Missing required fields: title, description"
+
+  500:
+    description: Internal server error
+    schema:
+      type: object
+      properties:
+        error:
+          type: string
+          example: "Failed to generate job description"

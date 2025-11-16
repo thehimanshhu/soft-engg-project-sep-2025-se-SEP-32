@@ -1,0 +1,79 @@
+tags:
+  - Job Descriptions
+summary: List all published job descriptions
+description: |
+  Retrieves a list of all published job descriptions.
+  Only job posts with status 'Published' are returned.
+  Results are ordered by newest first.
+
+responses:
+  200:
+    description: Successfully retrieved list of job descriptions
+    schema:
+      type: object
+      properties:
+        job_descriptions:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                example: "123e4567-e89b-12d3-a456-426614174001"
+              title:
+                type: string
+                example: "Senior Software Engineer"
+              description:
+                type: string
+                example: "We are looking for an experienced software engineer to join our team."
+              status:
+                type: string
+                example: "Published"
+              employment_type:
+                type: string
+                example: "Full-time"
+              created_at:
+                type: string
+                example: "2025-01-15T10:30:00"
+              location:
+                type: string
+                example: "San Francisco, CA"
+              salary_range:
+                type: string
+                example: "$120,000 - $150,000"
+              hr_manager_id:
+                type: string
+                example: "123e4567-e89b-12d3-a456-426614174002"
+
+    examples:
+      empty_list:
+        job_descriptions: []
+      single_job:
+        job_descriptions:
+          - id: "123e4567-e89b-12d3-a456-426614174001"
+            title: "Senior Software Engineer"
+            description: "We are looking for an experienced software engineer to join our team."
+            status: "Published"
+            employment_type: "Full-time"
+            created_at: "2025-01-15T10:30:00"
+            location: "San Francisco, CA"
+            salary_range: "$120,000 - $150,000"
+            hr_manager_id: "123e4567-e89b-12d3-a456-426614174002"
+
+  401:
+    description: Unauthorized - Authentication required
+    schema:
+      type: object
+      properties:
+        error:
+          type: string
+          example: "Access denied due to invalid or missing credentials."
+
+  500:
+    description: Internal server error
+    schema:
+      type: object
+      properties:
+        error:
+          type: string
+          example: "Failed to retrieve job descriptions"
