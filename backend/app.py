@@ -1,13 +1,10 @@
 from flask import Flask ,jsonify
 from application.models import db,User,Role
 from application.config import LocalDevelopmentConfig
-from flask_sqlalchemy import SQLAlchemy
 from flask_migrate import Migrate
 from flask_security import SQLAlchemyUserDatastore , Security
 from flask_cors import CORS
 from authlib.integrations.flask_client import OAuth
-from application.extensions import db, security
-
 from application.swagger_config import init_swagger
 
 from sqlalchemy import text
@@ -50,6 +47,7 @@ def create_app():
 app = create_app()
 
 from application.routes import *
+from application.support.routes import *
 
 if __name__ =="__main__":
    

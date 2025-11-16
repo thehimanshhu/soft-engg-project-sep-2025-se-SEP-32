@@ -1,0 +1,113 @@
+openapi: 3.0.3
+info:
+  title: Support Ticket API
+  version: 1.0.0
+servers:
+  - url: http://localhost:5000
+paths:
+  /support/ticket/create:
+    post:
+      summary: Create a new support ticket
+      security:
+        - tokenAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - subject
+                - description
+              properties:
+                subject:
+                  type: string
+                description:
+                  type: string
+      responses:
+        '200':
+          description: Ticket created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ticket_id:
+                    type: string
+                  subject:
+                    type: string
+                  description:
+                    type: string
+                  ai_category:
+                    type: string
+                  ai_priority:
+                    type: integer
+                  session_id:
+                    type: string
+        '400':
+          description: Missing required fields
+        '500':
+          description: Server error or LLM failure
+
+  /support/tickets:
+    get:
+      summary: Fetch all support tickets (Support role required)
+      security:
+        - tokenAuth: []
+      parameters:
+        - in: query
+          name: status
+          schema:
+            type: string
+          description: Filter tickets by status
+      responses:
+        '200':
+          description: List of support tickets
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  count:
+                    type: integer
+                  tickets:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        ticket_id:
+                          type: string
+                        subject:
+                          type: string
+                        description:
+                          type: string
+                        status:
+                          type: string
+                        ai_category:
+                          type: string
+                        ai_priority:
+                          type: string
+                        created_at:
+                          type: string
+                          format: date-time
+                        session:
+                          type: object
+                          properties:
+                            session_id:
+                              type: string
+                            user_id:
+                              type: string
+                            created_at:
+                              type: string
+                              format: date-time
+        '403':
+          description: Access denied (requires Support role)
+        '500':
+          description: Server error
+
+components:
+  securitySchemes:
+    tokenAuth:
+      type: apiKey
+      in: header
+      name: Authentication-Token

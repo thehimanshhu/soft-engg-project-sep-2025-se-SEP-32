@@ -15,7 +15,7 @@ def init_swagger(app):
                 "name": "Team 32",
             },
         },
-        "basePath": "127.0.0.1:5000",
+        "basePath": "/",
         "schemes": ["http"],
         "securityDefinitions": {
             "BearerAuth": {
