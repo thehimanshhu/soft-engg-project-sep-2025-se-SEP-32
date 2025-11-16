@@ -1,4 +1,4 @@
-from flask import current_app as app, url_for, session, jsonify, request, jsonify, request, send_file
+from flask import current_app as app, url_for, session, jsonify, request, send_file
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy import text
 from .models import db, User, Role
@@ -8,6 +8,13 @@ from flask_security.utils import hash_password,verify_password
 from flask_security import login_user
 from flasgger import swag_from
 from flask import current_app as app
+import os
+import uuid
+from application.ai import speech_to_text, tts
+from pydub import AudioSegment
+import asyncio
+from datetime import datetime
+from flask_security import roles_required, auth_required
 
 oauth = OAuth(app)
 google = oauth.register(
@@ -17,16 +24,6 @@ client_secret=LocalDevelopmentConfig.GOOGLE_CLIENT_SECRET,
 server_metadata_url="https://accounts.google.com/.well-known/openid-configuration",
 client_kwargs={"scope": "openid email profile"}
 )
-
-
-
-
-import os
-import uuid
-from application.ai import speech_to_text, tts
-from pydub import AudioSegment
-import asyncio
-from datetime import datetime
 
 DATA_DIR = "data"
 os.makedirs(DATA_DIR, exist_ok=True)
@@ -43,6 +40,9 @@ WELCOME_MSG = "Hello! I am Tarika H R, your AI interviewer. Let's begin your int
 sessions = {}
 
 @app.route("/start_session", methods=["POST"])
+@auth_required("token")
+@roles_required("applicant")
+@swag_from("swagger_specs/start_session.yml")
 def start_session():
     try:
         session_id = str(uuid.uuid4())
@@ -59,6 +59,9 @@ def start_session():
         return jsonify({"error": "Internal server error"}), 500
 
 @app.route("/get_question/<session_id>", methods=["GET"])
+@auth_required("token")
+@roles_required("applicant")
+@swag_from("swagger_specs/get_question.yml")
 def get_question(session_id):
     if session_id not in sessions:
         return jsonify({"error": "Invalid or expired session"}), 404
@@ -83,6 +86,9 @@ def get_question(session_id):
     return send_file(audio_file, mimetype="audio/mpeg")
 
 @app.route("/submit_audio/<session_id>", methods=["POST"])
+@auth_required("token")
+@roles_required("applicant")
+@swag_from("swagger_specs/submit_audio.yml")
 def submit_audio(session_id):
     if session_id not in sessions:
         return jsonify({"error": "Invalid or expired session"}), 404
@@ -131,6 +137,8 @@ def submit_audio(session_id):
     }), 200
 
 @app.route('/ping')
+@auth_required("token")
+@swag_from("swagger_specs/ping.yml")
 def ping():
     return "Pong!"
 

@@ -1,0 +1,37 @@
+tags:
+  - Interview
+summary: Get next interview question
+parameters:
+  - in: path
+    name: session_id
+    required: true
+    schema:
+      type: string
+    description: Interview session ID
+  - in: query
+    name: welcome
+    required: false
+    schema:
+      type: integer
+      enum: [0, 1]
+    description: If 1, returns welcome message
+responses:
+  200:
+    description: Returns the audio for the next question
+    content:
+      audio/mpeg:
+        schema:
+          type: string
+          format: binary
+  404:
+    description: Invalid or expired session
+    content:
+      application/json:
+        schema:
+          type: object
+          properties:
+            error:
+              type: string
+              example: Invalid or expired session
+  500:
+    description: Internal server error

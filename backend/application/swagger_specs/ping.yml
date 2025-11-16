@@ -1,0 +1,9 @@
+tags:
+  - Authentication
+summary: Login user with email and password
+
+responses:
+  200:
+    description:  successful
+  401:
+    description: Invalid credentials

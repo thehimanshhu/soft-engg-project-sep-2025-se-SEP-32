@@ -20,9 +20,8 @@ def init_swagger(app):
         "securityDefinitions": {
             "BearerAuth": {
                 "type": "apiKey",
-                "name": "Authorization",
+                "name": "Authentication-Token",
                 "in": "header",
-                "description": "Enter: Bearer <token>",
             }
         },
         "security": [{"BearerAuth": []}],

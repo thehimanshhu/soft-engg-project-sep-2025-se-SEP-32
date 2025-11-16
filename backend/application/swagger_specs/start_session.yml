@@ -1,0 +1,41 @@
+tags:
+  - Interview
+summary: Start a new interview session
+requestBody:
+  required: true
+  content:
+    application/json:
+      schema:
+        type: object
+        required:
+          - test_result_id
+        properties:
+          test_result_id:
+            type: string
+            format: uuid
+            example: "e4eaaaf2-d142-11e1-b3e4-080027620cdd"
+responses:
+  200:
+    description: Session created successfully
+    content:
+      application/json:
+        schema:
+          type: object
+          properties:
+            message:
+              type: string
+              example: Interview session created
+            session_id:
+              type: string
+  400:
+    description: Missing or invalid input
+    content:
+      application/json:
+        schema:
+          type: object
+          properties:
+            error:
+              type: string
+              example: test_result_id is required
+  500:
+    description: Internal server error
