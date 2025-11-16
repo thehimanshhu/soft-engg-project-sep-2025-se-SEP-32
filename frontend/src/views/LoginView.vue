@@ -148,7 +148,6 @@
 <script>
 import { useAuthStore } from '../stores/authStore';
 import { User, Briefcase, Headphones } from 'lucide-vue-next';
-import AuthService from "../Services/authService";
 
 export default {
   name: 'LoginView',
@@ -180,10 +179,14 @@ export default {
       const authStore = useAuthStore();
 
       setTimeout(() => {
-        
+        const name =
+          this.selectedRole === 'Support'
+            ? 'Support Agent'
+            : this.selectedRole === 'HR'
+            ? 'HR Manager'
+            : 'Google User';
 
-        //authStore.login({ name, email: 'user@gmail.com' });
-        AuthService.googleLogin("hr")
+        authStore.login({ name, email: 'user@gmail.com' });
         this._handleLoginSuccess(authStore);
       }, 1200);
     },
@@ -193,6 +196,7 @@ export default {
 
       this.loading = true;
       const authStore = useAuthStore();
+
       setTimeout(() => {
         authStore.login({
           name:
@@ -202,7 +206,6 @@ export default {
               ? 'HR Manager'
               : 'Applicant',
           email: this.email,
-          password: this.password
         });
 
         this._handleLoginSuccess(authStore);
