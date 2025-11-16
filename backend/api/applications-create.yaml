@@ -1,0 +1,211 @@
+openapi: 3.0.3
+info:
+  title: Application Creation API
+  description: API endpoint for creating new job applications
+  version: 1.0.0
+  contact:
+    name: API Support
+
+servers:
+  - url: http://127.0.0.1:5000
+    description: Local development server
+  - url: http://localhost:5000
+    description: Local development server (alternative)
+
+paths:
+  /api/applications:
+    post:
+      summary: Create a new application
+      description: |
+        Creates a new job application for a specific job post and applicant.
+        This endpoint is used for creating applications before uploading resumes and analyzing them.
+        
+        **Authentication Required**: This endpoint requires authentication.
+        
+        The application will be created with status 'Applied' by default if not specified.
+      operationId: createApplication
+      tags:
+        - Applications
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateApplicationRequest'
+            examples:
+              minimal:
+                summary: Minimal request (only required fields)
+                value:
+                  job_id: "123e4567-e89b-12d3-a456-426614174001"
+                  applicant_id: "123e4567-e89b-12d3-a456-426614174002"
+              with_status:
+                summary: Request with custom status
+                value:
+                  job_id: "123e4567-e89b-12d3-a456-426614174001"
+                  applicant_id: "123e4567-e89b-12d3-a456-426614174002"
+                  status: "Applied"
+      responses:
+        '201':
+          description: Application created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateApplicationResponse'
+              example:
+                message: "Application created successfully"
+                application_id: "123e4567-e89b-12d3-a456-426614174000"
+                job_id: "123e4567-e89b-12d3-a456-426614174001"
+                applicant_id: "123e4567-e89b-12d3-a456-426614174002"
+                status: "Applied"
+        '400':
+          description: Bad request - Missing required fields
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                missing_job_id:
+                  summary: Missing job_id
+                  value:
+                    error: "job_id is required"
+                missing_applicant_id:
+                  summary: Missing applicant_id
+                  value:
+                    error: "applicant_id is required"
+                missing_both:
+                  summary: Missing both required fields
+                  value:
+                    error: "job_id is required, applicant_id is required"
+        '401':
+          description: Unauthorized - Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthErrorResponse'
+              example:
+                error:
+                  status_code: 401
+                  type: "AuthenticationError"
+                  message: "Access denied due to invalid or missing credentials."
+        '404':
+          description: Not found - Job post or user not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                job_not_found:
+                  summary: Job post not found
+                  value:
+                    error: "Job post not found"
+                user_not_found:
+                  summary: User not found
+                  value:
+                    error: "User not found"
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                error: "Failed to create application: Database connection error"
+
+components:
+  schemas:
+    CreateApplicationRequest:
+      type: object
+      required:
+        - job_id
+        - applicant_id
+      properties:
+        job_id:
+          type: string
+          format: uuid
+          description: Unique identifier of the job post to apply for
+          example: "123e4567-e89b-12d3-a456-426614174001"
+        applicant_id:
+          type: string
+          format: uuid
+          description: Unique identifier of the applicant/user
+          example: "123e4567-e89b-12d3-a456-426614174002"
+        status:
+          type: string
+          description: |
+            Application status. Defaults to 'Applied' if not provided.
+            Common statuses include: Applied, Under Review, Shortlisted, Rejected, Accepted, etc.
+          example: "Applied"
+          default: "Applied"
+          maxLength: 50
+
+    CreateApplicationResponse:
+      type: object
+      properties:
+        message:
+          type: string
+          description: Success message
+          example: "Application created successfully"
+        application_id:
+          type: string
+          format: uuid
+          description: Unique identifier of the created application
+          example: "123e4567-e89b-12d3-a456-426614174000"
+        job_id:
+          type: string
+          format: uuid
+          description: Unique identifier of the job post
+          example: "123e4567-e89b-12d3-a456-426614174001"
+        applicant_id:
+          type: string
+          format: uuid
+          description: Unique identifier of the applicant
+          example: "123e4567-e89b-12d3-a456-426614174002"
+        status:
+          type: string
+          description: Current status of the application
+          example: "Applied"
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+          description: Error message
+          example: "job_id is required"
+
+    AuthErrorResponse:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            status_code:
+              type: integer
+              description: HTTP status code
+              example: 401
+            type:
+              type: string
+              description: Error type
+              example: "AuthenticationError"
+            message:
+              type: string
+              description: Error message
+              example: "Access denied due to invalid or missing credentials."
+            details:
+              type: string
+              nullable: true
+              description: Additional error details
+              example: "Token expired"
+
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: |
+        JWT token authentication.
+        Include the token in the Authorization header as: "Bearer <token>"
+        The token should be obtained from the authentication endpoint.
+
