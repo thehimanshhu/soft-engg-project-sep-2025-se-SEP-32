@@ -25,18 +25,24 @@ sessions = {}
 
 @app.route("/start_session", methods=["POST"])
 def start_session():
-    session_id = str(uuid.uuid4())
-    sessions[session_id] = {
-        "q_index": 0,
-        "conversation": []
-    }
-    return jsonify({"session_id": session_id})
-
+    try:
+        session_id = str(uuid.uuid4())
+        sessions[session_id] = {
+            "q_index": 0,
+            "conversation": []
+        }
+        return jsonify({
+                "message": "Interview session created",
+                "session_id": session_id
+            }), 200
+    except Exception as e:
+        print("START_SESSION ERROR:", e)
+        return jsonify({"error": "Internal server error"}), 500
 
 @app.route("/get_question/<session_id>", methods=["GET"])
 def get_question(session_id):
     if session_id not in sessions:
-        return jsonify({"error": "Invalid session"}), 400
+        return jsonify({"error": "Invalid or expired session"}), 404
     session = sessions[session_id]
     welcome = request.args.get("welcome", default=0, type=int)
 
@@ -45,21 +51,31 @@ def get_question(session_id):
     else:
         q_index = session["q_index"]
         if q_index >= len(QUESTIONS):
-            return jsonify({"done": True}), 200
+            return jsonify({
+                    "message": "Interview completed",
+                    "done": True
+                }), 200
         question_text = QUESTIONS[q_index]
-    audio_file = tts.generate_tts(question_text)
+    try:
+        audio_file = tts.generate_tts(question_text)
+    except Exception as e:
+        print("TTS ERROR:", e)
+        return jsonify({"error": "Failed to generate audio"}), 500
     return send_file(audio_file, mimetype="audio/mpeg")
 
 @app.route("/submit_audio/<session_id>", methods=["POST"])
 def submit_audio(session_id):
     if session_id not in sessions:
-        return jsonify({"error": "Invalid session"}), 400
+        return jsonify({"error": "Invalid or expired session"}), 404
 
     session = sessions[session_id]
 
     file = request.files.get("file")
     if not file:
-        return jsonify({"error": "No file uploaded"}), 400
+        return jsonify({"error": "No audio file uploaded"}), 400
+    
+    if file.filename == "":
+        return jsonify({"error": "Invalid file name"}), 400
 
     webm_path = f"{DATA_DIR}/{uuid.uuid4()}.webm"
     file.save(webm_path)
@@ -70,8 +86,11 @@ def submit_audio(session_id):
     wav_path = webm_path.replace(".webm", ".wav")
     audio = AudioSegment.from_file(webm_path, format="webm")
     audio.export(wav_path, format="wav")
-
-    candidate_text = speech_to_text.transcribe_audio(wav_path)
+    try:
+        candidate_text = speech_to_text.transcribe_audio(wav_path)
+    except Exception as e:
+        print("TRANSCRIBE ERROR:", e)
+        return jsonify({"error": "Failed to transcribe audio"}), 500
 
     q_index = session["q_index"]
     question_text = QUESTIONS[q_index]
@@ -87,9 +106,10 @@ def submit_audio(session_id):
     next_question = session["q_index"] < len(QUESTIONS)
 
     return jsonify({
+        "message": "Answer processed successfully",
         "transcription": candidate_text,
         "next_question": next_question
-    })
+    }), 200
 
 @app.route('/ping')
 def ping():
