@@ -1,0 +1,299 @@
+openapi: 3.0.3
+info:
+  title: Get Job Description API
+  description: API endpoint for retrieving a specific job description by ID
+  version: 1.0.0
+  contact:
+    name: API Support
+
+servers:
+  - url: http://127.0.0.1:5000
+    description: Local development server
+  - url: http://localhost:5000
+    description: Local development server (alternative)
+
+paths:
+  /api/job-descriptions/{job_description_id}:
+    get:
+      summary: Get a specific job description
+      description: |
+        Retrieves detailed information about a specific job description by its ID.
+        Returns all fields including the AI-generated job description structure.
+        
+        **Authentication Required**: This endpoint requires authentication.
+      operationId: getJobDescription
+      tags:
+        - Job Descriptions
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: job_description_id
+          in: path
+          required: true
+          description: Unique identifier of the job description
+          schema:
+            type: string
+            format: uuid
+          example: "123e4567-e89b-12d3-a456-426614174001"
+      responses:
+        '200':
+          description: Successfully retrieved job description
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GetJobDescriptionResponse'
+              example:
+                job_description:
+                  id: "123e4567-e89b-12d3-a456-426614174001"
+                  title: "Senior Software Engineer"
+                  description: "We are looking for an experienced software engineer to join our team."
+                  department: "Engineering"
+                  location: "San Francisco, CA"
+                  employment_type: "Full-time"
+                  experience_years: "5-7 years"
+                  salary_range: "$120,000 - $150,000"
+                  education_level: "Bachelor's degree in Computer Science or related field"
+                  responsibilities: "Lead development of new features, mentor junior developers, participate in code reviews"
+                  required_skills: "Python, Flask, PostgreSQL, Docker, AWS"
+                  company_overview: "Our company is a leading technology firm focused on innovation."
+                  benefits: "Health insurance, 401k, flexible work hours, remote work options"
+                  keywords: "python, flask, backend, api, microservices"
+                  generated_jd:
+                    Position:
+                      Job_Title: "Senior Software Engineer"
+                      Department: "Engineering"
+                    Role_Overview: "We are looking for an experienced software engineer to join our team."
+                    Location: "San Francisco, CA"
+                    Employment_Type: "Full-time"
+                    Experience_Required: "5-7 years"
+                    Education_Level: "Bachelor's degree in Computer Science or related field"
+                    Core_Responsibilities:
+                      - "Lead development of new features"
+                      - "Mentor junior developers"
+                      - "Participate in code reviews"
+                    Skills_Required:
+                      - "Python"
+                      - "Flask"
+                      - "PostgreSQL"
+                      - "Docker"
+                      - "AWS"
+                    Compensation_and_Benefits:
+                      Salary_Range: "$120,000 - $150,000"
+                      Benefits:
+                        - "Health insurance"
+                        - "401k"
+                        - "Flexible work hours"
+                        - "Remote work options"
+                    Company_Overview: "Our company is a leading technology firm focused on innovation."
+                    Keywords:
+                      - "python"
+                      - "flask"
+                      - "backend"
+                  status: "Published"
+                  created_at: "2025-01-15T10:30:00"
+                  hr_manager_id: "123e4567-e89b-12d3-a456-426614174002"
+        '401':
+          description: Unauthorized - Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthErrorResponse'
+              example:
+                error:
+                  status_code: 401
+                  type: "AuthenticationError"
+                  message: "Access denied due to invalid or missing credentials."
+        '404':
+          description: Job description not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                error: "Job post not found"
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                error: "Failed to retrieve job description: Database connection error"
+
+components:
+  schemas:
+    GetJobDescriptionResponse:
+      type: object
+      properties:
+        job_description:
+          $ref: '#/components/schemas/JobDescriptionDetail'
+
+    JobDescriptionDetail:
+      type: object
+      description: Complete job description with all fields
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Unique identifier of the job post
+          example: "123e4567-e89b-12d3-a456-426614174001"
+        title:
+          type: string
+          description: Job title
+          example: "Senior Software Engineer"
+        description:
+          type: string
+          description: Job description or overview
+          example: "We are looking for an experienced software engineer to join our team."
+        department:
+          type: string
+          nullable: true
+          description: Department name
+          example: "Engineering"
+        location:
+          type: string
+          nullable: true
+          description: Job location
+          example: "San Francisco, CA"
+        employment_type:
+          type: string
+          nullable: true
+          description: Type of employment (e.g., Full-time, Part-time, Contract)
+          example: "Full-time"
+        experience_years:
+          type: string
+          nullable: true
+          description: Required years of experience
+          example: "5-7 years"
+        salary_range:
+          type: string
+          nullable: true
+          description: Salary range for the position
+          example: "$120,000 - $150,000"
+        education_level:
+          type: string
+          nullable: true
+          description: Required education level
+          example: "Bachelor's degree in Computer Science or related field"
+        responsibilities:
+          type: string
+          nullable: true
+          description: Job responsibilities and duties
+          example: "Lead development of new features, mentor junior developers, participate in code reviews"
+        required_skills:
+          type: string
+          nullable: true
+          description: Required skills and technologies
+          example: "Python, Flask, PostgreSQL, Docker, AWS"
+        company_overview:
+          type: string
+          nullable: true
+          description: Company overview
+          example: "Our company is a leading technology firm focused on innovation."
+        benefits:
+          type: string
+          nullable: true
+          description: Benefits and perks
+          example: "Health insurance, 401k, flexible work hours, remote work options"
+        keywords:
+          type: string
+          nullable: true
+          description: Keywords for job search and matching
+          example: "python, flask, backend, api, microservices"
+        generated_jd:
+          type: object
+          nullable: true
+          description: |
+            AI-generated job description in structured JSON format.
+            Contains organized sections including Position, Role_Overview, Core_Responsibilities,
+            Skills_Required, Compensation_and_Benefits, Company_Overview, and Keywords.
+          additionalProperties: true
+          example:
+            Position:
+              Job_Title: "Senior Software Engineer"
+              Department: "Engineering"
+            Role_Overview: "We are looking for an experienced software engineer to join our team."
+            Location: "San Francisco, CA"
+            Employment_Type: "Full-time"
+            Experience_Required: "5-7 years"
+            Education_Level: "Bachelor's degree in Computer Science or related field"
+            Core_Responsibilities:
+              - "Lead development of new features"
+              - "Mentor junior developers"
+              - "Participate in code reviews"
+            Skills_Required:
+              - "Python"
+              - "Flask"
+              - "PostgreSQL"
+              - "Docker"
+              - "AWS"
+            Compensation_and_Benefits:
+              Salary_Range: "$120,000 - $150,000"
+              Benefits:
+                - "Health insurance"
+                - "401k"
+                - "Flexible work hours"
+                - "Remote work options"
+            Company_Overview: "Our company is a leading technology firm focused on innovation."
+            Keywords:
+              - "python"
+              - "flask"
+              - "backend"
+        status:
+          type: string
+          description: Job post status (e.g., Draft, Published, Archived)
+          example: "Published"
+        created_at:
+          type: string
+          format: date-time
+          description: Creation timestamp in ISO format
+          example: "2025-01-15T10:30:00"
+        hr_manager_id:
+          type: string
+          format: uuid
+          nullable: true
+          description: Unique identifier of the HR manager who created the job post
+          example: "123e4567-e89b-12d3-a456-426614174002"
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+          description: Error message
+          example: "Job post not found"
+
+    AuthErrorResponse:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            status_code:
+              type: integer
+              description: HTTP status code
+              example: 401
+            type:
+              type: string
+              description: Error type
+              example: "AuthenticationError"
+            message:
+              type: string
+              description: Error message
+              example: "Access denied due to invalid or missing credentials."
+            details:
+              type: string
+              nullable: true
+              description: Additional error details
+              example: "Token expired"
+
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: |
+        JWT token authentication.
+        Include the token in the Authorization header as: "Bearer <token>"
+        The token should be obtained from the authentication endpoint.
+

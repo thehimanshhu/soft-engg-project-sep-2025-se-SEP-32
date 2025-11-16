@@ -1,0 +1,195 @@
+openapi: 3.0.3
+info:
+  title: Job Descriptions List API
+  description: API endpoint for listing published job descriptions
+  version: 1.0.0
+  contact:
+    name: API Support
+
+servers:
+  - url: http://127.0.0.1:5000
+    description: Local development server
+  - url: http://localhost:5000
+    description: Local development server (alternative)
+
+paths:
+  /api/job-descriptions:
+    get:
+      summary: List all published job descriptions
+      description: |
+        Retrieves a list of all published job descriptions.
+        Only job posts with status 'Published' are returned.
+        Results are ordered by creation date in descending order (newest first).
+        
+        **Authentication Required**: This endpoint requires authentication.
+      operationId: listJobDescriptions
+      tags:
+        - Job Descriptions
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successfully retrieved list of job descriptions
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobDescriptionsListResponse'
+              example:
+                job_descriptions:
+                  - id: "123e4567-e89b-12d3-a456-426614174001"
+                    title: "Senior Software Engineer"
+                    description: "We are looking for an experienced software engineer to join our team."
+                    status: "Published"
+                    employment_type: "Full-time"
+                    created_at: "2025-01-15T10:30:00"
+                    location: "San Francisco, CA"
+                    salary_range: "$120,000 - $150,000"
+                    hr_manager_id: "123e4567-e89b-12d3-a456-426614174002"
+                  - id: "123e4567-e89b-12d3-a456-426614174003"
+                    title: "Product Manager"
+                    description: "Join our product team to drive innovation and growth."
+                    status: "Published"
+                    employment_type: "Full-time"
+                    created_at: "2025-01-14T09:15:00"
+                    location: "New York, NY"
+                    salary_range: "$130,000 - $160,000"
+                    hr_manager_id: "123e4567-e89b-12d3-a456-426614174002"
+              examples:
+                empty_list:
+                  summary: Empty list (no published jobs)
+                  value:
+                    job_descriptions: []
+                single_job:
+                  summary: Single job description
+                  value:
+                    job_descriptions:
+                      - id: "123e4567-e89b-12d3-a456-426614174001"
+                        title: "Senior Software Engineer"
+                        description: "We are looking for an experienced software engineer to join our team."
+                        status: "Published"
+                        employment_type: "Full-time"
+                        created_at: "2025-01-15T10:30:00"
+                        location: "San Francisco, CA"
+                        salary_range: "$120,000 - $150,000"
+                        hr_manager_id: "123e4567-e89b-12d3-a456-426614174002"
+        '401':
+          description: Unauthorized - Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthErrorResponse'
+              example:
+                error:
+                  status_code: 401
+                  type: "AuthenticationError"
+                  message: "Access denied due to invalid or missing credentials."
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                error: "Failed to retrieve job descriptions: Database connection error"
+
+components:
+  schemas:
+    JobDescriptionsListResponse:
+      type: object
+      properties:
+        job_descriptions:
+          type: array
+          description: List of published job descriptions, ordered by creation date (newest first)
+          items:
+            $ref: '#/components/schemas/JobDescriptionSummary'
+
+    JobDescriptionSummary:
+      type: object
+      description: Summary information about a job description (only published jobs are returned)
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Unique identifier of the job post
+          example: "123e4567-e89b-12d3-a456-426614174001"
+        title:
+          type: string
+          description: Job title
+          example: "Senior Software Engineer"
+        description:
+          type: string
+          description: Job description or overview
+          example: "We are looking for an experienced software engineer to join our team."
+        status:
+          type: string
+          description: Job post status (always 'Published' for this endpoint)
+          example: "Published"
+        employment_type:
+          type: string
+          nullable: true
+          description: Type of employment (e.g., Full-time, Part-time, Contract)
+          example: "Full-time"
+        created_at:
+          type: string
+          format: date-time
+          description: Creation timestamp in ISO format
+          example: "2025-01-15T10:30:00"
+        location:
+          type: string
+          nullable: true
+          description: Job location
+          example: "San Francisco, CA"
+        salary_range:
+          type: string
+          nullable: true
+          description: Salary range for the position
+          example: "$120,000 - $150,000"
+        hr_manager_id:
+          type: string
+          format: uuid
+          nullable: true
+          description: Unique identifier of the HR manager who created the job post
+          example: "123e4567-e89b-12d3-a456-426614174002"
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+          description: Error message
+          example: "Failed to retrieve job descriptions: Database connection error"
+
+    AuthErrorResponse:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            status_code:
+              type: integer
+              description: HTTP status code
+              example: 401
+            type:
+              type: string
+              description: Error type
+              example: "AuthenticationError"
+            message:
+              type: string
+              description: Error message
+              example: "Access denied due to invalid or missing credentials."
+            details:
+              type: string
+              nullable: true
+              description: Additional error details
+              example: "Token expired"
+
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: |
+        JWT token authentication.
+        Include the token in the Authorization header as: "Bearer <token>"
+        The token should be obtained from the authentication endpoint.
+

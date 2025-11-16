@@ -1,0 +1,197 @@
+openapi: 3.0.3
+info:
+  title: Resume Upload API
+  description: API endpoint for uploading resume files to applications
+  version: 1.0.0
+  contact:
+    name: API Support
+
+servers:
+  - url: http://127.0.0.1:5000
+    description: Local development server
+  - url: http://localhost:5000
+    description: Local development server (alternative)
+
+paths:
+  /api/applications/{application_id}/resume:
+    post:
+      summary: Upload a resume file for an application
+      description: |
+        Uploads a resume PDF file for a specific application using Supabase storage.
+        The file is securely stored and a signed URL is generated for access.
+        Only PDF files are accepted.
+        
+        **Authentication Required**: This endpoint requires authentication.
+      operationId: uploadResume
+      tags:
+        - Applications
+        - Resume Upload
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: application_id
+          in: path
+          required: true
+          description: Unique identifier of the application
+          schema:
+            type: string
+            format: uuid
+          example: "123e4567-e89b-12d3-a456-426614174000"
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Resume PDF file to upload
+            encoding:
+              file:
+                contentType: application/pdf
+      responses:
+        '201':
+          description: Resume uploaded successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResumeUploadResponse'
+              example:
+                message: "Resume uploaded successfully"
+                application_id: "123e4567-e89b-12d3-a456-426614174000"
+                resume_file_url: "https://supabase-storage-url.com/resumes/123e4567-e89b-12d3-a456-426614174002/abc123.pdf?token=..."
+        '400':
+          description: Bad request - Missing file, invalid file type, or validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                no_file:
+                  summary: No file in request
+                  value:
+                    error: "No file part in the request"
+                no_selected_file:
+                  summary: Empty filename
+                  value:
+                    error: "No selected file"
+                invalid_file_type:
+                  summary: Invalid file type (not PDF)
+                  value:
+                    error: "Only PDF files are allowed"
+        '401':
+          description: Unauthorized - Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthErrorResponse'
+              example:
+                error:
+                  status_code: 401
+                  type: "AuthenticationError"
+                  message: "Access denied due to invalid or missing credentials."
+        '404':
+          description: Application not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                error: "Application not found"
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                error: "Failed to upload resume: Database connection error"
+        '502':
+          description: Bad gateway - Supabase upload failed or URL generation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                supabase_upload_failed:
+                  summary: Supabase upload failed
+                  value:
+                    error: "Upload to Supabase failed"
+                    details: "Supabase client not initialized."
+                url_generation_failed:
+                  summary: Failed to generate signed URL
+                  value:
+                    error: "Failed to generate resume URL"
+
+components:
+  schemas:
+    ResumeUploadResponse:
+      type: object
+      properties:
+        message:
+          type: string
+          description: Success message
+          example: "Resume uploaded successfully"
+        application_id:
+          type: string
+          format: uuid
+          description: Unique identifier of the application
+          example: "123e4567-e89b-12d3-a456-426614174000"
+        resume_file_url:
+          type: string
+          format: uri
+          description: |
+            Signed URL to access the uploaded resume file.
+            This URL is temporary and expires after 24 hours (86400 seconds).
+          example: "https://supabase-storage-url.com/resumes/123e4567-e89b-12d3-a456-426614174002/abc123.pdf?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+          description: Error message
+          example: "Application not found"
+        details:
+          type: string
+          description: Additional error details (optional)
+          example: "Supabase client not initialized."
+
+    AuthErrorResponse:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            status_code:
+              type: integer
+              description: HTTP status code
+              example: 401
+            type:
+              type: string
+              description: Error type
+              example: "AuthenticationError"
+            message:
+              type: string
+              description: Error message
+              example: "Access denied due to invalid or missing credentials."
+            details:
+              type: string
+              nullable: true
+              description: Additional error details
+              example: "Token expired"
+
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: |
+        JWT token authentication.
+        Include the token in the Authorization header as: "Bearer <token>"
+        The token should be obtained from the authentication endpoint.
+

@@ -1,0 +1,326 @@
+openapi: 3.0.3
+info:
+  title: Job Description Generation API
+  description: API endpoint for generating job descriptions using AI
+  version: 1.0.0
+  contact:
+    name: API Support
+
+servers:
+  - url: http://127.0.0.1:5000
+    description: Local development server
+  - url: http://localhost:5000
+    description: Local development server (alternative)
+
+paths:
+  /api/job-descriptions/generate:
+    post:
+      summary: Generate a job description using AI
+      description: |
+        Generates a job description using AI and saves it to the database.
+        Requires 'title' and 'description' as mandatory fields.
+        All other fields are optional.
+      operationId: generateJobDescription
+      tags:
+        - Job Descriptions
+      # Note: Authentication is currently commented out in the route
+      # security:
+      #   - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JobDescriptionRequest'
+            examples:
+              minimal:
+                summary: Minimal request (only required fields)
+                value:
+                  title: "Senior Software Engineer"
+                  description: "We are looking for an experienced software engineer to join our team."
+              complete:
+                summary: Complete request (all fields)
+                value:
+                  title: "Senior Software Engineer"
+                  description: "We are looking for an experienced software engineer to join our team."
+                  department: "Engineering"
+                  location: "San Francisco, CA"
+                  employment_type: "Full-time"
+                  experience_years: "5-7 years"
+                  salary_range: "$120,000 - $150,000"
+                  education_level: "Bachelor's degree in Computer Science or related field"
+                  responsibilities: "Lead development of new features, mentor junior developers, participate in code reviews"
+                  required_skills: "Python, Flask, PostgreSQL, Docker, AWS"
+                  benefits: "Health insurance, 401k, flexible work hours, remote work options"
+                  keywords: "python, flask, backend, api, microservices"
+                  status: "Draft"
+      responses:
+        '201':
+          description: Job description generated and created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobDescriptionResponse'
+              example:
+                message: "Job description generated and created successfully"
+                job_description:
+                  id: "123e4567-e89b-12d3-a456-426614174000"
+                  title: "Senior Software Engineer"
+                  description: "We are looking for an experienced software engineer to join our team."
+                  department: "Engineering"
+                  location: "San Francisco, CA"
+                  employment_type: "Full-time"
+                  experience_years: "5-7 years"
+                  salary_range: "$120,000 - $150,000"
+                  education_level: "Bachelor's degree in Computer Science or related field"
+                  responsibilities: "Lead development of new features, mentor junior developers, participate in code reviews"
+                  required_skills: "Python, Flask, PostgreSQL, Docker, AWS"
+                  benefits: "Health insurance, 401k, flexible work hours, remote work options"
+                  keywords: "python, flask, backend, api, microservices"
+                  generated_jd:
+                    Position:
+                      Job_Title: "Senior Software Engineer"
+                      Department: "Engineering"
+                    Role_Overview: "We are looking for an experienced software engineer..."
+                    Location: "San Francisco, CA"
+                    Employment_Type: "Full-time"
+                    Experience_Required: "5-7 years"
+                    Education_Level: "Bachelor's degree in Computer Science or related field"
+                    Core_Responsibilities:
+                      - "Lead development of new features"
+                      - "Mentor junior developers"
+                      - "Participate in code reviews"
+                    Skills_Required:
+                      - "Python"
+                      - "Flask"
+                      - "PostgreSQL"
+                      - "Docker"
+                      - "AWS"
+                    Compensation_and_Benefits:
+                      Salary_Range: "$120,000 - $150,000"
+                      Benefits:
+                        - "Health insurance"
+                        - "401k"
+                        - "Flexible work hours"
+                        - "Remote work options"
+                    Company_Overview: "Our company is a leading technology firm..."
+                    Keywords:
+                      - "python"
+                      - "flask"
+                      - "backend"
+                  status: "Draft"
+                  created_at: "2025-01-15T10:30:00"
+                  hr_manager_id: "123e4567-e89b-12d3-a456-426614174001"
+        '400':
+          description: Bad request - Missing required fields or validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                missing_fields:
+                  summary: Missing required fields
+                  value:
+                    error: "Missing required fields: title, description"
+                validation_error:
+                  summary: Validation error
+                  value:
+                    error: "Invalid input data"
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                error: "Failed to generate job description: Database connection error"
+
+components:
+  schemas:
+    JobDescriptionRequest:
+      type: object
+      required:
+        - title
+        - description
+      properties:
+        title:
+          type: string
+          description: Job title/position name
+          example: "Senior Software Engineer"
+          maxLength: 255
+        description:
+          type: string
+          description: Job description or overview
+          example: "We are looking for an experienced software engineer to join our team."
+        department:
+          type: string
+          description: Department name
+          example: "Engineering"
+          maxLength: 100
+        location:
+          type: string
+          description: Job location
+          example: "San Francisco, CA"
+          maxLength: 100
+        employment_type:
+          type: string
+          description: Type of employment (e.g., Full-time, Part-time, Contract)
+          example: "Full-time"
+          maxLength: 50
+        experience_years:
+          type: string
+          description: Required years of experience
+          example: "5-7 years"
+          maxLength: 50
+        salary_range:
+          type: string
+          description: Salary range for the position
+          example: "$120,000 - $150,000"
+          maxLength: 100
+        education_level:
+          type: string
+          description: Required education level
+          example: "Bachelor's degree in Computer Science or related field"
+          maxLength: 100
+        responsibilities:
+          type: string
+          description: Job responsibilities and duties
+          example: "Lead development of new features, mentor junior developers, participate in code reviews"
+        required_skills:
+          type: string
+          description: Required skills and technologies
+          example: "Python, Flask, PostgreSQL, Docker, AWS"
+        company_overview:
+          type: string
+          description: Company overview (optional)
+          example: "Our company is a leading technology firm..."
+        benefits:
+          type: string
+          description: Benefits and perks
+          example: "Health insurance, 401k, flexible work hours, remote work options"
+        keywords:
+          type: string
+          description: Keywords for job search and matching
+          example: "python, flask, backend, api, microservices"
+        status:
+          type: string
+          description: Job post status (default: 'Draft')
+          enum:
+            - Draft
+            - Published
+            - Archived
+          default: Draft
+          example: "Draft"
+
+    JobDescriptionResponse:
+      type: object
+      properties:
+        message:
+          type: string
+          description: Success message
+          example: "Job description generated and created successfully"
+        job_description:
+          $ref: '#/components/schemas/JobDescription'
+
+    JobDescription:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Unique identifier for the job post
+          example: "123e4567-e89b-12d3-a456-426614174000"
+        title:
+          type: string
+          description: Job title
+          example: "Senior Software Engineer"
+        description:
+          type: string
+          description: Job description
+          example: "We are looking for an experienced software engineer to join our team."
+        department:
+          type: string
+          nullable: true
+          description: Department name
+          example: "Engineering"
+        location:
+          type: string
+          nullable: true
+          description: Job location
+          example: "San Francisco, CA"
+        employment_type:
+          type: string
+          nullable: true
+          description: Type of employment
+          example: "Full-time"
+        experience_years:
+          type: string
+          nullable: true
+          description: Required years of experience
+          example: "5-7 years"
+        salary_range:
+          type: string
+          nullable: true
+          description: Salary range
+          example: "$120,000 - $150,000"
+        education_level:
+          type: string
+          nullable: true
+          description: Required education level
+          example: "Bachelor's degree in Computer Science or related field"
+        responsibilities:
+          type: string
+          nullable: true
+          description: Job responsibilities
+          example: "Lead development of new features, mentor junior developers"
+        required_skills:
+          type: string
+          nullable: true
+          description: Required skills
+          example: "Python, Flask, PostgreSQL, Docker, AWS"
+        benefits:
+          type: string
+          nullable: true
+          description: Benefits and perks
+          example: "Health insurance, 401k, flexible work hours"
+        keywords:
+          type: string
+          nullable: true
+          description: Keywords for job search
+          example: "python, flask, backend, api"
+        generated_jd:
+          type: object
+          nullable: true
+          description: AI-generated job description in structured format
+          additionalProperties: true
+        status:
+          type: string
+          description: Job post status
+          example: "Draft"
+        created_at:
+          type: string
+          format: date-time
+          description: Creation timestamp in ISO format
+          example: "2025-01-15T10:30:00"
+        hr_manager_id:
+          type: string
+          format: uuid
+          nullable: true
+          description: ID of the HR manager who created the job post
+          example: "123e4567-e89b-12d3-a456-426614174001"
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+          description: Error message
+          example: "Missing required fields: title, description"
+
+  # securitySchemes:
+  #   bearerAuth:
+  #     type: http
+  #     scheme: bearer
+  #     bearerFormat: JWT
+  #     description: JWT token authentication (currently commented out in route)
+

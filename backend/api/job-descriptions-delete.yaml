@@ -1,0 +1,135 @@
+openapi: 3.0.3
+info:
+  title: Delete Job Description API
+  description: API endpoint for deleting a job description
+  version: 1.0.0
+  contact:
+    name: API Support
+
+servers:
+  - url: http://127.0.0.1:5000
+    description: Local development server
+  - url: http://localhost:5000
+    description: Local development server (alternative)
+
+paths:
+  /api/job-descriptions/{job_description_id}:
+    delete:
+      summary: Delete a job description
+      description: |
+        Deletes a job description by its ID. Only the creator (HR manager) of the job post can delete it.
+        This is a permanent operation and cannot be undone.
+        
+        **Authentication Required**: This endpoint requires authentication.
+        **Authorization**: Only the creator of the job post can delete it.
+      operationId: deleteJobDescription
+      tags:
+        - Job Descriptions
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: job_description_id
+          in: path
+          required: true
+          description: Unique identifier of the job description to delete
+          schema:
+            type: string
+            format: uuid
+          example: "123e4567-e89b-12d3-a456-426614174001"
+      responses:
+        '200':
+          description: Job description deleted successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeleteJobDescriptionResponse'
+              example:
+                message: 'Job description "Senior Software Engineer" deleted successfully'
+        '401':
+          description: Unauthorized - Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthErrorResponse'
+              example:
+                error:
+                  status_code: 401
+                  type: "AuthenticationError"
+                  message: "Access denied due to invalid or missing credentials."
+        '403':
+          description: Forbidden - Permission denied (not the creator)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                error: "Permission denied. You can only delete your own job posts."
+        '404':
+          description: Job description not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                error: "Job post not found"
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                error: "Failed to delete job description: Database connection error"
+
+components:
+  schemas:
+    DeleteJobDescriptionResponse:
+      type: object
+      properties:
+        message:
+          type: string
+          description: Success message including the deleted job description title
+          example: 'Job description "Senior Software Engineer" deleted successfully'
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+          description: Error message
+          example: "Permission denied. You can only delete your own job posts."
+
+    AuthErrorResponse:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            status_code:
+              type: integer
+              description: HTTP status code
+              example: 401
+            type:
+              type: string
+              description: Error type
+              example: "AuthenticationError"
+            message:
+              type: string
+              description: Error message
+              example: "Access denied due to invalid or missing credentials."
+            details:
+              type: string
+              nullable: true
+              description: Additional error details
+              example: "Token expired"
+
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: |
+        JWT token authentication.
+        Include the token in the Authorization header as: "Bearer <token>"
+        The token should be obtained from the authentication endpoint.
+
