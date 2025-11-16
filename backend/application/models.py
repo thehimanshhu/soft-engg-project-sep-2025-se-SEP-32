@@ -233,3 +233,95 @@ class SupportTicket(db.Model):
     reply_history = db.Column(JSON)
     user_id = db.Column(UUID(as_uuid=True), db.ForeignKey('user.id'), nullable=False)
     created_at = db.Column(db.DateTime, default=db.func.current_timestamp())
+
+
+
+class HRChatSession(db.Model):
+    __tablename__ = 'hr_chat_session'
+    id = db.Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    job_post_id = db.Column(UUID(as_uuid=True), db.ForeignKey('job_post.id'), nullable=False)  # Links to JobPost
+    hr_user_id = db.Column(UUID(as_uuid=True), db.ForeignKey('user.id'), nullable=False)  # HR user managing the chat
+    status = db.Column(db.String(50), default='Active')  # e.g., 'Active', 'Closed'
+    created_at = db.Column(db.DateTime, default=db.func.current_timestamp())
+    updated_at = db.Column(db.DateTime, default=db.func.current_timestamp(), onupdate=db.func.current_timestamp())
+    messages = db.relationship('HRChatMessage', backref='session', cascade='all, delete-orphan')
+    email_logs = db.relationship("EmailActivityLog", backref="session")
+    calendar_logs = db.relationship("InterviewSchedule", backref="session")
+
+    job_post = db.relationship("JobPost", backref="chat_sessions")
+    hr_user = db.relationship("User")
+
+class HRChatMessage(db.Model):
+    __tablename__ = 'hr_chat_message'
+    id = db.Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    session_id = db.Column(UUID(as_uuid=True), db.ForeignKey('hr_chat_session.id'), nullable=False)
+    sender = db.Column(db.String(20), nullable=False)   # "HR" or "AI"
+    message_text = db.Column(db.Text, nullable=False)
+    meta_data = db.Column(JSON)  # tool_calls, UI components, agent state, etc.
+
+    created_at = db.Column(db.DateTime, default=db.func.current_timestamp())
+
+
+
+class EmailActivityLog(db.Model):
+    __tablename__ = "email_activity_log"
+
+    id = db.Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+
+    session_id = db.Column(
+        UUID(as_uuid=True),
+        db.ForeignKey("hr_chat_session.id"),
+        nullable=False
+    )
+
+    job_post_id = db.Column(
+        UUID(as_uuid=True),
+        db.ForeignKey("job_post.id"),
+        nullable=False
+    )
+
+    hr_user_id = db.Column(
+        UUID(as_uuid=True),
+        db.ForeignKey("user.id"),
+        nullable=False
+    )
+
+    applicant_id = db.Column(
+        UUID(as_uuid=True),
+        db.ForeignKey("user.id"),
+        nullable=True
+    )
+
+    recipient_email = db.Column(db.String, nullable=False)
+    email_subject = db.Column(db.Text, nullable=False)
+    email_body = db.Column(db.Text, nullable=False)
+    email_status = db.Column(db.String(50), nullable=False)  
+    email_thread_id = db.Column(db.String , nullable=True)
+    reason = db.Column(db.Text) 
+    sent_at = db.Column(db.DateTime, default=db.func.current_timestamp())
+    job_post = db.relationship("JobPost")
+    hr_user = db.relationship("User", foreign_keys=[hr_user_id])
+    applicant = db.relationship("User", foreign_keys=[applicant_id])
+
+
+class InterviewSchedule(db.Model):
+    __tablename__ = 'interview_schedule'
+    id = db.Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    session_id = db.Column(UUID(as_uuid=True), db.ForeignKey('hr_chat_session.id'))  # Link to session
+    job_post_id = db.Column(UUID(as_uuid=True), db.ForeignKey('job_post.id'), nullable=False)
+    application_id = db.Column(UUID(as_uuid=True), db.ForeignKey('application.id'), nullable=False)
+    google_event_id = db.Column(db.String, nullable=False) 
+    google_event_title = db.Column(db.String, nullable=False)
+    google_event_description = db.Column(db.Text)
+    start_time = db.Column(db.DateTime, nullable=False)
+    end_time = db.Column(db.DateTime, nullable=False)
+    timezone = db.Column(db.String(64), default="Asia/Kolkata")
+    meet_link = db.Column(db.String) 
+    scheduled_at = db.Column(db.DateTime, nullable=False)
+    duration_minutes = db.Column(db.Integer, default=60)
+    attendees_emails = db.Column(db.JSON)
+    status = db.Column(db.String(50), default='Scheduled')  
+    created_at = db.Column(db.DateTime, default=db.func.current_timestamp())
+    updated_at = db.Column(db.DateTime, default=db.func.current_timestamp(), onupdate=db.func.current_timestamp())
+    job_post = db.relationship("JobPost")
+    application = db.relationship("Application")
