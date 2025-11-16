@@ -15,13 +15,14 @@ def init_swagger(app):
                 "name": "Team 32",
             },
         },
-        "basePath": "/",
+        "basePath": "127.0.0.1:5000",
         "schemes": ["http"],
         "securityDefinitions": {
             "BearerAuth": {
                 "type": "apiKey",
                 "name": "Authentication-Token",
                 "in": "header",
+
             }
         },
         "security": [{"BearerAuth": []}],

@@ -138,7 +138,6 @@ def submit_audio(session_id):
 
 @app.route('/ping')
 @auth_required("token")
-@swag_from("swagger_specs/ping.yml")
 def ping():
     return "Pong!"
 
