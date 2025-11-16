@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 
 import requests
 from dotenv import load_dotenv
-import google.generativeai as genai
+from langchain_google_genai import ChatGoogleGenerativeAI
 from PyPDF2 import PdfReader
 
 from ..models import db, Application, JobPost, ResumeParsingData
@@ -35,18 +35,25 @@ class ResumeParserService:
             raise ValueError("GEMINI_API_KEY not found in environment variables.")
         
         try:
-            genai.configure(api_key=self.api_key)
+            # Try to initialize with gemini-2.5-flash-lite first, fallback to gemini-2.5-flash
             try:
-                self.model = genai.GenerativeModel('gemini-2.5-flash-lite')
+                self.model = ChatGoogleGenerativeAI(
+                    model='gemini-2.5-flash-lite',
+                    google_api_key=self.api_key,
+                    temperature=0.1,
+                    top_p=0.95,
+                    top_k=40,
+                    max_output_tokens=8192,
+                )
             except Exception:
-                self.model = genai.GenerativeModel('gemini-2.5-flash')
-            
-            self.generation_config = {
-                'temperature': 0.1,
-                'top_p': 0.95,
-                'top_k': 40,
-                'max_output_tokens': 8192,
-            }
+                self.model = ChatGoogleGenerativeAI(
+                    model='gemini-2.5-flash',
+                    google_api_key=self.api_key,
+                    temperature=0.1,
+                    top_p=0.95,
+                    top_k=40,
+                    max_output_tokens=8192,
+                )
         except Exception as e:
             print(f"[ERROR] Failed to initialize Gemini: {e}")
             import traceback
@@ -367,13 +374,15 @@ The JSON object must have the following keys:
 
 Your entire response must be a single JSON object."""
 
+        response = None
         try:
-            response = self.model.generate_content(prompt, generation_config=self.generation_config)
+            response = self.model.invoke(prompt)
             
-            if not hasattr(response, 'text') or not response.text:
+            # langchain returns AIMessage with .content attribute
+            if not hasattr(response, 'content') or not response.content:
                 raise ValueError("Gemini response is empty or invalid")
             
-            content = response.text.replace("```json", "").replace("```", "").strip()
+            content = response.content.replace("```json", "").replace("```", "").strip()
             if not content:
                 raise ValueError("Response content is empty after cleaning")
             
@@ -383,7 +392,7 @@ Your entire response must be a single JSON object."""
             return {"analysis": analysis_dict, "decision": decision, "success": True}
             
         except json.JSONDecodeError as je:
-            raw_content = response.text[:1000] if (hasattr(response, 'text') and response.text) else "No response"
+            raw_content = response.content[:1000] if (response and hasattr(response, 'content') and response.content) else "No response"
             return {
                 "analysis": {"error": f"Could not parse analysis as JSON: {str(je)}", "raw_content": raw_content},
                 "decision": "Error in Analysis",
@@ -391,10 +400,10 @@ Your entire response must be a single JSON object."""
             }
         except Exception as e:
             raw_content = "N/A"
-            if hasattr(response, 'text') and response.text:
-                raw_content = response.text[:1000]
-            elif hasattr(response, 'prompt_feedback'):
-                raw_content = str(response.prompt_feedback)
+            if response and hasattr(response, 'content') and response.content:
+                raw_content = response.content[:1000]
+            elif response and hasattr(response, 'response_metadata'):
+                raw_content = str(response.response_metadata)
             
             return {
                 "analysis": {
