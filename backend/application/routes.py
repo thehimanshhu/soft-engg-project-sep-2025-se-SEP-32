@@ -9,6 +9,7 @@ from datetime import datetime
 from .models import db, Application, JobPost, ResumeParsingData, User
 from .services.resume_parser import ResumeParserService
 from .services.jd_generator import JDGeneratorService
+from .services.autofillForm import AutofillFormService
 from .storage import upload_resume_file, get_signed_resume_url
 
 @app.route('/ping')
@@ -23,6 +24,46 @@ def test_db():
     except Exception as e:
         return f"Database connection failed: {e}"
 
+@app.route('/api/autofill-form', methods=['POST'])
+def autofill_form():
+    """Autofill a form using AI from uploaded PDF resume."""
+    try:
+        # Check if file is present in request
+        if 'file' not in request.files:
+            return jsonify({"error": "No file part in the request"}), 400
+        
+        file = request.files['file']
+        if file.filename == '':
+            return jsonify({"error": "No selected file"}), 400
+        
+        # Validate file extension
+        filename = secure_filename(file.filename)
+        ext = os.path.splitext(filename)[1].lower()
+        if ext != '.pdf':
+            return jsonify({"error": "Only PDF files are allowed"}), 400
+        
+        # Read file content
+        pdf_content = file.read()
+        if not pdf_content:
+            return jsonify({"error": "File is empty"}), 400
+        
+        # Process with AutofillFormService
+        service = AutofillFormService()
+        result = service.autofill_form(pdf_content)
+        
+        if not result.get("success"):
+            error_msg = result.get("error", "Failed to autofill form")
+            return jsonify({"error": error_msg}), 500
+        
+        return jsonify({
+            "message": "Form autofilled successfully",
+            "form_data": result.get("form_data")
+        }), 200
+        
+    except ValueError as ve:
+        return jsonify({"error": str(ve)}), 400
+    except Exception as e:
+        return jsonify({"error": f"Failed to autofill form: {str(e)}"}), 500
 
 @app.route('/api/resumes/<application_id>/analyze', methods=['POST'])
 # @auth_required()
