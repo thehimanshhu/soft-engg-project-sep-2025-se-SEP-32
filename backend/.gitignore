@@ -3,5 +3,8 @@ __pycache__
 application/__pycache__
 .env
 application/create_initial_data.py
-myenv
 env
+application/chatagent/__pycache__
+application/chatagent/token.json
+application/chatagent/credentials.json
+myenv

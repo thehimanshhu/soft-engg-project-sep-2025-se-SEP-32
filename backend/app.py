@@ -48,6 +48,7 @@ app = create_app()
 
 from application.routes import *
 from application.support.routes import *
+from application.chatagent.routes import *
 
 if __name__ =="__main__":
    
