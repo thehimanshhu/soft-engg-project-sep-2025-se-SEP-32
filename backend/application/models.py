@@ -1,7 +1,7 @@
 from flask_sqlalchemy import SQLAlchemy
 from flask_security import UserMixin, RoleMixin
+from sqlalchemy.dialects.postgresql import UUID, JSON
 import uuid
-from sqlalchemy.dialects.postgresql import UUID , JSON
 db = SQLAlchemy()
 
 
@@ -29,6 +29,7 @@ class UserRoles(db.Model):
     user_id = db.Column(UUID(as_uuid=True), db.ForeignKey('user.id'),nullable=False)
     role_id = db.Column(UUID(as_uuid=True), db.ForeignKey('role.id'),nullable=False)
 
+
 class JobPost(db.Model):
     __tablename__ = 'job_post'
     id = db.Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
@@ -51,6 +52,40 @@ class JobPost(db.Model):
     created_at = db.Column(db.DateTime, default=db.func.current_timestamp())
     applications = db.relationship('Application', backref='job_post')
     aiscreeningtest = db.relationship('AiScreeningTest', backref='job_post', uselist=False)
+
+        # format of generated_jd:
+        # {
+        # "Position": {
+        #     "Job_Title": "",
+        #     "Department": ""
+        # },
+        # "Role_Overview": "",
+        # "Location": "",
+        # "Employment_Type": "",
+        # "Experience_Required": "",
+        # "Education_Level": "",
+        # "Core_Responsibilities": [
+        #     "Responsibility 1",
+        #     "Responsibility 2",
+        #     "Responsibility 3"
+        # ],
+        # "Skills_Required": [
+        #     "Skill 1",
+        #     "Skill 2",
+        #     "Skill 3"
+        # ],
+        # "Compensation_and_Benefits": {
+        #     "Salary_Range": "",
+        #     "Benefits": [
+        #     "Benefit 1",
+        #     "Benefit 2",
+        #     "Benefit 3"
+        #     ]
+        # },
+        # "Company_Overview": "",
+        # "Keywords": []
+        # }
+
 
 class Application(db.Model):
     __tablename__ = 'application'

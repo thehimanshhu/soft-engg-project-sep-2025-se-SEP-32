@@ -1,0 +1,180 @@
+openapi: 3.0.3
+info:
+  title: Autofill Form API
+  description: API endpoint for auto-filling application forms from PDF resumes using AI
+  version: 1.0.0
+  contact:
+    name: API Support
+
+servers:
+  - url: http://127.0.0.1:5000
+    description: Local development server
+  - url: http://localhost:5000
+    description: Local development server (alternative)
+
+paths:
+  /api/autofill-form:
+    post:
+      summary: Autofill a form from PDF resume
+      description: |
+        Extracts information from a PDF resume using AI and returns structured form data
+        that can be used to auto-fill application forms.
+        
+        The service uses VA API to parse the resume and extract:
+        - Personal information (name, email, phone)
+        - Skills
+        - Education history
+        - Years of experience (calculated from work history)
+        - Professional experience
+        - Projects
+        
+        **Note**: No authentication required for this endpoint.
+      operationId: autofillForm
+      tags:
+        - Form Autofill
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: PDF resume file to parse
+            encoding:
+              file:
+                contentType: application/pdf
+      responses:
+        '200':
+          description: Form autofilled successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AutofillFormResponse'
+              example:
+                message: "Form autofilled successfully"
+                form_data:
+                  full_name: "John Doe"
+                  email_address: "john.doe@example.com"
+                  phone_number: "+1234567890"
+                  skills: "Python, Flask, JavaScript, React, PostgreSQL"
+                  education: "Bachelor of Science in Computer Science - University Name - 2020; Master of Science in CS - IIT Madras - 2022"
+                  years_of_experience: "3.5"
+                  professional_experience: "Software Engineer | Tech Corp | 01/2021 - Present | Led development of new features; Senior Developer | Startup Inc | 06/2020 - 12/2020 | Built REST APIs"
+                  projects: "E-Commerce Platform: Built a full-stack e-commerce solution; Task Management App: Developed a collaborative task management application"
+        '400':
+          description: Bad request - Missing file, invalid file type, or validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                no_file:
+                  summary: No file in request
+                  value:
+                    error: "No file part in the request"
+                no_selected_file:
+                  summary: Empty filename
+                  value:
+                    error: "No selected file"
+                invalid_file_type:
+                  summary: Invalid file type (not PDF)
+                  value:
+                    error: "Only PDF files are allowed"
+                empty_file:
+                  summary: File is empty
+                  value:
+                    error: "File is empty"
+                validation_error:
+                  summary: Validation error
+                  value:
+                    error: "VA_API_KEY not found in environment variables. Please set your VA API key in the .env file."
+        '500':
+          description: Internal server error - Failed to parse resume or extract data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                parse_failed:
+                  summary: Failed to parse resume
+                  value:
+                    error: "VA API request failed: Connection timeout"
+                no_data_extracted:
+                  summary: No data extracted
+                  value:
+                    error: "No data extracted from resume"
+                general_error:
+                  summary: General error
+                  value:
+                    error: "Failed to autofill form: Unexpected error occurred"
+
+components:
+  schemas:
+    AutofillFormResponse:
+      type: object
+      properties:
+        message:
+          type: string
+          description: Success message
+          example: "Form autofilled successfully"
+        form_data:
+          $ref: '#/components/schemas/FormData'
+
+    FormData:
+      type: object
+      description: Extracted form data from the resume
+      properties:
+        full_name:
+          type: string
+          description: Full name extracted from resume
+          example: "John Doe"
+        email_address:
+          type: string
+          description: Email address extracted from resume
+          example: "john.doe@example.com"
+        phone_number:
+          type: string
+          description: Phone number extracted from resume
+          example: "+1234567890"
+        skills:
+          type: string
+          description: Comma-separated list of skills
+          example: "Python, Flask, JavaScript, React, PostgreSQL"
+        education:
+          type: string
+          description: |
+            Formatted education history.
+            Format: "Degree - Institution - Year; Degree - Institution - Year"
+          example: "Bachelor of Science in Computer Science - University Name - 2020; Master of Science in CS - IIT Madras - 2022"
+        years_of_experience:
+          type: string
+          description: |
+            Total years of professional experience calculated from work history.
+            Format: decimal number as string (e.g., "3.5")
+          example: "3.5"
+        professional_experience:
+          type: string
+          description: |
+            Formatted professional experience.
+            Format: "Title | Company | Start Date - End Date | Summary; Title | Company | Start Date - End Date | Summary"
+          example: "Software Engineer | Tech Corp | 01/2021 - Present | Led development of new features; Senior Developer | Startup Inc | 06/2020 - 12/2020 | Built REST APIs"
+        projects:
+          type: string
+          description: |
+            Formatted project information.
+            Format: "Project Name: Summary; Project Name: Summary"
+          example: "E-Commerce Platform: Built a full-stack e-commerce solution; Task Management App: Developed a collaborative task management application"
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+          description: Error message
+          example: "Only PDF files are allowed"
+

@@ -1,0 +1,409 @@
+openapi: 3.0.3
+info:
+  title: Resume Analysis API
+  description: API endpoint for analyzing uploaded resumes using AI
+  version: 1.0.0
+  contact:
+    name: API Support
+
+servers:
+  - url: http://127.0.0.1:5000
+    description: Local development server
+  - url: http://localhost:5000
+    description: Local development server (alternative)
+
+paths:
+  /api/resumes/{application_id}/analyze:
+    post:
+      summary: Analyze an uploaded resume using AI
+      description: |
+        Analyzes a resume that has been uploaded for a specific application using AI.
+        The resume must already be uploaded to the application before analysis.
+        Returns comprehensive structured data including parsing audit, extraction summary,
+        structured resume data, and AI assessment with fit scores.
+      operationId: analyzeResume
+      tags:
+        - Resume Analysis
+      # Note: Authentication is currently commented out in the route
+      # security:
+      #   - bearerAuth: []
+      parameters:
+        - name: application_id
+          in: path
+          required: true
+          description: Unique identifier of the application
+          schema:
+            type: string
+            format: uuid
+          example: "123e4567-e89b-12d3-a456-426614174000"
+      responses:
+        '200':
+          description: Resume analyzed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResumeAnalysisResponse'
+              example:
+                message: "Resume analyzed successfully"
+                application_id: "123e4567-e89b-12d3-a456-426614174000"
+                job_id: "123e4567-e89b-12d3-a456-426614174001"
+                ai_output_structured:
+                  parsing_audit:
+                    model_version: "gemini-2.0-Flash"
+                    parsing_status: "Success"
+                    parsed_at: "2025-11-08T10:56:56Z"
+                    error_log: null
+                    processing_time_ms: 5300
+                  extraction_summary:
+                    total_experience_years: 8.5
+                    latest_role: "Senior Software Developer"
+                    latest_company: "Tech Solutions Inc."
+                    is_prefill_successful: true
+                    red_flags:
+                      - "Career Gap > 1 Year (2018-2019)"
+                      - "Non-matching location preference"
+                    ai_tags:
+                      - "Deep Learning"
+                      - "Front-End Focus"
+                      - "Mentorship Experience"
+                  structured_data:
+                    contact_info:
+                      linkedin_url: "linkedin.com/in/applicant"
+                      portfolio_url: "github.com/applicant_dev"
+                    skills:
+                      - name: "Python"
+                        level: "Expert"
+                        years: 5
+                      - name: "Flask"
+                        level: "Intermediate"
+                        years: 2
+                    education_history:
+                      - degree: "Master of Science in CS"
+                        institution: "IIT Madras"
+                        end_date: "2020-05-30"
+                    work_experience:
+                      - title: "Senior Software Developer"
+                        company: "Tech Solutions Inc."
+                        start_date: "2020-06-01"
+                        is_current: true
+                        highlights:
+                          - "Led migration of backend services."
+                          - "Improved latency by 25%."
+                  ai_assessment:
+                    ai_summary: "Highly experienced candidate with a strong foundation in Python/Flask and leadership potential. Technical depth is excellent, but a significant career gap warrants review."
+                    overall_fit_score: 0.87
+                    match_breakdown:
+                      experience_relevance_score: 0.85
+                      skills_overlap_score: 0.95
+                      education_level_score: 1.0
+                      total_calculated_score: 0.87
+        '400':
+          description: Bad request - Application not found, resume not uploaded, or validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                application_not_found:
+                  summary: Application not found
+                  value:
+                    error: "Application not found"
+                resume_not_uploaded:
+                  summary: Resume not uploaded
+                  value:
+                    error: "Resume file not uploaded for this application"
+                validation_error:
+                  summary: Validation error
+                  value:
+                    error: "Invalid application ID format"
+        '404':
+          description: Application or related job post not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                error: "Application not found"
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                error: "Failed to analyze resume: Database connection error"
+
+components:
+  schemas:
+    ResumeAnalysisResponse:
+      type: object
+      properties:
+        message:
+          type: string
+          description: Success message
+          example: "Resume analyzed successfully"
+        application_id:
+          type: string
+          format: uuid
+          description: Unique identifier of the application
+          example: "123e4567-e89b-12d3-a456-426614174000"
+        job_id:
+          type: string
+          format: uuid
+          description: Unique identifier of the job post
+          example: "123e4567-e89b-12d3-a456-426614174001"
+        ai_output_structured:
+          $ref: '#/components/schemas/AIOutputStructured'
+
+    AIOutputStructured:
+      type: object
+      description: Comprehensive AI analysis output with parsing audit, extraction summary, structured data, and assessment
+      properties:
+        parsing_audit:
+          $ref: '#/components/schemas/ParsingAudit'
+        extraction_summary:
+          $ref: '#/components/schemas/ExtractionSummary'
+        structured_data:
+          $ref: '#/components/schemas/StructuredData'
+        ai_assessment:
+          $ref: '#/components/schemas/AIAssessment'
+
+    ParsingAudit:
+      type: object
+      description: Audit information about the parsing process
+      properties:
+        model_version:
+          type: string
+          description: Version of the AI model used for parsing
+          example: "gemini-2.0-Flash"
+        parsing_status:
+          type: string
+          description: Status of the parsing operation
+          enum:
+            - Success
+            - Failed
+            - Partial
+          example: "Success"
+        parsed_at:
+          type: string
+          format: date-time
+          description: Timestamp when parsing was completed (ISO 8601 format)
+          example: "2025-11-08T10:56:56Z"
+        error_log:
+          type: string
+          nullable: true
+          description: Error log if parsing failed, null if successful
+          example: null
+        processing_time_ms:
+          type: integer
+          description: Processing time in milliseconds
+          example: 5300
+
+    ExtractionSummary:
+      type: object
+      description: Summary of extracted information from the resume
+      properties:
+        total_experience_years:
+          type: number
+          format: float
+          description: Total years of professional experience
+          example: 8.5
+        latest_role:
+          type: string
+          nullable: true
+          description: Most recent job title
+          example: "Senior Software Developer"
+        latest_company:
+          type: string
+          nullable: true
+          description: Most recent company name
+          example: "Tech Solutions Inc."
+        is_prefill_successful:
+          type: boolean
+          description: Whether form prefill was successful
+          example: true
+        red_flags:
+          type: array
+          description: List of potential concerns or red flags identified
+          items:
+            type: string
+          example:
+            - "Career Gap > 1 Year (2018-2019)"
+            - "Non-matching location preference"
+        ai_tags:
+          type: array
+          description: AI-generated tags describing the candidate
+          items:
+            type: string
+          example:
+            - "Deep Learning"
+            - "Front-End Focus"
+            - "Mentorship Experience"
+
+    StructuredData:
+      type: object
+      description: Structured data extracted from the resume
+      properties:
+        contact_info:
+          type: object
+          nullable: true
+          properties:
+            linkedin_url:
+              type: string
+              nullable: true
+              example: "linkedin.com/in/applicant"
+            portfolio_url:
+              type: string
+              nullable: true
+              example: "github.com/applicant_dev"
+        skills:
+          type: array
+          description: List of skills with proficiency levels
+          items:
+            $ref: '#/components/schemas/Skill'
+        education_history:
+          type: array
+          description: List of educational qualifications
+          items:
+            $ref: '#/components/schemas/Education'
+        work_experience:
+          type: array
+          description: List of work experience entries
+          items:
+            $ref: '#/components/schemas/WorkExperience'
+
+    Skill:
+      type: object
+      properties:
+        name:
+          type: string
+          description: Name of the skill
+          example: "Python"
+        level:
+          type: string
+          description: Proficiency level
+          enum:
+            - Beginner
+            - Intermediate
+            - Advanced
+            - Expert
+          example: "Expert"
+        years:
+          type: integer
+          nullable: true
+          description: Years of experience with this skill
+          example: 5
+
+    Education:
+      type: object
+      properties:
+        degree:
+          type: string
+          description: Degree or qualification name
+          example: "Master of Science in CS"
+        institution:
+          type: string
+          description: Educational institution name
+          example: "IIT Madras"
+        end_date:
+          type: string
+          format: date
+          nullable: true
+          description: Graduation date (YYYY-MM-DD format)
+          example: "2020-05-30"
+
+    WorkExperience:
+      type: object
+      properties:
+        title:
+          type: string
+          description: Job title or position
+          example: "Senior Software Developer"
+        company:
+          type: string
+          description: Company name
+          example: "Tech Solutions Inc."
+        start_date:
+          type: string
+          format: date
+          description: Start date (YYYY-MM-DD format)
+          example: "2020-06-01"
+        is_current:
+          type: boolean
+          description: Whether this is the current position
+          example: true
+        highlights:
+          type: array
+          description: Key achievements or responsibilities
+          items:
+            type: string
+          example:
+            - "Led migration of backend services."
+            - "Improved latency by 25%."
+
+    AIAssessment:
+      type: object
+      description: AI-generated assessment of candidate fit for the job
+      properties:
+        ai_summary:
+          type: string
+          description: AI-generated summary of the candidate
+          example: "Highly experienced candidate with a strong foundation in Python/Flask and leadership potential. Technical depth is excellent, but a significant career gap warrants review."
+        overall_fit_score:
+          type: number
+          format: float
+          minimum: 0
+          maximum: 1
+          description: Overall fit score (0.0 to 1.0)
+          example: 0.87
+        match_breakdown:
+          $ref: '#/components/schemas/MatchBreakdown'
+
+    MatchBreakdown:
+      type: object
+      description: Detailed breakdown of match scores
+      properties:
+        experience_relevance_score:
+          type: number
+          format: float
+          minimum: 0
+          maximum: 1
+          description: Score for experience relevance (0.0 to 1.0)
+          example: 0.85
+        skills_overlap_score:
+          type: number
+          format: float
+          minimum: 0
+          maximum: 1
+          description: Score for skills overlap (0.0 to 1.0)
+          example: 0.95
+        education_level_score:
+          type: number
+          format: float
+          minimum: 0
+          maximum: 1
+          description: Score for education level match (0.0 to 1.0)
+          example: 1.0
+        total_calculated_score:
+          type: number
+          format: float
+          minimum: 0
+          maximum: 1
+          description: Total calculated score (0.0 to 1.0)
+          example: 0.87
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+          description: Error message
+          example: "Application not found"
+
+  # securitySchemes:
+  #   bearerAuth:
+  #     type: http
+  #     scheme: bearer
+  #     bearerFormat: JWT
+  #     description: JWT token authentication (currently commented out in route)
+
