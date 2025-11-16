@@ -1,0 +1,15 @@
+tags:
+  - HR Chat
+summary: Fetch chat history for a session
+parameters:
+  - in: path
+    name: session_id
+    required: true
+    type: string
+responses:
+  200:
+    description: Chat history returned
+  400:
+    description: Invalid session_id
+  404:
+    description: Session not found

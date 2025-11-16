@@ -1,0 +1,15 @@
+tags:
+  - HR Chat
+summary: Get or create an HR chat session
+parameters:
+  - in: path
+    name: job_post_id
+    required: true
+    type: string
+responses:
+  200:
+    description: Session returned or created
+  400:
+    description: Invalid job_post_id
+  404:
+    description: Job post not found

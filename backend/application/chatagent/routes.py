@@ -4,6 +4,7 @@ from application.models import db, HRChatSession, HRChatMessage, JobPost
 from application.chatagent.agent import agent_instance
 from flask import current_app as app
 import uuid
+from flasgger import swag_from
 
 from langchain_core.messages import HumanMessage, AIMessage
 
@@ -24,6 +25,7 @@ def serialize_message(m):
 
 @app.route("/session/<job_post_id>", methods=["GET"])
 @auth_required("token")
+@swag_from("../swagger_specs/hr-chat-agent-session-creation.yaml")
 def get_or_create_session(job_post_id):
 
     try:
@@ -62,6 +64,7 @@ def get_or_create_session(job_post_id):
 
 @app.route("/chat/<session_id>", methods=["POST"])
 @auth_required("token")
+@swag_from("../swagger_specs/hr-chat-message.yaml")
 def chat_one(session_id):
     data = request.get_json()
     user_message = data.get("message")
@@ -123,6 +126,7 @@ def chat_one(session_id):
 
 @app.route("/chat/history/<session_id>", methods=["GET"])
 @auth_required("token")
+@swag_from("../swagger_specs/hr-chat-history.yaml")
 def get_history_one(session_id):
 
     try:

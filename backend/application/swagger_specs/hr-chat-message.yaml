@@ -1,0 +1,26 @@
+tags:
+  - HR Chat
+summary: Send message to AI for a chat session
+parameters:
+  - in: path
+    name: session_id
+    required: true
+    type: string
+  - in: body
+    name: body
+    required: true
+    schema:
+      type: object
+      required:
+        - message
+      properties:
+        message:
+          type: string
+          example: "Hello, can you help with sending emails?"
+responses:
+  200:
+    description: Message processed and AI response returned
+  400:
+    description: Missing message or invalid session_id
+  404:
+    description: Session not found
