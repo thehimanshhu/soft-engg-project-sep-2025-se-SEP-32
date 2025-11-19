@@ -4,8 +4,8 @@ from sqlalchemy import text
 from werkzeug.utils import secure_filename
 import os
 import uuid
-from datetime import datetime
-from .models import db, Application, JobPost, ResumeParsingData, User, Role
+from datetime import datetime, timedelta
+from .models import db, Application, JobPost, ResumeParsingData, User, Role, AiScreeningTest, CandidateTestResult
 from application.config import LocalDevelopmentConfig
 from .services.resume_parser import ResumeParserService
 from .services.jd_generator import JDGeneratorService
@@ -49,11 +49,38 @@ sessions = {}
 @swag_from("swagger_specs/start_session.yaml")
 def start_session():
     try:
+        payload = request.json or {}
+        test_result_id = payload.get("test_result_id")
+
+        if not test_result_id:
+            return jsonify({"error": "test_result_id is required"}), 400
+        
+        test_result = CandidateTestResult.query.get(test_result_id)
+        if not test_result:
+            return jsonify({"error": "Candidate test result not found"}), 404
+
+        ai_test = AiScreeningTest.query.get(test_result.test_id)
+
+        if not ai_test:
+            return jsonify({"error": "AI screening test not found"}), 404
+        
+        job = JobPost.query.get(ai_test.job_post_id)
+        if not job:
+            return jsonify({"error": "Job post not found"}), 404
+
         session_id = str(uuid.uuid4())
         sessions[session_id] = {
             "q_index": 0,
-            "conversation": []
+            "questions": QUESTIONS,
+            "conversation": [],
+            "job": job,
+            "test_result_id": test_result_id
         }
+
+        test_result.status = "Started"
+        test_result.started_at = datetime.utcnow()
+        db.session.commit()
+
         return jsonify({
                 "message": "Interview session created",
                 "session_id": session_id
@@ -133,6 +160,21 @@ def submit_audio(session_id):
     # Move to next question
     session["q_index"] += 1
     next_question = session["q_index"] < len(QUESTIONS)
+
+    job = session["job"]
+    questions = session["questions"]
+
+    if not next_question:
+        result = CandidateTestResult.query.get(session["test_result_id"])
+        result.conversation = session["conversation"]
+        result.ai_screening_data = {
+        "completed_at": datetime.utcnow().isoformat(),
+        "conversation": session["conversation"]
+        }
+        result.completed_at = datetime.utcnow()
+        result.status = "Completed"
+
+        db.session.commit()
 
     return jsonify({
         "message": "Answer processed successfully",
@@ -663,3 +705,91 @@ def delete_job_description(job_description_id):
     except Exception as e:
         db.session.rollback()
         return jsonify({'error': f'Failed to delete job description: {str(e)}'}), 500
+
+@app.route("/create_ai_screening_test", methods=["POST"])
+@auth_required("token")
+@roles_required("hr")
+def create_ai_screening_test():
+    try:
+        payload = request.json or {}
+        application_id = payload.get("application_id")
+
+        if not application_id:
+            return jsonify({"error": "application_id is required"}), 400
+        application = Application.query.get(application_id)
+        if not application:
+            return jsonify({"error": "Application not found"}), 404
+        job_post = application.job_post
+        if not job_post:
+            return jsonify({"error": "Job post not found"}), 404
+        ai_test_obj = AiScreeningTest.query.filter_by(job_post_id=job_post.id).first()
+        if not ai_test_obj:
+            ai_test_obj = AiScreeningTest(
+                name=f"AI Screening for {job_post.title}",
+                description=f"Automated AI interview for the role of {job_post.title}",
+                duration_minutes=20,
+                job_post_id=job_post.id
+            )
+            db.session.add(ai_test_obj)
+            db.session.commit()
+
+        existing_test = CandidateTestResult.query.filter_by(application_id=application_id).first()
+        if existing_test:
+            return jsonify({
+                "message": "Test already exists for this application",
+                "test_result_id": str(existing_test.id),
+                "test_id": str(existing_test.test_id)
+            }), 200
+        expiry = datetime.utcnow() + timedelta(hours=24*7)
+
+        test_result = CandidateTestResult(
+            id=uuid.uuid4(),
+            application_id=application_id,
+            test_id=ai_test_obj.id,
+            status="Scheduled",
+            expiry_date=expiry,
+            scheduled_at=datetime.utcnow()
+        )
+
+        db.session.add(test_result)
+        db.session.commit()
+
+        return jsonify({
+            "message": "AI Screening Test Created",
+            "test_result_id": str(test_result.id),
+            "test_id": str(ai_test_obj.id),
+            "expires_at": expiry.isoformat()
+        }), 200
+        
+    except Exception as e:
+        print("CREATE_AI_TEST ERROR:", e)
+        db.session.rollback()
+        return jsonify({"error": "Internal server error"}), 500
+
+
+@app.route("/conversation/<test_result_id>", methods=["GET"])
+@auth_required("token")
+@roles_required("hr")
+def get_conversation(test_result_id):
+    try:
+        result = CandidateTestResult.query.get(test_result_id)
+        if not result:
+            return jsonify({"error": "Interview result not found"}), 404
+        conversation = result.conversation or []
+
+        formatted = [
+            {
+                "question": item.get("question", ""),
+                "answer": item.get("answer", "")
+            }
+            for item in conversation
+        ]
+
+        return jsonify({
+            "test_result_id": str(result.id),
+            "conversation": formatted
+        }), 200
+        
+    except Exception as e:
+        print("GET_CONVERSATION_JSON ERROR:", e)
+        return jsonify({"error": "Internal server error"}), 500
