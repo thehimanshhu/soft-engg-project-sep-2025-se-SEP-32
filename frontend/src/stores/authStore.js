@@ -43,6 +43,10 @@ export const useAuthStore = defineStore('authStore', {
         const response = await authService.login(email, password);
         this.isLoggedIn = true;
         this.user = response.user;
+        // Persist to localStorage
+        localStorage.setItem('auth_isLoggedIn', 'true');
+        localStorage.setItem('auth_user', JSON.stringify(response.user));
+        localStorage.setItem('auth_token', response.token);
         return response;
       } catch (err) {
         this.error = err.message;
@@ -73,6 +77,14 @@ export const useAuthStore = defineStore('authStore', {
       localStorage.setItem('auth_user', JSON.stringify(this.user));
     },
 
+    setGoogleAuthData(user, token) {
+      this.isLoggedIn = true;
+      this.user = user;
+      localStorage.setItem('auth_isLoggedIn', 'true');
+      localStorage.setItem('auth_user', JSON.stringify(user));
+      localStorage.setItem('auth_token', token);
+    },
+
     logout() {
       authService.logout();
       this.isLoggedIn = false;
@@ -88,6 +100,10 @@ export const useAuthStore = defineStore('authStore', {
         roles: [],
       };
       this.error = null;
+      // Clear localStorage
+      localStorage.removeItem('auth_isLoggedIn');
+      localStorage.removeItem('auth_user');
+      localStorage.removeItem('auth_token');
       const appStore = useApplicationStore();
       appStore.applications = [];
     },

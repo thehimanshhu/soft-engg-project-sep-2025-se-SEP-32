@@ -1,4 +1,4 @@
-from flask import current_app as app, url_for,request, session,jsonify, send_from_directory,send_file
+from flask import current_app as app, url_for, request, session, jsonify, send_file, redirect
 from flask_security import auth_required, current_user, roles_required
 from sqlalchemy import text
 from werkzeug.utils import secure_filename
@@ -6,6 +6,9 @@ import os
 import uuid
 from datetime import datetime, timedelta
 from .models import db, Application, JobPost, ResumeParsingData, User, Role, AiScreeningTest, CandidateTestResult
+
+# Temporary storage for OAuth callback data (expires after 5 minutes)
+oauth_callback_store = {}
 from application.config import LocalDevelopmentConfig
 from .services.resume_parser import ResumeParserService
 from .services.jd_generator import JDGeneratorService
@@ -54,7 +57,7 @@ def start_session():
 
         if not test_result_id:
             return jsonify({"error": "test_result_id is required"}), 400
-        
+
         test_result = CandidateTestResult.query.get(test_result_id)
         if not test_result:
             return jsonify({"error": "Candidate test result not found"}), 404
@@ -63,7 +66,7 @@ def start_session():
 
         if not ai_test:
             return jsonify({"error": "AI screening test not found"}), 404
-        
+
         job = JobPost.query.get(ai_test.job_post_id)
         if not job:
             return jsonify({"error": "Job post not found"}), 404
@@ -129,7 +132,7 @@ def submit_audio(session_id):
     file = request.files.get("file")
     if not file:
         return jsonify({"error": "No audio file uploaded"}), 400
-    
+
     if file.filename == "":
         return jsonify({"error": "Invalid file name"}), 400
 
@@ -205,45 +208,77 @@ def google_login(role):
     redirect_uri = url_for('google_callback', _external=True)
     return google.authorize_redirect(redirect_uri)
 
-@app.route('/login/google/authorized')
-def google_callback():
-    token = google.authorize_access_token()
-    user_info = google.userinfo()
-    role_name = session.pop("role", "hr")
-    print(token)
-    print(user_info)
-    print(role_name)
-    user = User.query.filter_by(email=user_info["email"]).first()
-    role = Role.query.filter_by(name=role_name).first()
-    if not user:
-        user = app.security.datastore.create_user(
-                email=user_info["email"],
-                name=user_info.get("name"),
-                google_id=user_info["sub"],
-                password=hash_password("google-oauth"),
-                active=True,
-            )
-    user.roles.append(role)
-    db.session.add(user)
-    db.session.commit()
-    login_user(user)
-    token = user.get_auth_token()
+@app.route('/auth/google/callback')
+def get_google_auth_data():
+    """Retrieve stored OAuth auth data using callback token (single-use)"""
+    token = request.args.get('token')
+    if not token:
+        return jsonify({"error": "No callback token provided"}), 400
+
+    auth_data = oauth_callback_store.pop(token, None)
+    if not auth_data:
+        return jsonify({"error": "Callback token not found or expired"}), 401
+
+    if datetime.utcnow() > auth_data.get("expires_at"):
+        return jsonify({"error": "Callback token expired"}), 401
 
     return jsonify({
-            "message": "Google login successful",
-            "token": token,
+        "token": auth_data["token"],
+        "user": auth_data["user"]
+    }), 200
+
+@app.route('/login/google/authorized')
+def google_callback():
+    try:
+        token = google.authorize_access_token()
+        user_info = google.userinfo()
+        role_name = session.pop("role", "hr")
+
+        user = User.query.filter_by(email=user_info["email"]).first()
+        role = Role.query.filter_by(name=role_name).first()
+
+        if not user:
+            user = app.security.datastore.create_user(
+                    email=user_info["email"],
+                    name=user_info.get("name"),
+                    google_id=user_info["sub"],
+                    password=hash_password("google-oauth"),
+                    active=True,
+                )
+
+        if role and role not in user.roles:
+            user.roles.append(role)
+
+        db.session.add(user)
+        db.session.commit()
+        login_user(user)
+        auth_token = user.get_auth_token()
+
+        # Store auth data with a token for frontend to retrieve
+        callback_token = str(uuid.uuid4())
+        oauth_callback_store[callback_token] = {
+            "token": auth_token,
             "user": {
-                "id": user.id,
+                "id": str(user.id),
                 "name": user.name,
                 "email": user.email,
-                "roles" : [r.name for r in user.roles]
-            }
-        }), 200
+                "roles": [r.name for r in user.roles]
+            },
+            "expires_at": datetime.utcnow() + timedelta(minutes=5)
+        }
+
+        # Redirect to frontend callback handler with token
+        frontend_url = os.getenv("FRONTEND_URL", "http://localhost:5173")
+        return redirect(f"{frontend_url}/auth-callback?token={callback_token}")
+    except Exception as e:
+        print("GOOGLE_CALLBACK ERROR:", e)
+        frontend_url = os.getenv("FRONTEND_URL", "http://localhost:5173")
+        return redirect(f"{frontend_url}/login?error=google_auth_failed")
 
 @app.route("/api/login", methods=["POST"])
 @swag_from("swagger_specs/login.yaml")
 def api_login():
-    
+
     req = request.get_json()
     print(req)
     email = req.get("email")
@@ -306,35 +341,35 @@ def autofill_form():
         # Check if file is present in request
         if 'file' not in request.files:
             return jsonify({"error": "No file part in the request"}), 400
-        
+
         file = request.files['file']
         if file.filename == '':
             return jsonify({"error": "No selected file"}), 400
-        
+
         # Validate file extension
         filename = secure_filename(file.filename)
         ext = os.path.splitext(filename)[1].lower()
         if ext != '.pdf':
             return jsonify({"error": "Only PDF files are allowed"}), 400
-        
+
         # Read file content
         pdf_content = file.read()
         if not pdf_content:
             return jsonify({"error": "File is empty"}), 400
-        
+
         # Process with AutofillFormService
         service = AutofillFormService()
         result = service.autofill_form(pdf_content)
-        
+
         if not result.get("success"):
             error_msg = result.get("error", "Failed to autofill form")
             return jsonify({"error": error_msg}), 500
-        
+
         return jsonify({
             "message": "Form autofilled successfully",
             "form_data": result.get("form_data")
         }), 200
-        
+
     except ValueError as ve:
         return jsonify({"error": str(ve)}), 400
     except Exception as e:
@@ -421,36 +456,36 @@ def create_application():
     """Create a new application. Used for testing upload_resume and analyze_resume routes."""
     try:
         data = request.get_json() or {}
-        
+
         # Validate required fields
         if 'job_id' not in data:
             return jsonify({"error": "job_id is required"}), 400
         if 'applicant_id' not in data:
             return jsonify({"error": "applicant_id is required"}), 400
-        
+
         job_id = data['job_id']
         applicant_id = data['applicant_id']
-        
+
         # Validate that job_post exists
         job_post = JobPost.query.get(job_id)
         if not job_post:
             return jsonify({"error": "Job post not found"}), 404
-        
+
         # Validate that user exists
         user = User.query.get(applicant_id)
         if not user:
             return jsonify({"error": "User not found"}), 404
-        
+
         # Create application
         application = Application(
             job_id=job_id,
             applicant_id=applicant_id,
             status=data.get('status', 'Applied')
         )
-        
+
         db.session.add(application)
         db.session.commit()
-        
+
         return jsonify({
             "message": "Application created successfully",
             "application_id": str(application.id),
@@ -458,7 +493,7 @@ def create_application():
             "applicant_id": str(application.applicant_id),
             "status": application.status
         }), 201
-        
+
     except Exception as e:
         db.session.rollback()
         return jsonify({"error": f"Failed to create application: {str(e)}"}), 500
@@ -542,7 +577,7 @@ def list_job_descriptions():
         job_posts = JobPost.query.filter_by(status='Published')\
                                 .order_by(JobPost.created_at.desc())\
                                 .all()
-        
+
         return jsonify({
             'job_descriptions': [{
                 'id': str(jp.id),
@@ -556,7 +591,7 @@ def list_job_descriptions():
                 'hr_manager_id': str(jp.hr_manager_id)
             } for jp in job_posts]
         }), 200
-        
+
     except Exception as e:
         return jsonify({'error': f'Failed to retrieve job descriptions: {str(e)}'}), 500
 
@@ -570,7 +605,7 @@ def get_job_description(job_description_id):
         job_post = JobPost.query.get(job_description_id)
         if not job_post:
             return jsonify({'error': 'Job post not found'}), 404
-        
+
         return jsonify({
             'job_description': {
                 'id': str(job_post.id),
@@ -593,7 +628,7 @@ def get_job_description(job_description_id):
                 'hr_manager_id': str(job_post.hr_manager_id)
             }
         }), 200
-        
+
     except Exception as e:
         return jsonify({'error': f'Failed to retrieve job description: {str(e)}'}), 500
 
@@ -607,26 +642,26 @@ def update_job_description(job_description_id):
         job_post = JobPost.query.get(job_description_id)
         if not job_post:
             return jsonify({'error': 'Job post not found'}), 404
-        
+
         # Check if user has permission to edit (only creator can edit)
         if job_post.hr_manager_id != current_user.id:
             return jsonify({'error': 'Permission denied. You can only edit your own job posts.'}), 403
-        
+
         data = request.get_json() or {}
-        
+
         # Allowed fields that can be updated
         updatable_fields = [
-            'title', 'description', 'department', 'location', 
+            'title', 'description', 'department', 'location',
             'employment_type', 'experience_years', 'salary_range',
-            'education_level', 'responsibilities', 'required_skills', 
+            'education_level', 'responsibilities', 'required_skills',
             'company_overview', 'benefits', 'keywords', 'status'
         ]
-        
+
         # Update fields if provided
         for field in updatable_fields:
             if field in data:
                 setattr(job_post, field, data[field])
-        
+
         generator = JDGeneratorService()
         params = {
             'title': job_post.title,
@@ -642,9 +677,9 @@ def update_job_description(job_description_id):
             'keywords': job_post.keywords,
         }
         job_post.generated_jd = {'markdown': generator.generate(params)}
-        
+
         db.session.commit()
-        
+
         return jsonify({
             'message': 'Job description updated successfully',
             'job_description': {
@@ -668,7 +703,7 @@ def update_job_description(job_description_id):
                 'hr_manager_id': str(job_post.hr_manager_id)
             }
         }), 200
-        
+
     except ValueError as ve:
         db.session.rollback()
         return jsonify({'error': str(ve)}), 400
@@ -686,22 +721,22 @@ def delete_job_description(job_description_id):
         job_post = JobPost.query.get(job_description_id)
         if not job_post:
             return jsonify({'error': 'Job post not found'}), 404
-        
+
         # Check if user has permission to delete (only creator can delete)
         if job_post.hr_manager_id != current_user.id:
             return jsonify({'error': 'Permission denied. You can only delete your own job posts.'}), 403
-        
+
         # Store title for response message
         title = job_post.title
-        
+
         # Delete the job post
         db.session.delete(job_post)
         db.session.commit()
-        
+
         return jsonify({
             'message': f'Job description "{title}" deleted successfully'
         }), 200
-        
+
     except Exception as e:
         db.session.rollback()
         return jsonify({'error': f'Failed to delete job description: {str(e)}'}), 500
@@ -760,7 +795,7 @@ def create_ai_screening_test():
             "test_id": str(ai_test_obj.id),
             "expires_at": expiry.isoformat()
         }), 200
-        
+
     except Exception as e:
         print("CREATE_AI_TEST ERROR:", e)
         db.session.rollback()
@@ -789,7 +824,7 @@ def get_conversation(test_result_id):
             "test_result_id": str(result.id),
             "conversation": formatted
         }), 200
-        
+
     except Exception as e:
         print("GET_CONVERSATION_JSON ERROR:", e)
         return jsonify({"error": "Internal server error"}), 500

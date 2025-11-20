@@ -16,11 +16,6 @@ const authService = {
       
       const { token, user } = response.data;
       
-      // Store token and user data
-      localStorage.setItem('auth_token', token);
-      localStorage.setItem('auth_user', JSON.stringify(user));
-      localStorage.setItem('auth_isLoggedIn', 'true');
-      
       return {
         token,
         user: {
@@ -70,26 +65,10 @@ const authService = {
   },
 
   /**
-   * Logout user
+   * Logout user - note: store action handles localStorage clearing
    */
   logout() {
-    localStorage.removeItem('auth_token');
-    localStorage.removeItem('auth_user');
-    localStorage.removeItem('auth_isLoggedIn');
-  },
-
-  /**
-   * Get stored auth token
-   */
-  getToken() {
-    return localStorage.getItem('auth_token');
-  },
-
-  /**
-   * Check if user is authenticated
-   */
-  isAuthenticated() {
-    return !!localStorage.getItem('auth_token');
+    // localStorage clearing is handled by authStore.logout()
   },
 };
 

@@ -43,6 +43,11 @@ const routes = [
     component: () => import('@/views/RegisterView.vue'),
   },
   {
+    path: '/auth-callback',
+    name: 'AuthCallback',
+    component: () => import('@/views/AuthCallbackView.vue'),
+  },
+  {
     path: '/profile-setup',
     name: 'ProfileSetup',
     component: () => import('@/views/ProfileSetupView.vue'),
@@ -119,7 +124,7 @@ router.beforeEach((to, from, next) => {
   const authStore = useAuthStore();
 
   // Public routes accessible to everyone
-  const publicRoutes = ['/', '/jobs', '/explore', '/login', '/register'];
+  const publicRoutes = ['/', '/jobs', '/explore', '/login', '/register', '/auth-callback'];
 
   // Routes requiring authentication
   const applicantRoutes = [
