@@ -40,16 +40,25 @@ export default {
     try {
       const params = new URLSearchParams(window.location.search);
       const token = params.get('token');
-      
+      const error = params.get('error');
+
+      // Check for OAuth errors from backend
+      if (error) {
+        toast.error('Google authentication failed. Please try again.');
+        this.$router.push('/login');
+        return;
+      }
+
       if (!token) {
         throw new Error('No callback token provided');
       }
 
       const backendUrl = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:5000';
       const response = await fetch(`${backendUrl}/auth/google/callback?token=${token}`);
-      
+
       if (!response.ok) {
-        throw new Error('Failed to retrieve auth data');
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to retrieve auth data');
       }
 
       const authData = await response.json();
@@ -58,18 +67,37 @@ export default {
       // Update auth store with Google OAuth data
       authStore.setGoogleAuthData(authData.user, authData.token);
 
-      // Redirect based on role
       const role = authData.user.roles?.[0];
-      if (role === 'Support') {
+      const isNewUser = authData.is_new_user;
+      const authType = authData.auth_type;
+
+      // Determine success message and redirect destination
+      const isNewRegistration = authType === 'register' && isNewUser;
+      const successMessage = isNewRegistration ? 'Account created successfully!' : 'Welcome back!';
+
+      // Redirect based on role and registration status
+      if (authType === 'register' && isNewUser && role === 'applicant') {
+        // New applicant registration - send to profile setup
+        toast.success(successMessage);
+        this.$router.push('/profile-setup');
+      } else if (role === 'Support') {
+        toast.success(successMessage);
         this.$router.push('/support-dashboard');
       } else if (role === 'HR') {
+        toast.success(successMessage);
         this.$router.push('/jobs');
       } else {
+        // Default: applicant dashboard
+        toast.success(successMessage);
         this.$router.push('/home');
       }
     } catch (error) {
-      toast.error(error.message || 'Google sign in failed');
-      this.$router.push('/login');
+      console.error('Auth callback error:', error);
+      toast.error(error.message || 'Authentication failed. Please try again.');
+      // Redirect to appropriate page based on context
+      const params = new URLSearchParams(window.location.search);
+      const isRegister = window.location.pathname.includes('register');
+      this.$router.push(isRegister ? '/register' : '/login');
     }
   },
 };

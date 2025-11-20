@@ -13,9 +13,9 @@ const authService = {
         email,
         password,
       });
-      
+
       const { token, user } = response.data;
-      
+
       return {
         token,
         user: {
@@ -47,9 +47,9 @@ const authService = {
         password,
         role,
       });
-      
+
       const { user } = response.data;
-      
+
       return {
         user: {
           id: user.id,
@@ -64,12 +64,6 @@ const authService = {
     }
   },
 
-  /**
-   * Logout user - note: store action handles localStorage clearing
-   */
-  logout() {
-    // localStorage clearing is handled by authStore.logout()
-  },
 };
 
 export default authService;

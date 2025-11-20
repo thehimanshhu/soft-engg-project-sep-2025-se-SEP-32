@@ -284,10 +284,9 @@ export default {
         toast.error('Please select a role.');
         return;
       }
-      this.googleLoading = true;
-      // TODO: Implement Google OAuth integration
-      toast.info('Google registration coming soon');
-      this.googleLoading = false;
+      // Redirect to backend OAuth flow
+      const backendUrl = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:5000';
+      window.location.href = `${backendUrl}/register/google/${this.selectedRole.toLowerCase()}`;
     },
 
     async handleRegister() {

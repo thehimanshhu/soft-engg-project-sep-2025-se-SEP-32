@@ -205,6 +205,17 @@ def google_login(role):
     if role not in allowed_roles:
         return jsonify({"error": "Invalid role"}), 400
     session["role"] = role
+    session["auth_type"] = "login"
+    redirect_uri = url_for('google_callback', _external=True)
+    return google.authorize_redirect(redirect_uri)
+
+@app.route('/register/google/<role>')
+def google_register(role):
+    allowed_roles = ["hr", "applicant", "support"]
+    if role not in allowed_roles:
+        return jsonify({"error": "Invalid role"}), 400
+    session["role"] = role
+    session["auth_type"] = "register"
     redirect_uri = url_for('google_callback', _external=True)
     return google.authorize_redirect(redirect_uri)
 
@@ -224,7 +235,9 @@ def get_google_auth_data():
 
     return jsonify({
         "token": auth_data["token"],
-        "user": auth_data["user"]
+        "user": auth_data["user"],
+        "is_new_user": auth_data.get("is_new_user", False),
+        "auth_type": auth_data.get("auth_type", "login")
     }), 200
 
 @app.route('/login/google/authorized')
@@ -233,8 +246,10 @@ def google_callback():
         token = google.authorize_access_token()
         user_info = google.userinfo()
         role_name = session.pop("role", "hr")
+        auth_type = session.pop("auth_type", "login")
 
         user = User.query.filter_by(email=user_info["email"]).first()
+        is_new_user = user is None
         role = Role.query.filter_by(name=role_name).first()
 
         if not user:
@@ -264,6 +279,8 @@ def google_callback():
                 "email": user.email,
                 "roles": [r.name for r in user.roles]
             },
+            "is_new_user": is_new_user,
+            "auth_type": auth_type,
             "expires_at": datetime.utcnow() + timedelta(minutes=5)
         }
 
@@ -272,6 +289,7 @@ def google_callback():
         return redirect(f"{frontend_url}/auth-callback?token={callback_token}")
     except Exception as e:
         print("GOOGLE_CALLBACK ERROR:", e)
+        auth_type = session.pop("auth_type", "login")
         frontend_url = os.getenv("FRONTEND_URL", "http://localhost:5173")
         return redirect(f"{frontend_url}/login?error=google_auth_failed")
 

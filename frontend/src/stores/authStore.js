@@ -86,7 +86,6 @@ export const useAuthStore = defineStore('authStore', {
     },
 
     logout() {
-      authService.logout();
       this.isLoggedIn = false;
       this.hasProfile = false;
       this.user = {
