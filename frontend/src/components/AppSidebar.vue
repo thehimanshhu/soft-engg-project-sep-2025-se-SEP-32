@@ -2,10 +2,7 @@
   <aside
     ref="sidebarRef"
     :class="[
-      'flex flex-col select-none h-screen fixed top-0 left-0 z-40',
-      collapsed
-        ? 'bg-white dark:bg-neutral-900'
-        : 'bg-gray-50 dark:bg-neutral-800',
+      'flex flex-col select-none h-screen fixed top-0 left-0 z-40 bg-white dark:bg-neutral-900',
       'text-neutral-800 dark:text-neutral-200',
       'transition-[width] duration-300 ease-in-out',
       collapsed ? 'w-16' : 'w-64',
@@ -32,18 +29,11 @@
           class="flex items-center gap-3 pl-3"
           @click.prevent="toggleCollapse"
         >
-          <svg
-            class="w-6 h-6 text-primary shrink-0 overflow-visible"
-            viewBox="0 0 1000 1000"
-            xmlns="http://www.w3.org/2000/svg"
-            fill="none"
-          >
-            <path
-              fill="#2563EB"
-              fill-rule="evenodd"
-              d="M68.692 334.16c-91.59 91.589-91.59 240.085 0 331.674L334.16 931.302c91.589 91.588 240.085 91.588 331.674-.001l265.468-265.467c91.588-91.59 91.588-240.085-.001-331.674L665.834 68.692c-91.59-91.59-240.085-91.59-331.674 0L68.692 334.16Zm431.302 330.06c90.694 0 164.216-73.522 164.216-164.216s-73.522-164.216-164.216-164.216-164.216 73.522-164.216 164.216S409.3 664.22 499.994 664.22Z"
-            />
-          </svg>
+          <img
+            src="/favicon.svg"
+            alt="GenHire"
+            class="w-6 h-6 shrink-0"
+          />
           <!-- <transition name="fade">
             <span
               v-if="!collapsed"
@@ -75,37 +65,26 @@
             <AppTooltip v-if="collapsed" :text="item.label">
               <router-link
                 :to="item.to"
-                :class="[
-                  'flex items-center rounded-full gap-2.5 px-3 py-2.5 transition-colors font-display text-sm',
-                  activeItem === item.key
-                    ? 'bg-gray-200 dark:bg-neutral-800 text-neutral-900 dark:text-white'
-                    : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-gray-200/60 dark:hover:bg-neutral-800/60',
-                ]"
+                :class="getNavItemClasses(item.key)"
               >
                 <component
                   :is="item.icon"
-                  class="w-5 h-5 shrink-0 ml-[1.5px]"
+                  :class="getNavItemIconClasses(item.key)"
                   stroke-width="1.75"
                 />
-                <span v-if="!collapsed">{{ item.label }}</span>
               </router-link>
             </AppTooltip>
             <router-link
               v-else
               :to="item.to"
-              :class="[
-                'flex items-center rounded-full gap-2.5 px-3 py-2.5 transition-colors font-display text-sm',
-                activeItem === item.key
-                  ? 'bg-gray-200 dark:bg-neutral-800 text-neutral-900 dark:text-white'
-                  : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-gray-200/60 dark:hover:bg-neutral-800/60',
-              ]"
+              :class="getNavItemClasses(item.key)"
             >
               <component
                 :is="item.icon"
-                class="w-5 h-5 shrink-0 ml-[1.5px]"
+                :class="getNavItemIconClasses(item.key)"
                 stroke-width="1.75"
               />
-              <span v-if="!collapsed">{{ item.label }}</span>
+              <span>{{ item.label }}</span>
             </router-link>
           </li>
         </ul>
@@ -121,30 +100,12 @@
           <!-- TODO: Add support page/modal implementation -->
           <li class="relative">
             <AppTooltip v-if="collapsed" text="Support">
-              <button
-                :class="[
-                  'flex items-center rounded-full gap-2.5 px-3 py-2.5 transition-colors font-display text-sm w-full',
-                  'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-gray-200/60 dark:hover:bg-neutral-800/60',
-                ]"
-              >
-                <IconHeadset
-                  class="w-5 h-5 shrink-0 ml-[1.5px]"
-                  stroke-width="1.75"
-                />
-                <span v-if="!collapsed">Support</span>
+              <button :class="[navItemClasses, 'w-full']">
+                <IconHeadset :class="inactiveIconClasses" />
               </button>
             </AppTooltip>
-            <button
-              v-if="!collapsed"
-              :class="[
-                'flex items-center rounded-full gap-2.5 px-3 py-2.5 transition-colors font-display text-sm w-full',
-                'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-gray-200/60 dark:hover:bg-neutral-800/60',
-              ]"
-            >
-              <IconHeadset
-                class="w-5 h-5 shrink-0 ml-[1.5px]"
-                stroke-width="1.75"
-              />
+            <button v-else :class="[navItemClasses, 'w-full']">
+              <IconHeadset :class="inactiveIconClasses" />
               <span>Support</span>
             </button>
           </li>
@@ -153,11 +114,7 @@
 
       <div class="px-2 pb-2" @click.stop>
         <Menu as="div" class="relative" portal>
-          <MenuButton
-            :class="[
-              'flex items-center w-full p-2 hover:bg-neutral-100 rounded-lg dark:hover:bg-neutral-800 transition-colors gap-3 px-2 justify-start',
-            ]"
-          >
+          <MenuButton :class="menuButtonClasses">
             <div
               class="bg-gray-300 text-gray-700 w-8 h-8 rounded-full flex items-center justify-center text-xs font-display shrink-0"
             >
@@ -190,23 +147,11 @@
             leave-from-class="scale-100 opacity-100"
             leave-to-class="scale-95 opacity-0"
           >
-            <MenuItems
-              :class="[
-                'absolute z-[100] bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 rounded-2xl shadow-lg p-2 w-[200px] space-y-1',
-                collapsed
-                  ? 'right-0 translate-x-full mr-2 bottom-full mb-2'
-                  : 'left-4 bottom-full mb-2',
-              ]"
-            >
+            <MenuItems :class="menuItemsClasses">
               <MenuItem v-slot="{ active }">
                 <router-link
                   to="/profile"
-                  :class="[
-                    'flex items-center gap-3 px-3 py-2 text-[14px] rounded-xl',
-                    active
-                      ? 'bg-neutral-100 dark:bg-neutral-800'
-                      : 'text-neutral-700 dark:text-neutral-300',
-                  ]"
+                  :class="getMenuItemClasses(active, false)"
                 >
                   <IconUser class="w-4 h-4" />
                   <span class="font-display font-medium">Profile</span>
@@ -215,13 +160,7 @@
               <MenuItem v-slot="{ active }">
                 <button
                   @click="openLogoutModal"
-                  :class="[
-                    'flex items-center w-full gap-3 px-3 py-2 text-[14px] rounded-xl transition-colors',
-                    'hover:bg-red-50 dark:hover:bg-red-900/20 hover:text-red-700 dark:hover:text-red-300',
-                    active
-                      ? 'bg-red-50 text-red-700 dark:bg-red-900/20 dark:text-red-300'
-                      : 'text-red-600 dark:text-red-400',
-                  ]"
+                  :class="getMenuItemClasses(active, true)"
                 >
                   <IconLogout class="w-4 h-4" />
                   <span class="font-display font-medium">Logout</span>
@@ -294,6 +233,29 @@ export default {
       if (route === 'HRDashboard') return 'hr-dashboard';
       return '';
     },
+    navItemClasses() {
+      return 'flex items-center rounded-full gap-2.5 px-3 py-2.5 transition-colors font-display text-sm text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-gray-200/60 dark:hover:bg-neutral-800/60';
+    },
+    navItemActiveClasses() {
+      return 'bg-gray-200 dark:bg-neutral-800 text-neutral-900 dark:text-white font-medium';
+    },
+    inactiveIconClasses() {
+      return 'w-5 h-5 shrink-0 ml-[1.5px] text-neutral-500 dark:text-neutral-400';
+    },
+    activeIconClasses() {
+      return 'w-5 h-5 shrink-0 ml-[1.5px] text-neutral-900 dark:text-white';
+    },
+    menuButtonClasses() {
+      return 'flex items-center w-full p-2 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-lg transition-colors gap-3 px-2 justify-start';
+    },
+    menuItemsClasses() {
+      return [
+        'absolute z-[100] bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 rounded-2xl shadow-lg p-2 w-[200px] space-y-1',
+        this.collapsed
+          ? 'right-0 translate-x-full mr-2 bottom-full mb-2'
+          : 'left-4 bottom-full mb-2',
+      ];
+    },
     navItems() {
       const a = this.authStore;
       const items = [];
@@ -344,6 +306,34 @@ export default {
     document.removeEventListener('click', this.handleClickOutside);
   },
   methods: {
+    getNavItemClasses(itemKey) {
+      return [
+        this.navItemClasses,
+        this.activeItem === itemKey ? this.navItemActiveClasses : '',
+      ];
+    },
+    getNavItemIconClasses(itemKey) {
+      return this.activeItem === itemKey
+        ? this.activeIconClasses
+        : this.inactiveIconClasses;
+    },
+    getMenuItemClasses(active, isLogout) {
+      const baseClasses = 'flex items-center gap-3 px-3 py-2 text-[14px] rounded-xl';
+      if (isLogout) {
+        return [
+          baseClasses,
+          'w-full transition-colors',
+          'hover:bg-red-50 dark:hover:bg-red-900/20 hover:text-red-700 dark:hover:text-red-300',
+          active
+            ? 'bg-red-50 text-red-700 dark:bg-red-900/20 dark:text-red-300'
+            : 'text-red-600 dark:text-red-400',
+        ];
+      }
+      return [
+        baseClasses,
+        active ? 'bg-neutral-100 dark:bg-neutral-800' : 'text-neutral-700 dark:text-neutral-300',
+      ];
+    },
     toggleCollapse() {
       const newCollapsed = !this.collapsed;
       this.$emit('update:collapsed', newCollapsed);
@@ -387,14 +377,3 @@ export default {
   },
 };
 </script>
-
-<style scoped>
-.fade-enter-active,
-.fade-leave-active {
-  transition: opacity 0.2s;
-}
-.fade-enter-from,
-.fade-leave-to {
-  opacity: 0;
-}
-</style>

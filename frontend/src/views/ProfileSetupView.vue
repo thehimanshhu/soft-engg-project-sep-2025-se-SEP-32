@@ -47,7 +47,7 @@
               ? 'border-primary bg-primary/5 dark:bg-primary/10'
               : 'border-gray-300 dark:border-gray-600 hover:border-primary',
           ]"
-          style="min-height: calc(100vh - 300px)"
+          style="min-height: 350px"
         >
           <input
             ref="fileInput"

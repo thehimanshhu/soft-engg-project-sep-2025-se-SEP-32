@@ -2,14 +2,9 @@
   <li class="relative">
     <Menu as="div" class="relative" portal>
       <AppTooltip v-if="collapsed" text="Notifications">
-        <MenuButton
-          :class="[
-            'flex items-center rounded-full gap-2.5 px-3 py-2.5 transition-colors font-display text-sm w-full relative',
-            'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-gray-200/60 dark:hover:bg-neutral-800/60',
-          ]"
-        >
+        <MenuButton :class="[navItemClasses, 'w-full']">
           <div class="relative shrink-0">
-            <IconBell class="w-5 h-5 ml-[1.5px]" stroke-width="1.75" />
+            <IconBell :class="inactiveIconClasses" stroke-width="1.75" />
             <transition name="fade">
               <div
                 v-if="notificationStore.unreadCount > 0"
@@ -17,19 +12,15 @@
               />
             </transition>
           </div>
-          <span v-if="!collapsed">Notifications</span>
         </MenuButton>
       </AppTooltip>
 
       <MenuButton
-        v-if="!collapsed"
-        :class="[
-          'flex items-center rounded-full gap-2.5 px-3 py-2.5 transition-colors font-display text-sm w-full relative',
-          'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-gray-200/60 dark:hover:bg-neutral-800/60',
-        ]"
+        v-else
+        :class="[navItemClasses, 'w-full']"
       >
         <div class="relative shrink-0">
-          <IconBell class="w-5 h-5 ml-[1.5px]" stroke-width="1.75" />
+          <IconBell :class="inactiveIconClasses" stroke-width="1.75" />
           <transition name="fade">
             <div
               v-if="notificationStore.unreadCount > 0"
@@ -165,6 +156,12 @@ export default {
   },
   computed: {
     notificationStore: () => useNotificationStore(),
+    navItemClasses() {
+      return 'flex items-center rounded-full gap-2.5 px-3 py-2.5 transition-colors font-display text-sm text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-gray-200/60 dark:hover:bg-neutral-800/60';
+    },
+    inactiveIconClasses() {
+      return 'w-5 h-5 shrink-0 ml-[1.5px] text-neutral-500 dark:text-neutral-400';
+    },
   },
   methods: {
     formatTime(timestamp) {
@@ -191,17 +188,6 @@ export default {
         this.$router.push(notif.actionUrl);
       }
     },
-  },
-};
-</script>
-
-<style scoped>
-.fade-enter-active,
-.fade-leave-active {
-  transition: opacity 0.2s;
-}
-.fade-enter-from,
-.fade-leave-to {
-  opacity: 0;
-}
-</style>
+    },
+    };
+    </script>

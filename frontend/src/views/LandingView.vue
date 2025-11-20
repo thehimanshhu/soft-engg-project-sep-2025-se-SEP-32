@@ -21,11 +21,11 @@
             >
               <div class="text-center">
                 <a
-                  href="https://github.com/22f3002094/soft-engg-project-sep-2025-se-SEP-32"
-                  target="_blank"
-                  rel="noopener"
-                  class="group mb-8 inline-flex items-center justify-center px-4 py-1 bg-white/60 backdrop-blur-sm rounded-full text-sm font-medium text-gray-800 border border-gray-900/10 hover:border-gray-900/20 hover:bg-white/80 transition-all shadow-[0_4px_6px_rgb(37,99,235,0.08)]"
-                >
+                   href="https://github.com/22f3002094/soft-engg-project-sep-2025-se-SEP-32"
+                   target="_blank"
+                   rel="noopener"
+                   class="group mb-8 inline-flex items-center justify-center px-4 py-1 bg-white/60 backdrop-blur-sm rounded-full text-sm font-medium text-gray-800 border border-gray-900/10 hover:border-gray-900/20 hover:bg-white/80 transition-all shadow-[0_4px_6px_rgb(37,99,235,0.08)] text-reveal"
+                 >
                   <svg
                     class="w-4 h-4 mr-2 overflow-visible"
                     fill="currentColor"
@@ -42,24 +42,24 @@
                   Star us on GitHub
                 </a>
                 <h1
-                  class="text-4xl md:text-6xl font-bold tracking-tight text-gray-900 dark:text-white"
-                >
-                  Connecting Talent<br class="hidden md:block" />
-                  with Opportunity
-                </h1>
+                   class="text-4xl md:text-6xl font-bold tracking-tight text-gray-900 dark:text-white text-reveal-delay-1"
+                 >
+                   Connecting Talent<br class="hidden md:block" />
+                   with Opportunity
+                 </h1>
                 <p
-                  class="mt-4 font-sans font-light text-black/50 mx-auto text-lg leading-7 tracking-wide"
-                  style="max-width: 652px"
-                >
-                  Effortlessly connect with top talent or discover your dream
-                  job with Genhire, powered by AI and seamless experiences.
-                </p>
+                   class="mt-4 font-sans font-light text-black/50 mx-auto text-lg leading-7 tracking-wide text-reveal-delay-2"
+                   style="max-width: 652px"
+                 >
+                   Effortlessly connect with top talent or discover your dream
+                   job with Genhire, powered by AI and seamless experiences.
+                 </p>
 
-                <div class="mt-8 flex justify-center gap-4 flex-wrap">
-                  <button
-                    @click="goToJobs"
-                    class="btn-primary group flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden h-12 px-6 bg-primary text-white text-base leading-normal tracking-[0.015em] transition-colors"
-                  >
+                <div class="mt-8 flex justify-center gap-4 flex-wrap text-reveal-delay-3">
+                   <button
+                     @click="goToJobs"
+                     class="btn-primary group flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden h-12 px-6 bg-primary text-white text-base leading-normal tracking-[0.015em] transition-colors"
+                   >
                     <span class="flex items-center gap-2 whitespace-nowrap">
                       <span class="truncate">Find Your Dream Job</span>
                       <IconArrowRight
