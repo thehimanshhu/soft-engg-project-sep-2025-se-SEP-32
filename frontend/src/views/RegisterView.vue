@@ -130,7 +130,7 @@
         <div>
           <button
             type="submit"
-            :disabled="loading || !acceptTerms"
+            :disabled="loading"
             class="btn-primary w-full flex justify-center items-center"
           >
             <template v-if="loading">
@@ -258,7 +258,16 @@ export default {
   },
   methods: {
     _handleRegistrationSuccess(authStore) {
-      authStore.setRole(this.selectedRole);
+      // Validate that selected role matches user's actual role
+      const userRole = authStore.user?.roles?.[0];
+      const selectedRoleLower = this.selectedRole.toLowerCase();
+      
+      if (userRole && userRole.toLowerCase() !== selectedRoleLower) {
+        toast.error(`Invalid role selection. Your account was created as ${userRole}, not ${this.selectedRole}.`);
+        authStore.logout();
+        return;
+      }
+
       toast.success('Account created successfully!');
 
       if (this.selectedRole === 'Support') {
@@ -276,24 +285,12 @@ export default {
         return;
       }
       this.googleLoading = true;
-      const authStore = useAuthStore();
-      setTimeout(() => {
-        const name =
-          this.selectedRole === 'Support'
-            ? 'Support Agent'
-            : this.selectedRole === 'HR'
-            ? 'HR Manager'
-            : 'Google User';
-
-        authStore.login({
-          name: name,
-          email: 'user@gmail.com', // Mock Google email
-        });
-        this._handleRegistrationSuccess(authStore);
-      }, 1000);
+      // TODO: Implement Google OAuth integration
+      toast.info('Google registration coming soon');
+      this.googleLoading = false;
     },
 
-    handleRegister() {
+    async handleRegister() {
       if (!this.$refs.registerForm.checkValidity()) {
         return;
       }
@@ -305,21 +302,18 @@ export default {
         toast.error('Please select a role.');
         return;
       }
-      this.loading = true;
 
-      setTimeout(() => {
-        const authStore = useAuthStore();
-        authStore.login({
-          name:
-            this.selectedRole === 'Support'
-              ? 'Support Agent'
-              : this.selectedRole === 'HR'
-              ? 'HR Manager'
-              : this.firstName + ' ' + this.lastName,
-          email: this.email,
-        });
+      const authStore = useAuthStore();
+      const fullName = this.firstName + ' ' + this.lastName;
+
+      try {
+        await authStore.registerUser(fullName, this.email, this.password, this.selectedRole);
+        // After registration, login the user
+        await authStore.loginWithCredentials(this.email, this.password);
         this._handleRegistrationSuccess(authStore);
-      }, 1000);
+      } catch (error) {
+        toast.error(error.message || 'Registration failed. Please try again.');
+      }
     },
   },
 };

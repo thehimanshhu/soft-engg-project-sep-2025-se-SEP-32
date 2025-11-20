@@ -196,7 +196,16 @@ export default {
   },
   methods: {
     _handleLoginSuccess(authStore) {
-      authStore.setRole(this.selectedRole);
+      // Validate that selected role matches user's actual role
+      const userRole = authStore.user?.roles?.[0];
+      const selectedRoleLower = this.selectedRole.toLowerCase();
+      
+      if (userRole && userRole.toLowerCase() !== selectedRoleLower) {
+        toast.error(`Invalid role selection. You are logged in as ${userRole}, not ${this.selectedRole}.`);
+        authStore.logout();
+        return;
+      }
+
       toast.success('Welcome back!');
 
       if (this.selectedRole === 'Support') {
@@ -214,22 +223,12 @@ export default {
         return;
       }
       this.googleLoading = true;
-      const authStore = useAuthStore();
-
-      setTimeout(() => {
-        const name =
-          this.selectedRole === 'Support'
-            ? 'Support Agent'
-            : this.selectedRole === 'HR'
-            ? 'HR Manager'
-            : 'Google User';
-
-        authStore.login({ name, email: 'user@gmail.com' });
-        this._handleLoginSuccess(authStore);
-      }, 1200);
+      // TODO: Implement Google OAuth integration
+      toast.info('Google login coming soon');
+      this.googleLoading = false;
     },
 
-    handleLogin() {
+    async handleLogin() {
       if (!this.email || !this.password) {
         toast.error('Please fill in all fields.');
         return;
@@ -239,22 +238,14 @@ export default {
         return;
       }
 
-      this.loading = true;
       const authStore = useAuthStore();
 
-      setTimeout(() => {
-        authStore.login({
-          name:
-            this.selectedRole === 'Support'
-              ? 'Support Agent'
-              : this.selectedRole === 'HR'
-              ? 'HR Manager'
-              : 'Applicant',
-          email: this.email,
-        });
-
+      try {
+        await authStore.loginWithCredentials(this.email, this.password);
         this._handleLoginSuccess(authStore);
-      }, 1200);
+      } catch (error) {
+        toast.error(error.message || 'Login failed. Please try again.');
+      }
     },
   },
 };

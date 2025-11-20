@@ -157,7 +157,7 @@ router.beforeEach((to, from, next) => {
   // For authenticated routes
   if (authStore.isLoggedIn) {
     // Applicants can access applicant routes and public routes
-    if (authStore.role === 'Applicant') {
+    if (authStore.isApplicant) {
       if (
         applicantRoutes.some((route) => to.path.startsWith(route)) ||
         publicRoutes.includes(to.path) ||
@@ -175,7 +175,7 @@ router.beforeEach((to, from, next) => {
     }
 
     // HR can access HR dashboard, jobs page, notifications and public routes
-    if (authStore.role === 'hr') {
+    if (authStore.isHR) {
       if (
         to.path === '/hr-dashboard' ||
         to.path === '/notifications' ||
@@ -191,7 +191,7 @@ router.beforeEach((to, from, next) => {
     }
 
     // Support can access support routes and public routes
-    if (authStore.role === 'support') {
+    if (authStore.isSupport) {
       if (
         supportRoutes.some((route) => to.path.startsWith(route)) ||
         publicRoutes.includes(to.path) ||

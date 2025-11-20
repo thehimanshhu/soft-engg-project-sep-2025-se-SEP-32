@@ -173,7 +173,7 @@
                 {{ authStore.user?.name || 'User' }}
               </span>
               <span class="text-xs text-neutral-500">
-                {{ authStore.role }}
+                {{ authStore.currentRole }}
               </span>
               <IconDots
                 class="w-4 h-4 text-neutral-500 absolute right-2 top-1/2 transform -translate-y-1/2"

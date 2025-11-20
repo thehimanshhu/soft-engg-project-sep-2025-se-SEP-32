@@ -1,19 +1,23 @@
 import { defineStore } from 'pinia';
 import { useApplicationStore } from './applicationStore';
+import authService from '@/services/authService';
 
 export const useAuthStore = defineStore('authStore', {
   state: () => ({
     isLoggedIn: JSON.parse(localStorage.getItem('auth_isLoggedIn')) || false,
     hasProfile: JSON.parse(localStorage.getItem('auth_hasProfile')) || false,
-    role: localStorage.getItem('auth_role') || 'Applicant',
     user: JSON.parse(localStorage.getItem('auth_user')) || {
+      id: null,
       name: '',
       email: '',
       phone: '',
       experience: 0,
       skills: '',
       summary: '',
+      roles: [],
     },
+    loading: false,
+    error: null,
   }),
   getters: {
     userInitials: (state) => {
@@ -26,41 +30,64 @@ export const useAuthStore = defineStore('authStore', {
       }
       return 'U';
     },
-    isSupport: (state) => state.role === 'Support',
-    isHR: (state) => state.role === 'HR',
+    currentRole: (state) => state.user.roles?.[0]?.toLowerCase() || 'applicant',
+    isSupport: (state) => (state.user.roles?.[0]?.toLowerCase() || 'applicant') === 'support',
+    isHR: (state) => (state.user.roles?.[0]?.toLowerCase() || 'applicant') === 'hr',
+    isApplicant: (state) => (state.user.roles?.[0]?.toLowerCase() || 'applicant') === 'applicant',
   },
   actions: {
-    login(user, role = 'Applicant') {
-      this.isLoggedIn = true;
-      this.role = role;
-      this.user = { ...this.user, ...user };
-      localStorage.setItem('auth_isLoggedIn', 'true');
-      localStorage.setItem('auth_role', role);
-      localStorage.setItem('auth_user', JSON.stringify(this.user));
+    async loginWithCredentials(email, password) {
+      this.loading = true;
+      this.error = null;
+      try {
+        const response = await authService.login(email, password);
+        this.isLoggedIn = true;
+        this.user = response.user;
+        return response;
+      } catch (err) {
+        this.error = err.message;
+        throw err;
+      } finally {
+        this.loading = false;
+      }
     },
+
+    async registerUser(name, email, password, role) {
+      this.loading = true;
+      this.error = null;
+      try {
+        const response = await authService.register(name, email, password, role.toLowerCase());
+        return response;
+      } catch (err) {
+        this.error = err.message;
+        throw err;
+      } finally {
+        this.loading = false;
+      }
+    },
+
     setProfile(profile) {
       this.hasProfile = true;
       this.user = { ...this.user, ...profile };
       localStorage.setItem('auth_hasProfile', 'true');
       localStorage.setItem('auth_user', JSON.stringify(this.user));
     },
-    setRole(role) {
-      this.role = role;
-      localStorage.setItem('auth_role', role);
-    },
+
     logout() {
+      authService.logout();
       this.isLoggedIn = false;
       this.hasProfile = false;
-      this.role = 'Applicant';
       this.user = {
+        id: null,
         name: '',
         email: '',
         phone: '',
         experience: 0,
         skills: '',
         summary: '',
+        roles: [],
       };
-      localStorage.clear();
+      this.error = null;
       const appStore = useApplicationStore();
       appStore.applications = [];
     },
