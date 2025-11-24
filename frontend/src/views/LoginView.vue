@@ -13,12 +13,6 @@
       <!-- Header -->
       <div class="text-center">
         <h2 class="heading-1">Welcome back</h2>
-        <p class="mt-2 text-sm text-body">
-          or
-          <router-link to="/register" class="font-medium link hover:underline">
-            create a new account
-          </router-link>
-        </p>
       </div>
 
       <!-- Login Form -->
@@ -95,7 +89,7 @@
       <div class="relative">
         <div class="absolute inset-0 flex items-center">
           <div
-            class="w-full border-t border-gray-100 dark:border-gray-600"
+            class="w-full border-t border-gray-300 dark:border-gray-600"
           ></div>
         </div>
         <div class="relative flex justify-center text-sm">
@@ -155,7 +149,20 @@
           <span class="font-medium">Continue with Google</span>
         </template>
       </button>
-    </div>
+
+      <!-- Dashed Divider -->
+      <!-- <div class="border-t-2 border-dashed border-gray-200 dark:border-gray-700"></div> -->
+
+      <!-- Sign Up Link -->
+      <div class="text-center">
+        <p class="text-sm text-body text-muted">
+          Don't have an account?
+          <router-link to="/register" class="font-semibold text-blue-600 hover:underline transition-colors">
+            Sign up
+          </router-link>
+        </p>
+      </div>
+      </div>
   </div>
 </template>
 

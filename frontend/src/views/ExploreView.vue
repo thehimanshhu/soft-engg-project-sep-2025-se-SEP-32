@@ -6,6 +6,24 @@
         !authStore.isLoggedIn ? 'pt-16' : 'pt-5',
       ]"
     >
+      <!-- Back Button -->
+      <button @click="goBack" class="btn-secondary mb-6 flex items-center">
+        <svg
+          class="w-4 h-4 mr-2"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M15 19l-7-7 7-7"
+          ></path>
+        </svg>
+        Back
+      </button>
+
       <!-- Header: Applicants -->
       <div v-if="!authStore.isHR" class="mb-6">
         <h1 class="heading-1">Jobs</h1>
@@ -221,8 +239,12 @@ export default {
         this.currentPage++;
       }
     },
-  },
-};
+
+    goBack() {
+      this.$router.push('/');
+    },
+    },
+    };
 </script>
 
 <style scoped>

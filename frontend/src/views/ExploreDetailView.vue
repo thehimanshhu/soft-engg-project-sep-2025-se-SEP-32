@@ -46,22 +46,22 @@
               class="flex flex-wrap gap-2 text-sm text-gray-700 dark:text-gray-300"
             >
               <span
-                class="px-2 py-0.5 rounded-md bg-gray-100 dark:bg-gray-800/70"
+                class="px-3 py-1 rounded-full bg-gray-100 dark:bg-gray-800/70"
               >
                 {{ job.location }}
               </span>
               <span
-                class="px-2 py-0.5 rounded-md bg-gray-100 dark:bg-gray-800/70"
+                class="px-3 py-1 rounded-full bg-gray-100 dark:bg-gray-800/70"
               >
                 {{ formatSalary(job.salary) }}
               </span>
               <span
-                class="px-2 py-0.5 rounded-md bg-gray-100 dark:bg-gray-800/70 capitalize"
+                class="px-3 py-1 rounded-full bg-gray-100 dark:bg-gray-800/70 capitalize"
               >
                 {{ job.jobType }}
               </span>
               <span
-                class="px-2 py-0.5 rounded-md bg-gray-100 dark:bg-gray-800/70"
+                class="px-3 py-1 rounded-full bg-gray-100 dark:bg-gray-800/70"
               >
                 Posted {{ formatDate(job.postDate) }}
               </span>
