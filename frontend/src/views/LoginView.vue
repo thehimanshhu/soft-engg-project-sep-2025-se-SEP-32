@@ -6,19 +6,7 @@
       <!-- Logo -->
       <div class="flex justify-center">
         <router-link to="/" class="block">
-          <svg
-            class="w-12 h-12"
-            viewBox="0 0 1000 1000"
-            xmlns="http://www.w3.org/2000/svg"
-            fill="none"
-          >
-            <path
-              fill="#2563EB"
-              fill-rule="evenodd"
-              d="M68.692 334.16c-91.59 91.589-91.59 240.085 0 331.674L334.16 931.302c91.589 91.588 240.085 91.588 331.674-.001l265.468-265.467c91.588-91.59 91.588-240.085-.001-331.674L665.834 68.692c-91.59-91.59-240.085-91.59-331.674 0L68.692 334.16Zm431.302 330.06c90.694 0 164.216-73.522 164.216-164.216s-73.522-164.216-164.216-164.216-164.216 73.522-164.216 164.216S409.3 664.22 499.994 664.22Z"
-              clip-rule="evenodd"
-            />
-          </svg>
+          <img src="/favicon.svg" alt="Logo" class="w-12 h-12" />
         </router-link>
       </div>
 
@@ -61,10 +49,6 @@
             <IconEye v-else class="h-5 w-5" />
           </button>
         </div>
-        <div>
-          <RoleSelector v-model="selectedRole" />
-        </div>
-
         <!-- Forgot Password -->
         <!-- <div class="flex justify-end">
           <router-link
@@ -177,18 +161,16 @@
 
 <script>
 import { useAuthStore } from '../stores/authStore';
-import RoleSelector from '../components/RoleSelector.vue';
 import { IconEye, IconEyeOff } from '@tabler/icons-vue';
 import { toast } from 'vue-sonner';
 
 export default {
   name: 'LoginView',
-  components: { RoleSelector, IconEye, IconEyeOff },
+  components: { IconEye, IconEyeOff },
   data() {
     return {
       email: '',
       password: '',
-      selectedRole: '',
       loading: false,
       googleLoading: false,
       showPassword: false,
@@ -196,21 +178,12 @@ export default {
   },
   methods: {
     _handleLoginSuccess(authStore) {
-      // Validate that selected role matches user's actual role
       const userRole = authStore.user?.roles?.[0];
-      const selectedRoleLower = this.selectedRole.toLowerCase();
-      
-      if (userRole && userRole.toLowerCase() !== selectedRoleLower) {
-        toast.error(`Invalid role selection. You are logged in as ${userRole}, not ${this.selectedRole}.`);
-        authStore.logout();
-        return;
-      }
-
       toast.success('Welcome back!');
 
-      if (this.selectedRole === 'Support') {
+      if (userRole?.toLowerCase() === 'support') {
         this.$router.push('/support-dashboard');
-      } else if (this.selectedRole === 'HR') {
+      } else if (userRole?.toLowerCase() === 'hr') {
         this.$router.push('/jobs');
       } else {
         this.$router.push('/home');
@@ -218,22 +191,14 @@ export default {
     },
 
     loginWithGoogle() {
-      if (!this.selectedRole) {
-        toast.error('Please select a role.');
-        return;
-      }
       // Redirect to backend OAuth flow
       const backendUrl = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:5000';
-      window.location.href = `${backendUrl}/login/google/${this.selectedRole.toLowerCase()}`;
+      window.location.href = `${backendUrl}/login/google`;
     },
 
     async handleLogin() {
       if (!this.email || !this.password) {
         toast.error('Please fill in all fields.');
-        return;
-      }
-      if (!this.selectedRole) {
-        toast.error('Please select a role.');
         return;
       }
 

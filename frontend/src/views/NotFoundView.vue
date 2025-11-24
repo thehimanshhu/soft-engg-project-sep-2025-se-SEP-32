@@ -32,20 +32,31 @@
         </p>
       </div>
 
-      <div>
-        <router-link
-          to="/"
-          class="btn-primary flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden px-6 text-base font-bold leading-normal tracking-[0.015em]"
+      <div class="flex justify-center">
+        <button
+          @click="goBack"
+          class="btn-primary flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden px-6 pr-8 text-base font-bold leading-normal tracking-[0.015em]"
         >
-          <span class="truncate">Go Home</span>
-        </router-link>
+          <IconArrowLeft class="w-5 h-5 mr-2" :stroke-width="2" />
+          <span class="truncate">Go Back</span>
+        </button>
       </div>
     </div>
   </div>
 </template>
 
 <script>
+import { IconArrowLeft } from '@tabler/icons-vue';
+
 export default {
   name: 'NotFoundView',
+  components: {
+    IconArrowLeft,
+  },
+  methods: {
+    goBack() {
+      this.$router.back();
+    },
+  },
 };
 </script>

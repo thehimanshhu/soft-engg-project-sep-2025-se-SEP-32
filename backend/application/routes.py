@@ -199,12 +199,14 @@ def test_db():
     except Exception as e:
         return f"Database connection failed: {e}"
 
+@app.route('/login/google')
 @app.route('/login/google/<role>')
-def google_login(role):
+def google_login(role=None):
     allowed_roles = ["hr", "applicant", "support"]
-    if role not in allowed_roles:
+    if role and role not in allowed_roles:
         return jsonify({"error": "Invalid role"}), 400
-    session["role"] = role
+    if role:
+        session["role"] = role
     session["auth_type"] = "login"
     redirect_uri = url_for('google_callback', _external=True)
     return google.authorize_redirect(redirect_uri)
@@ -245,14 +247,16 @@ def google_callback():
     try:
         token = google.authorize_access_token()
         user_info = google.userinfo()
-        role_name = session.pop("role", "hr")
         auth_type = session.pop("auth_type", "login")
+        role_name = session.pop("role", None)
 
         user = User.query.filter_by(email=user_info["email"]).first()
         is_new_user = user is None
-        role = Role.query.filter_by(name=role_name).first()
 
         if not user:
+            # For registration: use provided role or default to "applicant"
+            if not role_name:
+                role_name = "applicant"
             user = app.security.datastore.create_user(
                     email=user_info["email"],
                     name=user_info.get("name"),
@@ -260,9 +264,10 @@ def google_callback():
                     password=hash_password("google-oauth"),
                     active=True,
                 )
-
-        if role and role not in user.roles:
-            user.roles.append(role)
+            role = Role.query.filter_by(name=role_name).first()
+            if role:
+                user.roles.append(role)
+        # For login: use existing user's role, ignore role_name from session
 
         db.session.add(user)
         db.session.commit()

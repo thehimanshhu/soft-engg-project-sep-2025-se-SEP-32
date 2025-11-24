@@ -126,6 +126,12 @@ router.beforeEach((to, from, next) => {
   // Public routes accessible to everyone
   const publicRoutes = ['/', '/jobs', '/explore', '/login', '/register', '/auth-callback'];
 
+  // Allow NotFound page for everyone
+  if (to.name === 'NotFound') {
+    next();
+    return;
+  }
+
   // Routes requiring authentication
   const applicantRoutes = [
     '/home',

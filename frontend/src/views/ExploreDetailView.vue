@@ -40,7 +40,7 @@
           class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4 mb-6"
         >
           <div class="flex-1">
-            <h1 class="heading-1 mb-3">{{ job.title }}</h1>
+            <h1 class="heading-1 md:leading-snug mb-3">{{ job.title }}</h1>
 
             <div
               class="flex flex-wrap gap-2 text-sm text-gray-700 dark:text-gray-300"
@@ -64,16 +64,6 @@
                 class="px-2 py-0.5 rounded-md bg-gray-100 dark:bg-gray-800/70"
               >
                 Posted {{ formatDate(job.postDate) }}
-              </span>
-              <span
-                class="px-2 py-0.5 rounded-md font-medium"
-                :class="
-                  job.status === 'open'
-                    ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300'
-                    : 'bg-rose-50 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300'
-                "
-              >
-                {{ job.status }}
               </span>
             </div>
           </div>
