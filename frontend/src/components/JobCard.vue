@@ -6,13 +6,10 @@
     >
       <div>
         <h2
-          class="text-lg font-semibold text-gray-700 dark:text-white mb-1 font-display tracking-tight"
+          class="text-lg font-semibold text-gray-700 dark:text-white mb-2 font-display tracking-tight"
         >
           {{ job.title }}
         </h2>
-        <p class="text-sm text-gray-500 dark:text-gray-400 mb-1 font-medium">
-          {{ job.company }}
-        </p>
         <p class="text-xs text-gray-500 dark:text-gray-500 mb-4">
           {{ job.location }}
         </p>

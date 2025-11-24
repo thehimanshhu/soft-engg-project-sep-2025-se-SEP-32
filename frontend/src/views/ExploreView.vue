@@ -65,8 +65,9 @@ import { toast } from 'vue-sonner';
 import { useApplicationStore } from '../stores/applicationStore';
 import { useAuthStore } from '../stores/authStore';
 import { useConfirmationModalStore } from '../stores/confirmationModalStore';
+import { useLoadingStore } from '../stores/loadingStore';
 import { IconPlus } from '@tabler/icons-vue';
-import jobsData from '@/assets/jobs.json';
+import apiClient from '../services/api';
 import JobCard from '@/components/JobCard.vue';
 import JobTable from '@/components/JobTable.vue';
 import JobSearchFilter from '@/components/JobSearchFilter.vue';
@@ -85,8 +86,12 @@ export default {
       statusFilter: 'all',
       currentPage: 1,
       itemsPerPage: 7,
-      jobs: jobsData,
+      jobs: [],
+      error: null,
     };
+  },
+  mounted() {
+    this.fetchJobs();
   },
   computed: {
     authStore() {
@@ -98,9 +103,9 @@ export default {
     filteredJobs() {
       let filtered = this.jobs;
 
-      // Applicants only see open jobs
+      // Applicants only see published jobs
       if (!this.authStore.isHR) {
-        filtered = filtered.filter((job) => job.status === 'open');
+        filtered = filtered.filter((job) => job.status === 'Published');
       } else {
         if (this.statusFilter !== 'all') {
           filtered = filtered.filter((job) => job.status === this.statusFilter);
@@ -135,6 +140,28 @@ export default {
     },
   },
   methods: {
+    async fetchJobs() {
+      const loadingStore = useLoadingStore();
+      try {
+        loadingStore.startLoading();
+        const response = await apiClient.get('/api/job-descriptions');
+        this.jobs = response.data.job_descriptions.map(job => ({
+          id: job.id,
+          title: job.title,
+          description: job.description,
+          location: job.location,
+          jobType: job.employment_type,
+          status: job.status,
+          salary: job.salary_range,
+        }));
+      } catch (error) {
+        console.error('Error fetching jobs:', error);
+        this.error = 'Failed to load jobs';
+        toast.error('Failed to load jobs');
+      } finally {
+        loadingStore.stopLoading();
+      }
+    },
     viewJobDetails(job) {
       const authStore = useAuthStore();
       const route = authStore.isHR ? `/jobs/${job.id}` : `/explore/${job.id}`;

@@ -7,6 +7,9 @@
   <!-- Vue Sonner Toaster -->
   <Toaster position="top-right" richColors duration="2000" />
 
+  <!-- Global Loading Spinner -->
+  <LoadingSpinner v-if="loadingStore.isLoading" :message="loadingStore.message" />
+
   <!-- Global Confirmation Modal -->
   <ConfirmationModal
     :open="confirmationModalStore.isOpen"
@@ -96,7 +99,6 @@
         v-if="authStore.isLoggedIn && route.name === 'JobDetail'"
         :isOpen="isChatOpen"
         :messages="chatMessages"
-        :mockAI="true"
         :userRole="authStore.isHR ? 'hr' : 'applicant'"
         @toggle-chat="isChatOpen = !isChatOpen"
         @close-chat="isChatOpen = false"
@@ -114,10 +116,12 @@ import 'vue-sonner/style.css';
 import AppHeader from './components/AppHeader.vue';
 import AppSidebar from './components/AppSidebar.vue';
 import ConfirmationModal from './components/ConfirmationModal.vue';
+import LoadingSpinner from './components/LoadingSpinner.vue';
 import Chatbot from './components/Chatbot.vue'; //shouldn't be lazy loaded
 import { useAuthStore } from './stores/authStore';
 import { useSidebarStore } from './stores/sidebarStore';
 import { useConfirmationModalStore } from './stores/confirmationModalStore';
+import { useLoadingStore } from './stores/loadingStore';
 import { IconMenu } from '@tabler/icons-vue';
 
 const route = useRoute();
@@ -126,6 +130,7 @@ const windowWidth = ref(0);
 const authStore = useAuthStore();
 const sidebarStore = useSidebarStore();
 const confirmationModalStore = useConfirmationModalStore();
+const loadingStore = useLoadingStore();
 const isChatOpen = ref(false);
 const chatMessages = ref([]);
 

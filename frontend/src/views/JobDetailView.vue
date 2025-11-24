@@ -1,8 +1,19 @@
 <template>
   <div class="bg-background-light dark:bg-background-dark min-h-screen">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-12">
+      <!-- Loading -->
+      <div v-if="jobs.length === 0" class="flex items-center justify-center py-12">
+        <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+      </div>
+
+      <!-- Job not found -->
+      <div v-else-if="!job.id" class="text-center py-12">
+        <p class="text-gray-600">Job not found</p>
+        <button @click="goBack" class="btn-secondary mt-4">Back</button>
+      </div>
+
       <!-- HR View -->
-      <template v-if="authStore.isHR">
+      <template v-else-if="authStore.isHR">
         <!-- Back Button -->
         <button
           @click="goBack"
@@ -188,7 +199,8 @@
 
 <script>
 import { useAuthStore } from '../stores/authStore';
-import jobsData from '@/assets/jobs.json';
+import { useLoadingStore } from '../stores/loadingStore';
+import apiClient from '../services/api';
 import candidates from '@/assets/candidates.json';
 import aiSummaries from '@/assets/aiSummaries.json';
 import interviews from '@/assets/interviews.json';
@@ -241,6 +253,7 @@ export default {
       selectedSummary: null,
       showInterviewModal: false,
       selectedInterview: null,
+      jobs: [],
     };
   },
   computed: {
@@ -248,12 +261,22 @@ export default {
       return useAuthStore();
     },
     job() {
-      const jobId = parseInt(this.$route.params.id, 10);
-      return jobsData.find((j) => j.id === jobId) || {};
+      const jobId = this.$route.params.id;
+      return this.jobs.find((j) => j.id === jobId) || {};
     },
     jobDescription() {
       const j = this.job;
-      const skills = (j.requiredSkills || []).join(' • ') || '—';
+      if (!j.id) return '';
+
+      let skillsArray = j.requiredSkills;
+      if (typeof skillsArray === 'string') {
+        skillsArray = skillsArray.split(',').map(s => s.trim());
+      }
+      if (!Array.isArray(skillsArray)) {
+        skillsArray = [];
+      }
+
+      const skills = skillsArray.join(' • ') || '—';
       return `Job Title: ${j.title}
 Level: ${j.level}
 Department: ${j.department}
@@ -282,6 +305,50 @@ We offer competitive compensation, flexible work hours, and a supportive environ
     },
   },
   methods: {
+    isValidUUID(uuid) {
+      const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+      return uuidRegex.test(uuid);
+    },
+    async fetchJobs() {
+      const loadingStore = useLoadingStore();
+      const jobId = this.$route.params.id;
+
+      // Validate UUID format before API call
+      if (!this.isValidUUID(jobId)) {
+        this.$router.replace({ name: 'NotFound' });
+        return;
+      }
+
+      try {
+        loadingStore.startLoading();
+        const response = await apiClient.get(`/api/job-descriptions/${jobId}`);
+        const job = response.data.job_description;
+
+        let requiredSkills = job.required_skills || [];
+        if (typeof requiredSkills === 'string') {
+          requiredSkills = requiredSkills.split(',').map(s => s.trim());
+        }
+
+        this.jobs = [{
+          id: job.id,
+          title: job.title,
+          description: job.description,
+          location: job.location,
+          jobType: job.employment_type,
+          status: job.status,
+          salary: job.salary_range,
+          level: job.education_level,
+          department: job.department,
+          employmentType: job.employment_type,
+          requiredSkills: requiredSkills,
+        }];
+      } catch (error) {
+        console.error('Error fetching job details:', error);
+        this.$router.replace({ name: 'NotFound' });
+      } finally {
+        loadingStore.stopLoading();
+      }
+    },
     goBack() {
       const from = this.$route.path.includes('/explore') ? '/explore' : '/jobs';
       this.$router.push(from);
@@ -360,6 +427,7 @@ We offer competitive compensation, flexible work hours, and a supportive environ
     },
   },
   mounted() {
+    this.fetchJobs();
     document.addEventListener('keydown', this.handleKeydown);
   },
   beforeUnmount() {

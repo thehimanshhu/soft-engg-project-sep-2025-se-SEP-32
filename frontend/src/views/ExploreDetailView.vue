@@ -4,6 +4,18 @@
     :class="{ 'pt-12': !authStore.isLoggedIn }"
   >
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-12">
+
+
+      <!-- Error State -->
+      <div v-if="error" class="flex items-center justify-center h-96">
+        <div class="text-center">
+          <p class="text-red-600 dark:text-red-400">{{ error }}</p>
+          <button @click="goBack" class="btn-secondary mt-4">Go Back</button>
+        </div>
+      </div>
+
+      <!-- Content -->
+      <template v-else-if="jobData">
       <!-- Back Button -->
       <button @click="goBack" class="btn-secondary mb-6 flex items-center">
         <svg
@@ -129,6 +141,7 @@
           </button>
         </div>
       </div>
+      </template>
     </div>
   </div>
 </template>
@@ -139,10 +152,20 @@ import { useApplicationStore } from '../stores/applicationStore';
 import { useAuthStore } from '../stores/authStore';
 import { useConfirmationModalStore } from '../stores/confirmationModalStore';
 import { formatSalary, formatDate } from '@/utils/formatters';
-import jobsData from '@/assets/jobs.json';
+import apiClient from '../services/api';
+import { useLoadingStore } from '../stores/loadingStore';
 
 export default {
   name: 'JobDetailView',
+  data() {
+    return {
+      jobData: null,
+      error: null,
+    };
+  },
+  mounted() {
+    this.fetchJobDetails();
+  },
   computed: {
     authStore() {
       return useAuthStore();
@@ -151,8 +174,7 @@ export default {
       return useConfirmationModalStore();
     },
     job() {
-      const jobId = parseInt(this.$route.params.id);
-      return jobsData.find((job) => job.id === jobId);
+      return this.jobData;
     },
     isApplied() {
       return (jobId) => {
@@ -172,6 +194,32 @@ export default {
     },
   },
   methods: {
+    async fetchJobDetails() {
+      const loadingStore = useLoadingStore();
+      try {
+        loadingStore.startLoading();
+        const jobId = this.$route.params.id;
+        const response = await apiClient.get(`/api/job-descriptions/${jobId}`);
+        const job = response.data.job_description;
+        this.jobData = {
+           id: job.id,
+           title: job.title,
+           description: job.description,
+           location: job.location,
+           jobType: job.employment_type,
+           status: job.status.toLowerCase(),
+           salary: job.salary_range,
+           postDate: job.created_at,
+           requirements: job.required_skills ? job.required_skills.split(',').map(s => s.trim()) : [],
+         };
+      } catch (error) {
+        console.error('Error fetching job details:', error);
+        this.error = 'Failed to load job details';
+        toast.error('Failed to load job details');
+      } finally {
+        loadingStore.stopLoading();
+      }
+    },
     startInterview(job) {
       const authStore = useAuthStore();
       if (job.status === 'closed') return;

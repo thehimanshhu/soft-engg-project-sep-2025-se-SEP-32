@@ -588,7 +588,6 @@ def generate_job_description():
         return jsonify({'error': f'Failed to generate job description: {str(e)}'}), 500
 
 @app.route('/api/job-descriptions', methods=['GET'])
-@auth_required()
 @swag_from("swagger_specs/job-descriptions-list.yaml")
 def list_job_descriptions():
     try:
@@ -615,7 +614,6 @@ def list_job_descriptions():
 
 
 @app.route('/api/job-descriptions/<job_description_id>', methods=['GET'])
-@auth_required()
 @swag_from("swagger_specs/job-descriptions-get.yaml")
 def get_job_description(job_description_id):
     """Get a specific job description."""
