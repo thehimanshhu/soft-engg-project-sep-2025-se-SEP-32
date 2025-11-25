@@ -242,7 +242,7 @@ export default {
   },
   data() {
     return {
-      candidates,
+      candidates: [],
       aiSummaries,
       interviews,
       aiFilter: { score: 85, date: '', time: '' },
@@ -349,6 +349,29 @@ We offer competitive compensation, flexible work hours, and a supportive environ
         loadingStore.stopLoading();
       }
     },
+    async fetchCandidates() {
+      const loadingStore = useLoadingStore();
+      const jobId = this.$route.params.id;
+
+      // Validate UUID format before API call
+      if (!this.isValidUUID(jobId)) {
+        this.$router.replace({ name: 'NotFound' });
+        return;
+      }
+
+      try {
+        loadingStore.startLoading();
+        const response = await apiClient.get(`/api/job-posts/${jobId}/candidates`);
+        const candidates = response.data;
+        this.candidates = candidates;
+        
+      } catch (error) {
+        console.error('Error fetching job details:', error);
+        this.$router.replace({ name: 'NotFound' });
+      } finally {
+        loadingStore.stopLoading();
+      }
+    },
     goBack() {
       const from = this.$route.path.includes('/explore') ? '/explore' : '/jobs';
       this.$router.push(from);
@@ -428,6 +451,7 @@ We offer competitive compensation, flexible work hours, and a supportive environ
   },
   mounted() {
     this.fetchJobs();
+    this.fetchCandidates();
     document.addEventListener('keydown', this.handleKeydown);
   },
   beforeUnmount() {
