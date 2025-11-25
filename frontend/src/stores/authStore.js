@@ -18,6 +18,7 @@ export const useAuthStore = defineStore('authStore', {
     },
     loading: false,
     error: null,
+    profileCache: JSON.parse(localStorage.getItem('auth_profileCache')) || {},
   }),
   getters: {
     userInitials: (state) => {
@@ -85,6 +86,18 @@ export const useAuthStore = defineStore('authStore', {
       localStorage.setItem('auth_token', token);
     },
 
+    cacheProfile(hash, profile) {
+      this.profileCache[hash] = profile;
+      localStorage.setItem('auth_profileCache', JSON.stringify(this.profileCache));
+    },
+    getCachedProfile(hash) {
+      return this.profileCache[hash] || null;
+    },
+    clearProfileCache() {
+      this.profileCache = {};
+      localStorage.removeItem('auth_profileCache');
+    },
+
     logout() {
       this.isLoggedIn = false;
       this.hasProfile = false;
@@ -103,6 +116,9 @@ export const useAuthStore = defineStore('authStore', {
       localStorage.removeItem('auth_isLoggedIn');
       localStorage.removeItem('auth_user');
       localStorage.removeItem('auth_token');
+      // Clear profile cache
+      this.clearProfileCache();
+      // Clear applications
       const appStore = useApplicationStore();
       appStore.applications = [];
     },

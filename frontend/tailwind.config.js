@@ -25,19 +25,20 @@ module.exports = {
         black: '#111111',
       },
       fontFamily: {
-        sans: ['Inter Tight', 'sans-serif'],
-        display: ['Inter Tight', 'sans-serif'],
-        brand: ['Figtree', 'sans-serif'],
-        mono: ['JetBrains Mono', 'monospace'],
+        sans: ['Commissioner', 'sans-serif'],
+        display: ['Commissioner', 'sans-serif'],
+        mono: ['JetBrains Mono', 'SF Mono', 'monospace'],
       },
       fontFeatureSettings: {
         ss01: true,
       },
       lineHeight: {
-        'extra-tight': '1.1',
+        'extra-tight': '1.2',
       },
       letterSpacing: {
         'extra-tight': '-0.02em',
+        'tight-display': '-0.015em',
+        'ultra-tight': '-0.03em',
       },
       borderRadius: {
         DEFAULT: '0.375rem',
@@ -90,11 +91,11 @@ module.exports = {
     function ({ addComponents }) {
       addComponents({
         '.btn-base': {
-          '@apply h-10 px-4 text-sm font-medium font-display rounded-full transition-colors duration-150 focus:outline-none':
+          '@apply h-12 px-6 text-base font-medium font-display tracking-tight-display rounded-full transition-colors duration-150 focus:outline-none':
             {},
         },
         '.btn-primary': {
-          '@apply btn-base bg-primary text-white dark:bg-gray-100 dark:text-gray-900 hover:bg-blue-800 dark:hover:bg-gray-200 focus:ring-1 focus:ring-gray-400/40':
+          '@apply btn-base text-white bg-gradient-to-b from-blue-500 to-blue-700 shadow-lg hover:from-blue-600 hover:to-blue-800 dark:from-blue-600 dark:to-blue-800 dark:hover:from-blue-500 dark:hover:to-blue-700 transition-all duration-150 focus:ring-2 focus:ring-blue-400 dark:focus:ring-blue-300':
             {},
         },
         '.btn-secondary': {
@@ -110,11 +111,11 @@ module.exports = {
             {},
         },
         '.heading-1': {
-           '@apply text-3xl font-semibold leading-extra-tight text-transparent bg-clip-text bg-gradient-to-b from-zinc-900 via-zinc-800 to-zinc-500 tracking-tight font-display':
+           '@apply text-3xl font-semibold leading-extra-tight text-transparent bg-clip-text bg-gradient-to-b from-zinc-900 via-zinc-800 to-zinc-500 tracking-tight-display font-display':
              {},
          },
-        '.heading-2': { '@apply text-2xl font-medium font-display text-gray-700 dark:text-gray-200': {} },
-        '.heading-3': { '@apply text-xl font-medium mb-4 font-display text-gray-700 dark:text-gray-200': {} },
+        '.heading-2': { '@apply text-2xl font-medium font-display tracking-tight-display text-gray-700 dark:text-gray-200': {} },
+        '.heading-3': { '@apply text-xl font-medium mb-4 font-display tracking-tight-display text-gray-700 dark:text-gray-200': {} },
 
         '.text-body': {
           '@apply text-gray-600 dark:text-gray-400 font-sans leading-relaxed':

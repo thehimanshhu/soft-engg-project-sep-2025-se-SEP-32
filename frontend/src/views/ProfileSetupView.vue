@@ -366,6 +366,7 @@ import {
 } from '@tabler/icons-vue';
 import { toast } from 'vue-sonner';
 import { useAuthStore } from '../stores/authStore';
+import apiClient from '../services/api';
 
 export default {
   name: 'ProfileSetupView',
@@ -388,6 +389,7 @@ export default {
       generating: false,
       saving: false,
       isDragging: false,
+      fileHash: null,
       profile: {
         name: '',
         email: '',
@@ -412,7 +414,7 @@ export default {
         this.setFile(file);
       }
     },
-    setFile(file) {
+    async setFile(file) {
       const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10 MB
 
       if (file.type !== 'application/pdf') {
@@ -426,32 +428,76 @@ export default {
       }
 
       this.uploadedFile = file;
+      this.fileHash = await this.hashFile(file);
       toast.success('Resume uploaded successfully!');
+    },
+    async hashFile(file) {
+      const buffer = await file.arrayBuffer();
+      const hashBuffer = await crypto.subtle.digest('SHA-256', buffer);
+      const hashArray = Array.from(new Uint8Array(hashBuffer));
+      return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
     },
     resetFile() {
       this.uploadedFile = null;
       this.$refs.fileInput.value = '';
     },
-    generateProfile() {
+    async generateProfile() {
       if (!this.uploadedFile) return;
 
       this.generating = true;
-      toast.info('Extracting profile from resume...');
-      // Simulate AI processing
-      setTimeout(() => {
-        this.profile = {
-          name: 'Arjun Sharma',
-          email: 'arjun.sharma@example.com',
-          phone: '+91 98765 43210',
-          experience: 3,
-          skills: 'JavaScript, Vue.js, Node.js, Python, SQL',
-          summary:
-            'Experienced full-stack developer with 3 years in web technologies. Passionate about creating efficient and user-friendly applications.',
-        };
-        this.generating = false;
-        toast.success('Profile extracted successfully!');
-        this.goToStep(2);
-      }, 2000);
+
+      const promise = (async () => {
+        try {
+          const authStore = useAuthStore();
+          
+          // Check cache first
+          const cachedProfile = authStore.getCachedProfile(this.fileHash);
+          if (cachedProfile) {
+            console.log('Using cached profile');
+            await new Promise(resolve => setTimeout(resolve, 800));
+            this.profile = cachedProfile;
+            this.generating = false;
+            this.goToStep(2);
+            return 'Using cached profile...';
+          }
+
+          const formData = new FormData();
+          formData.append('file', this.uploadedFile);
+
+          const response = await apiClient.post('/api/autofill-form', formData, {
+            headers: {
+              'Content-Type': 'multipart/form-data'
+            }
+          });
+
+          const formData_ = response.data.form_data;
+
+          this.profile = {
+            name: formData_.full_name || '',
+            email: formData_.email_address || '',
+            phone: formData_.phone_number || '',
+            experience: parseFloat(formData_.years_of_experience) || 0,
+            skills: formData_.skills || '',
+            summary: formData_.professional_experience || '',
+          };
+
+          // Cache the profile
+          authStore.cacheProfile(this.fileHash, this.profile);
+
+          this.generating = false;
+          this.goToStep(2);
+          return 'Profile extracted successfully!';
+        } catch (error) {
+          this.generating = false;
+          throw error;
+        }
+      })();
+
+      toast.promise(promise, {
+        loading: 'Extracting profile from resume...',
+        success: 'Profile extracted successfully!',
+        error: (err) => err.message || 'Failed to extract profile from resume',
+      });
     },
     goToStep(step) {
       if (step === 2 && !this.profile.name) {

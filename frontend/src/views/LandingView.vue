@@ -52,7 +52,7 @@
         <div
           class="mt-10 animate-stagger-4 opacity-0 translate-y-[30px] flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
           <button @click="goToJobs"
-            class="btn-primary h-11 px-8 flex items-center justify-center gap-2 w-full sm:w-auto"
+            class="btn-primary h-11 px-8 flex items-center justify-center gap-2 w-full sm:w-auto max-w-xs sm:max-w-none mx-auto sm:mx-0"
             aria-label="Explore jobs">
             <span>Explore Jobs</span>
             <IconArrowRight class="w-4 h-4 opacity-90" stroke-width="2" />
@@ -237,7 +237,7 @@
             smarter.</p>
           <div class="flex flex-col sm:flex-row justify-center items-center gap-4">
             <button @click="goToJobs"
-              class="btn-primary h-11 px-8 flex items-center justify-center gap-2 w-full sm:w-auto"
+              class="btn-primary h-11 px-8 flex items-center justify-center gap-2 w-full sm:w-auto max-w-xs sm:max-w-none mx-auto sm:mx-0"
               aria-label="Find your dream job">
               <span>Start for free</span>
               <IconArrowRight class="w-4 h-4 opacity-90" stroke-width="2" />
@@ -253,16 +253,16 @@
 
             <div class="md:col-span-3 lg:col-span-2 lg:pr-8">
               <router-link to="/" class="flex items-center mb-6">
-                <img src="/favicon.svg" alt="Logo" class="w-4 h-4 mr-2" />
-                <span class="text-xl text-black/90 font-brand leading-none tracking-ultra-tight overflow-visible"><span
-                    class="font-semibold">gen</span><span class="font-normal text-black/60">hire</span></span>
+                <img src="/favicon.svg" alt="Logo" class="w-4 h-4 mr-1" />
+                <span class="text-xl font-display font-semibold leading-tight tracking-ultra-tight overflow-visible relative -top-[3px] text-transparent bg-clip-text bg-gradient-to-b from-zinc-900 via-zinc-800 to-zinc-500"><span
+                    >gen</span><span>hire</span></span>
               </router-link>
               <p class="text-zinc-500 text-sm leading-relaxed mb-6 max-w-xs">
                 The recruiting platform for teams that care about craft, culture, and code quality.
               </p>
 
               <div
-                class="flex items-center gap-2 text-xs font-mono text-zinc-500 border border-zinc-200 rounded-lg px-3 py-2 w-fit">
+                class="flex items-center gap-2 text-xs font-display text-zinc-500 border border-zinc-200 rounded-lg px-3 py-2 w-fit">
                 <span class="relative flex h-2 w-2">
                   <span
                     class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>

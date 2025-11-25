@@ -37,7 +37,7 @@
         <h1 class="heading-1">Job Postings</h1>
         <button
           @click="$router.push('/jobs/create')"
-          class="btn-primary flex items-center whitespace-nowrap"
+          class="btn-primary flex items-center whitespace-nowrap w-fit"
         >
           <IconPlus class="w-4 h-4 mr-1" />
           Create

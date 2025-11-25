@@ -2,6 +2,23 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Override vue-sonner font and dark mode */
+[data-sonner-toaster] {
+  font-family: 'Commissioner', sans-serif;
+}
+
+[data-sonner-toaster][data-theme="dark"] {
+  --sonner-color-background: #1a1a1a;
+  --sonner-color-border: #2e2e2e;
+  --sonner-color-text: #ffffff;
+}
+
+[data-sonner-toaster][data-theme="light"] {
+  --sonner-color-background: #ffffff;
+  --sonner-color-border: #e5e7eb;
+  --sonner-color-text: #1a1a1a;
+}
+
 svg path {
   vector-effect: non-scaling-stroke;
 }
