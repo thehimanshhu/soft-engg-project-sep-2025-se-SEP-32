@@ -1,1294 +1,167 @@
-openapi: 3.0.1
+openapi: 3.0.3
 info:
-  title: GenHire
-  description: "HR hiring platfomrm - genHire"
+  title:  GenHire
+  version: "1.0.0"
+  description: HR hiring platfomrm - genHire.
   contact:
     name: Team 32
-  version: 1.0.0
 servers:
-- url: http://localhost:5000
-security:
-- BearerAuth: []
+  - url: http://localhost:5000
+
+tags:
+  - name: Authentication
+    description: User login and registration
+  - name: Interview
+    description: Applicant interview session and audio endpoints
+  - name: Applications
+    description: Job applications and resume upload/analysis
+  - name: Job Descriptions
+    description: Job description generation and CRUD
+  - name: Autofill
+    description: Resume -> form autofill
+  - name: Support
+    description: Support ticketing system
+  - name: HR Chat
+    description: HR chat agent endpoints
+
+security: []
+
 paths:
-  /api/applications:
-    post:
-      tags:
-      - Applications
-      summary: Create a new job application
-      requestBody:
-        content:
-          'application/json':
-            schema:
-              required:
-              - applicant_id
-              - job_id
-              type: object
-              properties:
-                applicant_id:
-                  type: string
-                  example: 123e4567-e89b-12d3-a456-426614174002
-                job_id:
-                  type: string
-                  example: 123e4567-e89b-12d3-a456-426614174001
-                status:
-                  type: string
-                  example: Applied
-        required: true
-      responses:
-        "201":
-          description: Application created successfully
-          content:
-            'application/json':
-              schema:
-                type: object
-                properties:
-                  applicant_id:
-                    type: string
-                    example: 123e4567-e89b-12d3-a456-426614174002
-                  application_id:
-                    type: string
-                    example: 123e4567-e89b-12d3-a456-426614174000
-                  job_id:
-                    type: string
-                    example: 123e4567-e89b-12d3-a456-426614174001
-                  message:
-                    type: string
-                    example: Application created successfully
-                  status:
-                    type: string
-                    example: Applied
-        "400":
-          description: Missing required fields
-          content:
-            'application/json':
-              schema:
-                type: object
-                properties:
-                  error:
-                    type: string
-                    example: "job_id is required, applicant_id is required"
-        "401":
-          description: Unauthorized - Authentication required
-          content:
-            'application/json':
-              schema:
-                type: object
-                properties:
-                  error:
-                    type: string
-                    example: Invalid or missing token
-        "404":
-          description: Job post or user not found
-          content:
-            'application/json':
-              schema:
-                type: object
-                properties:
-                  error:
-                    type: string
-                    example: Job post not found
-        "500":
-          description: Internal server error
-          content:
-            'application/json':
-              schema:
-                type: object
-                properties:
-                  error:
-                    type: string
-                    example: Failed to create application
-      x-codegen-request-body-name: body
-  /api/applications/{application_id}/resume:
-    post:
-      tags:
-      - Applications
-      - Resume Upload
-      summary: Upload a resume (PDF) for an application
-      parameters:
-      - name: application_id
-        in: path
-        description: Unique identifier of the application
-        required: true
-        schema:
-          type: string
-      requestBody:
-        content:
-          multipart/form-data:
-            schema:
-              required:
-              - file
-              type: object
-              properties:
-                file:
-                  type: string
-                  description: Resume PDF file to upload (only PDF allowed)
-                  format: binary
-        required: true
-      responses:
-        "201":
-          description: Resume uploaded successfully
-          content:
-            'application/json':
-              schema:
-                type: object
-                properties:
-                  application_id:
-                    type: string
-                    example: 123e4567-e89b-12d3-a456-426614174000
-                  message:
-                    type: string
-                    example: Resume uploaded successfully
-                  resume_file_url:
-                    type: string
-                    example: https://supabase-storage-url.com/resumes/.../resume.pdf
-        "400":
-          description: Bad request - Missing file or invalid PDF
-          content:
-            'application/json':
-              schema:
-                type: object
-                properties:
-                  error:
-                    type: string
-                    example: Only PDF files are allowed
-        "401":
-          description: Unauthorized - Authentication required
-          content:
-            'application/json':
-              schema:
-                type: object
-                properties:
-                  error:
-                    type: string
-                    example: Invalid or missing token
-        "404":
-          description: Application not found
-          content:
-            'application/json':
-              schema:
-                type: object
-                properties:
-                  error:
-                    type: string
-                    example: Application not found
-        "500":
-          description: Internal server error
-          content:
-            'application/json':
-              schema:
-                type: object
-                properties:
-                  error:
-                    type: string
-                    example: Failed to upload resume
-        "502":
-          description: Bad gateway - Supabase upload or URL generation failed
-          content:
-            'application/json':
-              schema:
-                type: object
-                properties:
-                  details:
-                    type: string
-                    example: Supabase client not initialized.
-                  error:
-                    type: string
-                    example: Upload to Supabase failed
-  /api/autofill-form:
-    post:
-      tags:
-      - Form Autofill
-      summary: Autofill a form from PDF resume
-      description: |
-        Extracts information from a PDF resume using AI and returns structured form data
-        that can be used to auto-fill application forms.
-
-        Extracted fields:
-        - Personal information (name, email, phone)
-        - Skills
-        - Education
-        - Years of experience
-        - Professional experience
-        - Projects
-      requestBody:
-        content:
-          multipart/form-data:
-            schema:
-              required:
-              - file
-              type: object
-              properties:
-                file:
-                  type: string
-                  description: PDF resume file to parse (only PDF is allowed)
-                  format: binary
-        required: true
-      responses:
-        "200":
-          description: Form autofilled successfully
-          content:
-            'application/json':
-              schema:
-                type: object
-                properties:
-                  form_data:
-                    type: object
-                    properties:
-                      education:
-                        type: string
-                        example: Bachelor CS - 2020; Master CS - 2022
-                      email_address:
-                        type: string
-                        example: john.doe@example.com
-                      full_name:
-                        type: string
-                        example: John Doe
-                      phone_number:
-                        type: string
-                        example: "+1234567890"
-                      professional_experience:
-                        type: string
-                        example: Software Engineer | Tech Corp | 2021 - Present |
-                          Built APIs
-                      projects:
-                        type: string
-                        example: "E-Commerce Platform: Full-stack solution"
-                      skills:
-                        type: string
-                        example: "Python, Flask, JavaScript, React, PostgreSQL"
-                      years_of_experience:
-                        type: string
-                        example: "3.5"
-                  message:
-                    type: string
-                    example: Form autofilled successfully
-        "400":
-          description: Missing file or invalid PDF
-          content:
-            'application/json':
-              schema:
-                type: object
-                properties:
-                  error:
-                    type: string
-                    example: Only PDF files are allowed
-        "500":
-          description: Failed to parse resume or extract data
-          content:
-            'application/json':
-              schema:
-                type: object
-                properties:
-                  error:
-                    type: string
-                    example: "VA API request failed: Connection timeout"
-  /api/job-descriptions:
-    get:
-      tags:
-      - Job Descriptions
-      summary: List all published job descriptions
-      description: |
-        Retrieves a list of all published job descriptions.
-        Only job posts with status 'Published' are returned.
-        Results are ordered by newest first.
-      responses:
-        "200":
-          description: Successfully retrieved list of job descriptions
-          content:
-            'application/json':
-              schema:
-                type: object
-                properties:
-                  job_descriptions:
-                    type: array
-                    items:
-                      type: object
-                      properties:
-                        created_at:
-                          type: string
-                          example: 2025-01-15T10:30:00
-                        description:
-                          type: string
-                          example: We are looking for an experienced software engineer
-                            to join our team.
-                        employment_type:
-                          type: string
-                          example: Full-time
-                        hr_manager_id:
-                          type: string
-                          example: 123e4567-e89b-12d3-a456-426614174002
-                        id:
-                          type: string
-                          example: 123e4567-e89b-12d3-a456-426614174001
-                        location:
-                          type: string
-                          example: "San Francisco, CA"
-                        salary_range:
-                          type: string
-                          example: "$120,000 - $150,000"
-                        status:
-                          type: string
-                          example: Published
-                        title:
-                          type: string
-                          example: Senior Software Engineer
-            empty_list:
-              example:
-                job_descriptions: []
-            single_job:
-              example:
-                job_descriptions:
-                - created_at: 2025-01-15T10:30:00
-                  description: We are looking for an experienced software engineer
-                    to join our team.
-                  employment_type: Full-time
-                  hr_manager_id: 123e4567-e89b-12d3-a456-426614174002
-                  id: 123e4567-e89b-12d3-a456-426614174001
-                  location: "San Francisco, CA"
-                  salary_range: "$120,000 - $150,000"
-                  status: Published
-                  title: Senior Software Engineer
-        "401":
-          description: Unauthorized - Authentication required
-          content:
-            'application/json':
-              schema:
-                type: object
-                properties:
-                  error:
-                    type: string
-                    example: Access denied due to invalid or missing credentials.
-        "500":
-          description: Internal server error
-          content:
-            'application/json':
-              schema:
-                type: object
-                properties:
-                  error:
-                    type: string
-                    example: Failed to retrieve job descriptions
-  /api/job-descriptions/generate:
-    post:
-      tags:
-      - Job Descriptions
-      summary: Generate a job description using AI
-      description: |
-        Generates a job description using AI and saves it to the database.
-        Requires 'title' and 'description' as mandatory fields.
-      requestBody:
-        content:
-          'application/json':
-            schema:
-              required:
-              - description
-              - title
-              type: object
-              properties:
-                benefits:
-                  type: string
-                  example: "Health insurance, 401k, flexible work hours"
-                department:
-                  type: string
-                  example: Engineering
-                description:
-                  type: string
-                  example: We are looking for an experienced software engineer to
-                    join our team.
-                education_level:
-                  type: string
-                  example: Bachelor's degree in CS
-                employment_type:
-                  type: string
-                  example: Full-time
-                experience_years:
-                  type: string
-                  example: 5-7 years
-                keywords:
-                  type: string
-                  example: "python, flask, backend, api"
-                location:
-                  type: string
-                  example: "San Francisco, CA"
-                required_skills:
-                  type: string
-                  example: "Python, Flask, PostgreSQL, Docker, AWS"
-                responsibilities:
-                  type: string
-                  example: "Lead development of new features, mentor juniors"
-                salary_range:
-                  type: string
-                  example: "$120,000 - $150,000"
-                status:
-                  type: string
-                  example: Draft
-                title:
-                  type: string
-                  example: Senior Software Engineer
-        required: true
-      responses:
-        "201":
-          description: Job description generated successfully
-          content:
-            'application/json':
-              schema:
-                type: object
-                properties:
-                  job_description:
-                    type: object
-                    properties:
-                      benefits:
-                        type: string
-                        example: "Health insurance, remote work"
-                      created_at:
-                        type: string
-                        example: 2025-01-15T10:30:00
-                      department:
-                        type: string
-                        example: Engineering
-                      description:
-                        type: string
-                        example: We are looking for an experienced software engineer
-                          to join our team.
-                      education_level:
-                        type: string
-                        example: Bachelor's degree in Computer Science
-                      employment_type:
-                        type: string
-                        example: Full-time
-                      experience_years:
-                        type: string
-                        example: 5-7 years
-                      generated_jd:
-                        type: object
-                        properties: {}
-                        description: AI-generated structured job description
-                      hr_manager_id:
-                        type: string
-                        example: 123e4567-e89b-12d3-a456-426614174001
-                      id:
-                        type: string
-                        example: 123e4567-e89b-12d3-a456-426614174000
-                      keywords:
-                        type: string
-                        example: "python, flask, backend"
-                      location:
-                        type: string
-                        example: "San Francisco, CA"
-                      required_skills:
-                        type: string
-                        example: "Python, Flask, PostgreSQL"
-                      responsibilities:
-                        type: string
-                        example: "Lead development, mentor developers"
-                      salary_range:
-                        type: string
-                        example: "$120,000 - $150,000"
-                      status:
-                        type: string
-                        example: Draft
-                      title:
-                        type: string
-                        example: Senior Software Engineer
-                  message:
-                    type: string
-                    example: Job description generated and created successfully
-        "400":
-          description: Missing required fields or invalid data
-          content:
-            'application/json':
-              schema:
-                type: object
-                properties:
-                  error:
-                    type: string
-                    example: "Missing required fields: title, description"
-        "500":
-          description: Internal server error
-          content:
-            'application/json':
-              schema:
-                type: object
-                properties:
-                  error:
-                    type: string
-                    example: Failed to generate job description
-      x-codegen-request-body-name: body
-  /api/job-descriptions/{job_description_id}:
-    get:
-      tags:
-      - Job Descriptions
-      summary: Get a specific job description
-      description: |
-        Retrieves detailed information about a job description using its ID.
-        Returns all metadata including AI-generated structured job description.
-      parameters:
-      - name: job_description_id
-        in: path
-        description: Unique identifier of the job description
-        required: true
-        schema:
-          type: string
-      responses:
-        "200":
-          description: Successfully retrieved job description
-          content:
-            'application/json':
-              schema:
-                type: object
-                properties:
-                  job_description:
-                    type: object
-                    properties:
-                      benefits:
-                        type: string
-                        example: "Health insurance, 401k, remote work"
-                      company_overview:
-                        type: string
-                        example: Our company is a leading technology firm...
-                      created_at:
-                        type: string
-                        example: 2025-01-15T10:30:00
-                      department:
-                        type: string
-                        example: Engineering
-                      description:
-                        type: string
-                        example: We are looking for an experienced software engineer
-                          to join our team.
-                      education_level:
-                        type: string
-                        example: Bachelor's degree in Computer Science
-                      employment_type:
-                        type: string
-                        example: Full-time
-                      experience_years:
-                        type: string
-                        example: 5-7 years
-                      generated_jd:
-                        type: object
-                        properties: {}
-                        description: AI-generated structured job description
-                      hr_manager_id:
-                        type: string
-                        example: 123e4567-e89b-12d3-a456-426614174002
-                      id:
-                        type: string
-                        example: 123e4567-e89b-12d3-a456-426614174001
-                      keywords:
-                        type: string
-                        example: "python, flask, backend"
-                      location:
-                        type: string
-                        example: "San Francisco, CA"
-                      required_skills:
-                        type: string
-                        example: "Python, Flask, PostgreSQL"
-                      responsibilities:
-                        type: string
-                        example: Lead development of new features
-                      salary_range:
-                        type: string
-                        example: "$120,000 - $150,000"
-                      status:
-                        type: string
-                        example: Published
-                      title:
-                        type: string
-                        example: Senior Software Engineer
-        "401":
-          description: Unauthorized
-          content:
-            'application/json':
-              schema:
-                type: object
-                properties:
-                  error:
-                    type: string
-                    example: Access denied due to invalid or missing credentials.
-        "404":
-          description: Job description not found
-          content:
-            'application/json':
-              schema:
-                type: object
-                properties:
-                  error:
-                    type: string
-                    example: Job post not found
-        "500":
-          description: Internal server error
-          content:
-            'application/json':
-              schema:
-                type: object
-                properties:
-                  error:
-                    type: string
-                    example: Failed to retrieve job description
-    put:
-      tags:
-      - Job Descriptions
-      summary: Update a job description
-      description: |
-        Updates an existing job description. Only the creator (HR manager) of the job post can update it.
-        All fields are optional — only provided fields will be updated.
-        After updating, the AI-generated job description (generated_jd) is automatically regenerated.
-      parameters:
-      - name: job_description_id
-        in: path
-        description: Unique identifier of the job description to update
-        required: true
-        schema:
-          type: string
-      requestBody:
-        content:
-          'application/json':
-            schema:
-              type: object
-              properties:
-                benefits:
-                  type: string
-                  example: Updated benefits
-                company_overview:
-                  type: string
-                  example: Updated company overview
-                department:
-                  type: string
-                  example: Engineering
-                description:
-                  type: string
-                  example: Updated job description text
-                education_level:
-                  type: string
-                  example: Bachelor's degree in Computer Science
-                employment_type:
-                  type: string
-                  example: Full-time
-                experience_years:
-                  type: string
-                  example: 5-7 years
-                keywords:
-                  type: string
-                  example: "python, flask, backend"
-                location:
-                  type: string
-                  example: Remote
-                required_skills:
-                  type: string
-                  example: "Python, Flask, PostgreSQL"
-                responsibilities:
-                  type: string
-                  example: Updated responsibilities
-                salary_range:
-                  type: string
-                  example: "$120,000 - $150,000"
-                status:
-                  type: string
-                  example: Published
-                title:
-                  type: string
-                  example: Senior Software Engineer - Updated
-        required: true
-      responses:
-        "200":
-          description: Job description updated successfully
-          content:
-            'application/json':
-              schema:
-                type: object
-                properties:
-                  job_description:
-                    type: object
-                    properties:
-                      benefits:
-                        type: string
-                        example: "Health insurance, 401k"
-                      company_overview:
-                        type: string
-                        example: Our company is a leading technology firm.
-                      created_at:
-                        type: string
-                        example: 2025-01-15T10:30:00
-                      department:
-                        type: string
-                        example: Engineering
-                      description:
-                        type: string
-                        example: We are looking for an experienced software engineer.
-                      education_level:
-                        type: string
-                        example: Bachelor's degree in CS
-                      employment_type:
-                        type: string
-                        example: Full-time
-                      experience_years:
-                        type: string
-                        example: 5-7 years
-                      generated_jd:
-                        type: object
-                        properties: {}
-                        example:
-                          markdown: |-
-                            # Senior Software Engineer - Updated
-
-                            ## Role Overview
-                            ...
-                      hr_manager_id:
-                        type: string
-                        example: 123e4567-e89b-12d3-a456-426614174002
-                      id:
-                        type: string
-                        example: 123e4567-e89b-12d3-a456-426614174001
-                      keywords:
-                        type: string
-                        example: "python, flask, backend"
-                      location:
-                        type: string
-                        example: Remote
-                      required_skills:
-                        type: string
-                        example: "Python, Flask, PostgreSQL"
-                      responsibilities:
-                        type: string
-                        example: Lead development of new features
-                      salary_range:
-                        type: string
-                        example: "$120,000 - $150,000"
-                      status:
-                        type: string
-                        example: Published
-                      title:
-                        type: string
-                        example: Senior Software Engineer - Updated
-                  message:
-                    type: string
-                    example: Job description updated successfully
-        "400":
-          description: Bad request - Validation error
-          content:
-            'application/json':
-              schema:
-                type: object
-                properties:
-                  error:
-                    type: string
-                    example: Invalid input data
-        "401":
-          description: Unauthorized - Authentication required
-          content:
-            'application/json':
-              schema:
-                type: object
-                properties:
-                  error:
-                    type: string
-                    example: Access denied due to invalid or missing credentials.
-        "403":
-          description: Forbidden - Permission denied (not the creator)
-          content:
-            'application/json':
-              schema:
-                type: object
-                properties:
-                  error:
-                    type: string
-                    example: Permission denied. You can only edit your own job posts.
-        "404":
-          description: Job description not found
-          content:
-            'application/json':
-              schema:
-                type: object
-                properties:
-                  error:
-                    type: string
-                    example: Job post not found
-        "500":
-          description: Internal server error
-          content:
-            'application/json':
-              schema:
-                type: object
-                properties:
-                  error:
-                    type: string
-                    example: Failed to update job description
-      x-codegen-request-body-name: body
-    delete:
-      tags:
-      - Job Descriptions
-      summary: Delete a job description
-      description: |
-        Deletes a job description by its ID. Only the creator (HR manager) of the job post can delete it.
-        This is permanent and cannot be undone.
-      parameters:
-      - name: job_description_id
-        in: path
-        description: Unique identifier of the job description
-        required: true
-        schema:
-          type: string
-      responses:
-        "200":
-          description: Job description deleted successfully
-          content:
-            'application/json':
-              schema:
-                type: object
-                properties:
-                  message:
-                    type: string
-                    example: Job description "Senior Software Engineer" deleted successfully
-        "401":
-          description: Unauthorized - Authentication required
-          content:
-            'application/json':
-              schema:
-                type: object
-                properties:
-                  error:
-                    type: string
-                    example: Access denied due to invalid or missing credentials.
-        "403":
-          description: Forbidden - User is not the creator
-          content:
-            'application/json':
-              schema:
-                type: object
-                properties:
-                  error:
-                    type: string
-                    example: Permission denied. You can only delete your own job posts.
-        "404":
-          description: Job description not found
-          content:
-            'application/json':
-              schema:
-                type: object
-                properties:
-                  error:
-                    type: string
-                    example: Job post not found
-        "500":
-          description: Internal server error
-          content:
-            'application/json':
-              schema:
-                type: object
-                properties:
-                  error:
-                    type: string
-                    example: Failed to delete job description
   /api/login:
     post:
-      tags:
-      - Authentication
+      tags: [Authentication]
       summary: Login user with email and password
+      description: Authenticates a user and returns an auth token.
+      security: []
       requestBody:
-        content:
-          'application/json':
-            schema:
-              required:
-              - email
-              - password
-              type: object
-              properties:
-                email:
-                  type: string
-                  example: test@example.com
-                password:
-                  type: string
-                  example: Test@123
         required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
       responses:
         "200":
           description: Login successful
-          content: {}
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
         "401":
           description: Invalid credentials
-          content: {}
-      x-codegen-request-body-name: body
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "404":
+          description: User not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
   /api/register:
     post:
-      tags:
-      - Authentication
+      tags: [Authentication]
       summary: Register a new user
+      description: Create a new user account. Default role applied if not provided.
+      security: []
       requestBody:
-        content:
-          'application/json':
-            schema:
-              required:
-              - email
-              - password
-              type: object
-              properties:
-                email:
-                  type: string
-                  example: test@example.com
-                name:
-                  type: string
-                  example: John Doe
-                password:
-                  type: string
-                  example: Test@123
-                role:
-                  type: string
-                  example: hr
         required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
       responses:
         "201":
           description: Registration successful
           content:
-            'application/json':
+            application/json:
               schema:
-                type: object
-                properties:
-                  message:
-                    type: string
-                    example: Registration successful
-                  user:
-                    type: object
-                    properties:
-                      email:
-                        type: string
-                        example: test@example.com
-                      id:
-                        type: integer
-                        example: 1
-                      name:
-                        type: string
-                        example: John Doe
-                      roles:
-                        type: array
-                        items:
-                          type: string
-                          example: user
+                $ref: '#/components/schemas/RegisterResponse'
         "400":
-          description: Missing required fields
-          content: {}
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "409":
           description: User already exists
-          content: {}
-      x-codegen-request-body-name: body
-  /api/resumes/{application_id}/analyze:
-    post:
-      tags:
-      - Resume Analysis
-      summary: Analyze an uploaded resume using AI
-      description: |
-        Analyzes a resume previously uploaded for a specific application using AI.
-        Returns structured parsed data, extracted summaries, and AI assessment scores.
-      parameters:
-      - name: application_id
-        in: path
-        description: Unique identifier of the application
-        required: true
-        schema:
-          type: string
-      responses:
-        "200":
-          description: Resume analyzed successfully
           content:
-            'application/json':
+            application/json:
               schema:
-                type: object
-                properties:
-                  ai_output_structured:
-                    type: object
-                    properties:
-                      ai_assessment:
-                        type: object
-                        properties:
-                          ai_summary:
-                            type: string
-                            example: Highly experienced candidate...
-                          match_breakdown:
-                            type: object
-                            properties:
-                              education_level_score:
-                                type: number
-                                example: 1.0
-                              experience_relevance_score:
-                                type: number
-                                example: 0.85
-                              skills_overlap_score:
-                                type: number
-                                example: 0.95
-                              total_calculated_score:
-                                type: number
-                                example: 0.87
-                          overall_fit_score:
-                            type: number
-                            example: 0.87
-                      extraction_summary:
-                        type: object
-                        properties:
-                          ai_tags:
-                            type: array
-                            items:
-                              type: string
-                          is_prefill_successful:
-                            type: boolean
-                            example: true
-                          latest_company:
-                            type: string
-                            example: Tech Solutions Inc.
-                          latest_role:
-                            type: string
-                            example: Senior Software Developer
-                          red_flags:
-                            type: array
-                            items:
-                              type: string
-                          total_experience_years:
-                            type: number
-                            example: 8.5
-                      parsing_audit:
-                        type: object
-                        properties:
-                          error_log:
-                            type: string
-                            example: "null"
-                          model_version:
-                            type: string
-                            example: gemini-2.0-Flash
-                          parsed_at:
-                            type: string
-                            example: 2025-11-08T10:56:56Z
-                          parsing_status:
-                            type: string
-                            example: Success
-                          processing_time_ms:
-                            type: integer
-                            example: 5300
-                      structured_data:
-                        type: object
-                        properties:
-                          contact_info:
-                            type: object
-                            properties:
-                              linkedin_url:
-                                type: string
-                                example: linkedin.com/in/applicant
-                              portfolio_url:
-                                type: string
-                                example: github.com/applicant_dev
-                          education_history:
-                            type: array
-                            items:
-                              type: object
-                              properties:
-                                degree:
-                                  type: string
-                                  example: Master of Science in CS
-                                end_date:
-                                  type: string
-                                  example: 2020-05-30
-                                institution:
-                                  type: string
-                                  example: IIT Madras
-                          skills:
-                            type: array
-                            items:
-                              type: object
-                              properties:
-                                level:
-                                  type: string
-                                  example: Expert
-                                name:
-                                  type: string
-                                  example: Python
-                                years:
-                                  type: integer
-                                  example: 5
-                          work_experience:
-                            type: array
-                            items:
-                              type: object
-                              properties:
-                                company:
-                                  type: string
-                                  example: Tech Solutions Inc.
-                                highlights:
-                                  type: array
-                                  items:
-                                    type: string
-                                is_current:
-                                  type: boolean
-                                  example: true
-                                start_date:
-                                  type: string
-                                  example: 2020-06-01
-                                title:
-                                  type: string
-                                  example: Senior Software Developer
-                  application_id:
-                    type: string
-                    example: 123e4567-e89b-12d3-a456-426614174000
-                  job_id:
-                    type: string
-                    example: 123e4567-e89b-12d3-a456-426614174001
-                  message:
-                    type: string
-                    example: Resume analyzed successfully
-        "400":
-          description: Invalid request or missing data
-          content:
-            'application/json':
-              schema:
-                type: object
-                properties:
-                  error:
-                    type: string
-                    example: Resume file not uploaded for this application
-        "404":
-          description: Application not found
-          content:
-            'application/json':
-              schema:
-                type: object
-                properties:
-                  error:
-                    type: string
-                    example: Application not found
-        "500":
-          description: Internal server error
-          content:
-            'application/json':
-              schema:
-                type: object
-                properties:
-                  error:
-                    type: string
-                    example: Failed to analyze resume
-  /chat/history/{session_id}:
-    get:
-      tags:
-      - HR Chat
-      summary: Fetch chat history for a session
-      parameters:
-      - name: session_id
-        in: path
-        required: true
-        schema:
-          type: string
-      responses:
-        "200":
-          description: Chat history returned
-          content: {}
-        "400":
-          description: Invalid session_id
-          content: {}
-        "404":
-          description: Session not found
-          content: {}
-  /chat/{session_id}:
-    post:
-      tags:
-      - HR Chat
-      summary: Send message to AI for a chat session
-      parameters:
-      - name: session_id
-        in: path
-        required: true
-        schema:
-          type: string
-      requestBody:
-        content:
-          'application/json':
-            schema:
-              required:
-              - message
-              type: object
-              properties:
-                message:
-                  type: string
-                  example: "Hello, can you help with sending emails?"
-        required: true
-      responses:
-        "200":
-          description: Message processed and AI response returned
-          content: {}
-        "400":
-          description: Missing message or invalid session_id
-          content: {}
-        "404":
-          description: Session not found
-          content: {}
-      x-codegen-request-body-name: body
-  /get_question/{session_id}:
-    get:
-      tags:
-      - Interview
-      summary: Get next interview question
-      parameters:
-      - name: session_id
-        in: path
-        description: Interview session ID
-        required: true
-        schema: {}
-      - name: welcome
-        in: query
-        description: "If 1, returns welcome message"
-        schema: {}
-      responses:
-        "200":
-          description: Returns the audio for the next question
-          content: {}
-        "404":
-          description: Invalid or expired session
-          content: {}
-        "500":
-          description: Internal server error
-          content: {}
-  /session/{job_post_id}:
-    get:
-      tags:
-      - HR Chat
-      summary: Get or create an HR chat session
-      parameters:
-      - name: job_post_id
-        in: path
-        required: true
-        schema:
-          type: string
-      responses:
-        "200":
-          description: Session returned or created
-          content: {}
-        "400":
-          description: Invalid job_post_id
-          content: {}
-        "404":
-          description: Job post not found
-          content: {}
+                $ref: '#/components/schemas/ErrorResponse'
+
   /start_session:
     post:
-      tags:
-      - Interview
+      tags: [Interview]
       summary: Start a new interview session
+      description: Creates an interview session for an applicant.
+      security:
+        - TokenAuth: []
       responses:
         "200":
-          description: Session created successfully
-          content: {}
-        "400":
-          description: Missing or invalid input
-          content: {}
+          description: Session created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StartSessionResponse'
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden (role restriction)
         "500":
           description: Internal server error
-          content: {}
-  /submit_audio/{session_id}:
-    post:
-      tags:
-      - Interview
-      summary: Submit audio response for the current question
-      parameters:
+
+  /get_question/{session_id}:
+    parameters:
       - name: session_id
         in: path
-        description: Interview session ID
         required: true
-        schema: {}
+        schema:
+          type: string
+        description: Interview session identifier
+    get:
+      tags: [Interview]
+      summary: Get next interview question audio
+      security:
+        - TokenAuth: []
+      parameters:
+        - name: welcome
+          in: query
+          schema:
+            type: integer
+            enum: [0,1]
+          description: If 1, returns welcome message instead of a question
+      responses:
+        "200":
+          description: Audio response (audio/mpeg)
+          content:
+            audio/mpeg:
+              schema:
+                type: string
+                format: binary
+        "404":
+          description: Invalid or expired session
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "500":
+          description: Failed to generate audio
+
+  /submit_audio/{session_id}:
+    parameters:
+      - name: session_id
+        in: path
+        required: true
+        schema:
+          type: string
+        description: Interview session identifier
+    post:
+      tags: [Interview]
+      summary: Submit audio response for the current question
+      security:
+        - TokenAuth: []
       requestBody:
         required: true
         content:
@@ -1301,142 +174,813 @@ paths:
                 file:
                   type: string
                   format: binary
-                  description: Candidate's audio file (.webm)
+                  description: Candidate audio file (.webm)
       responses:
         "200":
           description: Audio processed successfully
-          content: {}
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubmitAudioResponse'
         "400":
           description: Missing or invalid audio file
-          content: {}
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "404":
           description: Invalid or expired session
-          content: {}
         "409":
           description: Interview already completed
-          content: {}
         "500":
           description: Internal server error
-          content: {}
+
+  /api/autofill-form:
+    post:
+      tags: [Autofill]
+      summary: Autofill form from uploaded PDF resume
+      description: Extracts structured form fields from a PDF using AI.
+      security: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: PDF resume file
+      responses:
+        "200":
+          description: Form autofilled successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AutofillResponse'
+        "400":
+          description: Invalid or missing file
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "500":
+          description: Failed to parse resume or extract data
+
+  /api/applications:
+    post:
+      tags: [Applications]
+      summary: Create a new job application
+      description: Creates an application linking a user to a job post.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApplicationCreate'
+      responses:
+        "201":
+          description: Application created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationCreateResponse'
+        "400":
+          description: Missing required fields
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "404":
+          description: Job post or user not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "500":
+          description: Internal server error
+
+  /api/applications/{application_id}/resume:
+    parameters:
+      - name: application_id
+        in: path
+        required: true
+        schema:
+          type: string
+        description: Application identifier
+    post:
+      tags: [Applications, Resume Upload]
+      summary: Upload a resume (PDF) for an application
+      security:
+        - TokenAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        "201":
+          description: Resume uploaded successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResumeUploadResponse'
+        "400":
+          description: Bad request - Missing file or invalid PDF
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "404":
+          description: Application not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "502":
+          description: Supabase upload or URL generation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/resumes/{application_id}/analyze:
+    parameters:
+      - name: application_id
+        in: path
+        required: true
+        schema:
+          type: string
+        description: Application identifier
+    post:
+      tags: [Applications, Resume Analysis]
+      summary: Analyze an uploaded resume using AI
+      security:
+        - TokenAuth: []
+      responses:
+        "200":
+          description: Resume analyzed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResumeAnalysisResponse'
+        "400":
+          description: Invalid request or missing data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "404":
+          description: Application not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "500":
+          description: Internal server error
+
+  /api/job-descriptions/generate:
+    post:
+      tags: [Job Descriptions]
+      summary: Generate a job description using AI and save it
+      security:
+        - TokenAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JobDescriptionGenerate'
+      responses:
+        "201":
+          description: Job description created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobDescriptionResponse'
+        "400":
+          description: Missing required fields
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "500":
+          description: Internal server error
+
+  /api/job-descriptions:
+    get:
+      tags: [Job Descriptions]
+      summary: List all published job descriptions
+      security:
+        - TokenAuth: []
+      responses:
+        "200":
+          description: List returned
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  job_descriptions:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/JobDescription'
+        "500":
+          description: Internal server error
+
+  /api/job-descriptions/{job_description_id}:
+    parameters:
+      - name: job_description_id
+        in: path
+        required: true
+        schema:
+          type: string
+        description: Unique identifier of the job description
+    get:
+      tags: [Job Descriptions]
+      summary: Get a specific job description
+      security:
+        - TokenAuth: []
+      responses:
+        "200":
+          description: Job description retrieved
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  job_description:
+                    $ref: '#/components/schemas/JobDescription'
+        "404":
+          description: Job description not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "500":
+          description: Internal server error
+    put:
+      tags: [Job Descriptions]
+      summary: Update a job description (creator only)
+      security:
+        - TokenAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JobDescriptionUpdate'
+      responses:
+        "200":
+          description: Updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobDescriptionResponse'
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "403":
+          description: Permission denied
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "404":
+          description: Job description not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    delete:
+      tags: [Job Descriptions]
+      summary: Delete a job description (creator only)
+      security:
+        - TokenAuth: []
+      responses:
+        "200":
+          description: Deleted successfully
+        "403":
+          description: Permission denied
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "404":
+          description: Job post not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
   /support/ticket/create:
     post:
-      tags:
-      - Support
+      tags: [Support]
       summary: Create a new support ticket
-      description: Creates a new support ticket. Requires a valid Authentication-Token.
+      security:
+        - TokenAuth: []
       requestBody:
-        content:
-          'application/json':
-            schema:
-              required:
-              - description
-              - subject
-              type: object
-              properties:
-                description:
-                  type: string
-                  example: I am getting a 403 error while accessing the dashboard.
-                subject:
-                  type: string
-                  example: Unable to access dashboard
         required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SupportTicketCreate'
       responses:
         "200":
           description: Ticket created successfully
           content:
-            'application/json':
+            application/json:
               schema:
-                type: object
-                properties:
-                  ai_category:
-                    type: string
-                    example: Access Issue
-                  ai_priority:
-                    type: integer
-                    example: 2
-                  description:
-                    type: string
-                  session_id:
-                    type: string
-                    example: abcd1234
-                  subject:
-                    type: string
-                  ticket_id:
-                    type: string
-                    example: TCK-00123
+                $ref: '#/components/schemas/SupportTicketResponse'
         "400":
           description: Missing required fields
-          content: {}
-        "500":
-          description: Server error or LLM failure
-          content: {}
-      x-codegen-request-body-name: body
-  /support/tickets:
-    get:
-      tags:
-      - Support
-      summary: Fetch all support tickets (Support role required)
-      description: Fetch all support tickets. Optional filter by status. Support role
-        required.
-      parameters:
-      - name: status
-        in: query
-        description: Filter tickets by status
-        schema:
-          type: string
-      responses:
-        "200":
-          description: List of support tickets
           content:
-            'application/json':
+            application/json:
               schema:
-                type: object
-                properties:
-                  count:
-                    type: integer
-                    example: 3
-                  tickets:
-                    type: array
-                    items:
-                      type: object
-                      properties:
-                        ai_category:
-                          type: string
-                        ai_priority:
-                          type: string
-                        created_at:
-                          type: string
-                          example: 2025-01-15T10:30:00
-                        description:
-                          type: string
-                        session:
-                          type: object
-                          properties:
-                            created_at:
-                              type: string
-                              example: 2025-01-15T09:15:00
-                            session_id:
-                              type: string
-                            user_id:
-                              type: string
-                        status:
-                          type: string
-                          example: open
-                        subject:
-                          type: string
-                        ticket_id:
-                          type: string
-                          example: TCK-00123
-        "403":
-          description: Access denied (requires Support role)
-          content: {}
+                $ref: '#/components/schemas/ErrorResponse'
         "500":
           description: Server error
-          content: {}
+
+  /support/tickets:
+    get:
+      tags: [Support]
+      summary: Fetch all support tickets (support role required)
+      security:
+        - TokenAuth: []
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Tickets list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupportTicketListResponse'
+        "403":
+          description: Access denied
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "500":
+          description: Server error
+
+  /session/{job_post_id}:
+    parameters:
+      - name: job_post_id
+        in: path
+        required: true
+        schema:
+          type: string
+        description: Job post identifier
+    get:
+      tags: [HR Chat]
+      summary: Get or create an HR chat session
+      security:
+        - TokenAuth: []
+      responses:
+        "200":
+          description: Session returned or created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionResponse'
+        "400":
+          description: Invalid job_post_id
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "404":
+          description: Job post not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /chat/{session_id}:
+    parameters:
+      - name: session_id
+        in: path
+        required: true
+        schema:
+          type: string
+        description: HR chat session id
+    post:
+      tags: [HR Chat]
+      summary: Send message to AI for a chat session
+      security:
+        - TokenAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChatMessageRequest'
+      responses:
+        "200":
+          description: AI response returned
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatMessageResponse'
+        "400":
+          description: Missing message or invalid session_id
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "404":
+          description: Session not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /chat/history/{session_id}:
+    parameters:
+      - name: session_id
+        in: path
+        required: true
+        schema:
+          type: string
+        description: HR chat session id
+    get:
+      tags: [HR Chat]
+      summary: Fetch chat history for a session
+      security:
+        - TokenAuth: []
+      responses:
+        "200":
+          description: Chat history returned
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatHistoryResponse'
+        "400":
+          description: Invalid session_id
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "404":
+          description: Session not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
 components:
   securitySchemes:
-    BearerAuth:
+    TokenAuth:
       type: apiKey
-      name: Authentication-Token
       in: header
-x-original-swagger-version: "2.0"
+      name: Authentication-Token
+
+  schemas:
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+
+    LoginResponse:
+      type: object
+      properties:
+        message:
+          type: string
+        token:
+          type: string
+        user:
+          $ref: '#/components/schemas/UserPublic'
+
+    RegisterRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+        name:
+          type: string
+        role:
+          type: string
+
+    RegisterResponse:
+      type: object
+      properties:
+        message:
+          type: string
+        user:
+          $ref: '#/components/schemas/UserPublic'
+
+    UserPublic:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        email:
+          type: string
+        roles:
+          type: array
+          items:
+            type: string
+
+    StartSessionResponse:
+      type: object
+      properties:
+        message:
+          type: string
+        session_id:
+          type: string
+
+    SubmitAudioResponse:
+      type: object
+      properties:
+        message:
+          type: string
+        transcription:
+          type: string
+        next_question:
+          type: boolean
+
+    AutofillResponse:
+      type: object
+      properties:
+        message:
+          type: string
+        form_data:
+          type: object
+
+    ApplicationCreate:
+      type: object
+      required: [applicant_id, job_id]
+      properties:
+        applicant_id:
+          type: string
+        job_id:
+          type: string
+        status:
+          type: string
+
+    ApplicationCreateResponse:
+      type: object
+      properties:
+        message:
+          type: string
+        application_id:
+          type: string
+        job_id:
+          type: string
+        applicant_id:
+          type: string
+        status:
+          type: string
+
+    ResumeUploadResponse:
+      type: object
+      properties:
+        message:
+          type: string
+        application_id:
+          type: string
+        resume_file_url:
+          type: string
+
+    ResumeAnalysisResponse:
+      type: object
+      properties:
+        message:
+          type: string
+        application_id:
+          type: string
+        job_id:
+          type: string
+        ai_output_structured:
+          type: object
+
+    JobDescriptionGenerate:
+      type: object
+      required: [title, description]
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        department:
+          type: string
+        location:
+          type: string
+        employment_type:
+          type: string
+        experience_years:
+          type: string
+        salary_range:
+          type: string
+        education_level:
+          type: string
+        responsibilities:
+          type: string
+        required_skills:
+          type: string
+        benefits:
+          type: string
+        keywords:
+          type: string
+        status:
+          type: string
+
+    JobDescription:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        department:
+          type: string
+        location:
+          type: string
+        employment_type:
+          type: string
+        experience_years:
+          type: string
+        salary_range:
+          type: string
+        education_level:
+          type: string
+        responsibilities:
+          type: string
+        required_skills:
+          type: string
+        benefits:
+          type: string
+        keywords:
+          type: string
+        generated_jd:
+          type: object
+        status:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        hr_manager_id:
+          type: string
+
+    JobDescriptionUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        department:
+          type: string
+        location:
+          type: string
+        employment_type:
+          type: string
+        experience_years:
+          type: string
+        salary_range:
+          type: string
+        education_level:
+          type: string
+        responsibilities:
+          type: string
+        required_skills:
+          type: string
+        company_overview:
+          type: string
+        benefits:
+          type: string
+        keywords:
+          type: string
+        status:
+          type: string
+
+    JobDescriptionResponse:
+      type: object
+      properties:
+        message:
+          type: string
+        job_description:
+          $ref: '#/components/schemas/JobDescription'
+
+    SupportTicketCreate:
+      type: object
+      required: [subject, description]
+      properties:
+        subject:
+          type: string
+        description:
+          type: string
+
+    SupportTicketResponse:
+      type: object
+      properties:
+        ticket_id:
+          type: string
+        subject:
+          type: string
+        description:
+          type: string
+        ai_category:
+          type: string
+        ai_priority:
+          type: integer
+        session_id:
+          type: string
+
+    SupportTicketListResponse:
+      type: object
+      properties:
+        count:
+          type: integer
+        tickets:
+          type: array
+          items:
+            type: object
+
+    SessionResponse:
+      type: object
+      properties:
+        session_id:
+          type: string
+        job_post_id:
+          type: string
+        hr_user_id:
+          type: string
+
+    ChatMessageRequest:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string
+
+    ChatMessageResponse:
+      type: object
+      properties:
+        text:
+          type: string
+        metadata:
+          type: object
+
+    ChatHistoryResponse:
+      type: object
+      properties:
+        session_id:
+          type: string
+        messages:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChatHistoryItem'
+
+    ChatHistoryItem:
+      type: object
+      properties:
+        id:
+          type: string
+        sender:
+          type: string
+        text:
+          type: string
+        metadata:
+          type: object
+        created_at:
+          type: string
+          format: date-time
+

@@ -2,8 +2,6 @@ tags:
   - Support
 summary: Create a new support ticket
 description: Creates a new support ticket. Requires a valid Authentication-Token.
-security:
-  - tokenAuth: []
 
 parameters:
   - in: body
