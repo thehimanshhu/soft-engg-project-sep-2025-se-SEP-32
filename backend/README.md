@@ -50,19 +50,19 @@ Software Engineering Project - SEP 2025, Team 32
 
 8. Generate Google Auth Token. 
     - Copy the url: 
-        ![alt text](./auth_configuration/image1.png)
+        ![alt text](./setup-instruction/auth_configuration/image1.png)
     - Paste it in Browser (make sure you are loggend in with valid Gmail account)
-        ![alt text](./auth_configuration/image2.png)
+        ![alt text](./setup-instruction/auth_configuration/image2.png)
     - Select the Account 
     - You will see Warning screen (as it is in development mode it's fine.)
-        ![alt text](./auth_configuration/image3.png)
+        ![alt text](./setup-instruction/auth_configuration/image3.png)
     - Click On Advanced and Click On **Go To GenHire-Desktop-OAuth** (after go to the name depends on the application name that you might have set at the time of creating the credentials)
-        ![alt text](./auth_configuration/image4.png)
+        ![alt text](./setup-instruction/auth_configuration/image4.png)
 
     - On this Page you have to Grant Access Click on **Select the all** and at the Bottom Click **Continue**.
-        ![alt text](./auth_configuration/image5.png)
+        ![alt text](./setup-instruction/auth_configuration/image5.png)
     - IF you see **The authentication flow has completed. You may close this window.** 
-        ![alt text](./auth_configuration/image6.png)
+        ![alt text](./setup-instruction/auth_configuration/image6.png)
         
         - you can close the window. now you can access the routes and apis.
         
