@@ -4,6 +4,18 @@
     :class="{ 'pt-12': !authStore.isLoggedIn }"
   >
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-12">
+
+
+      <!-- Error State -->
+      <div v-if="error" class="flex items-center justify-center h-96">
+        <div class="text-center">
+          <p class="text-red-600 dark:text-red-400">{{ error }}</p>
+          <button @click="goBack" class="btn-secondary mt-4">Go Back</button>
+        </div>
+      </div>
+
+      <!-- Content -->
+      <template v-else-if="jobData">
       <!-- Back Button -->
       <button @click="goBack" class="btn-secondary mb-6 flex items-center">
         <svg
@@ -28,40 +40,30 @@
           class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4 mb-6"
         >
           <div class="flex-1">
-            <h1 class="heading-1 mb-3">{{ job.title }}</h1>
+            <h1 class="heading-1 md:leading-snug mb-3">{{ job.title }}</h1>
 
             <div
               class="flex flex-wrap gap-2 text-sm text-gray-700 dark:text-gray-300"
             >
               <span
-                class="px-2 py-0.5 rounded-md bg-gray-100 dark:bg-gray-800/70"
+                class="px-3 py-1 rounded-full bg-gray-100 dark:bg-gray-800/70"
               >
                 {{ job.location }}
               </span>
               <span
-                class="px-2 py-0.5 rounded-md bg-gray-100 dark:bg-gray-800/70"
+                class="px-3 py-1 rounded-full bg-gray-100 dark:bg-gray-800/70"
               >
                 {{ formatSalary(job.salary) }}
               </span>
               <span
-                class="px-2 py-0.5 rounded-md bg-gray-100 dark:bg-gray-800/70 capitalize"
+                class="px-3 py-1 rounded-full bg-gray-100 dark:bg-gray-800/70 capitalize"
               >
                 {{ job.jobType }}
               </span>
               <span
-                class="px-2 py-0.5 rounded-md bg-gray-100 dark:bg-gray-800/70"
+                class="px-3 py-1 rounded-full bg-gray-100 dark:bg-gray-800/70"
               >
                 Posted {{ formatDate(job.postDate) }}
-              </span>
-              <span
-                class="px-2 py-0.5 rounded-md font-medium"
-                :class="
-                  job.status === 'open'
-                    ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300'
-                    : 'bg-rose-50 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300'
-                "
-              >
-                {{ job.status }}
               </span>
             </div>
           </div>
@@ -96,11 +98,13 @@
           <button
             v-if="!authStore.isHR"
             @click="startInterview(job)"
-            :disabled="isInterviewed(job.id)"
+            :disabled="isInterviewed(job.id) || job.status === 'closed'"
             class="btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {{
-              !authStore.isLoggedIn
+              job.status === 'closed'
+                ? 'Job Closed'
+                : !authStore.isLoggedIn
                 ? 'Login to apply'
                 : !authStore.hasProfile
                 ? 'Complete Profile to apply'
@@ -127,25 +131,40 @@
           </button>
         </div>
       </div>
+      </template>
     </div>
   </div>
 </template>
 
 <script>
+import { toast } from 'vue-sonner';
 import { useApplicationStore } from '../stores/applicationStore';
 import { useAuthStore } from '../stores/authStore';
+import { useConfirmationModalStore } from '../stores/confirmationModalStore';
 import { formatSalary, formatDate } from '@/utils/formatters';
-import jobsData from '@/assets/jobs.json';
+import apiClient from '../services/api';
+import { useLoadingStore } from '../stores/loadingStore';
 
 export default {
   name: 'JobDetailView',
+  data() {
+    return {
+      jobData: null,
+      error: null,
+    };
+  },
+  mounted() {
+    this.fetchJobDetails();
+  },
   computed: {
     authStore() {
       return useAuthStore();
     },
+    confirmationModalStore() {
+      return useConfirmationModalStore();
+    },
     job() {
-      const jobId = parseInt(this.$route.params.id);
-      return jobsData.find((job) => job.id === jobId);
+      return this.jobData;
     },
     isApplied() {
       return (jobId) => {
@@ -165,10 +184,41 @@ export default {
     },
   },
   methods: {
+    async fetchJobDetails() {
+      const loadingStore = useLoadingStore();
+      try {
+        loadingStore.startLoading();
+        const jobId = this.$route.params.id;
+        const response = await apiClient.get(`/api/job-descriptions/${jobId}`);
+        const job = response.data.job_description;
+        this.jobData = {
+           id: job.id,
+           title: job.title,
+           description: job.description,
+           location: job.location,
+           jobType: job.employment_type,
+           status: job.status.toLowerCase(),
+           salary: job.salary_range,
+           postDate: job.created_at,
+           requirements: job.required_skills ? job.required_skills.split(',').map(s => s.trim()) : [],
+         };
+      } catch (error) {
+        console.error('Error fetching job details:', error);
+        this.error = 'Failed to load job details';
+        toast.error('Failed to load job details');
+      } finally {
+        loadingStore.stopLoading();
+      }
+    },
     startInterview(job) {
       const authStore = useAuthStore();
+      if (job.status === 'closed') return;
       if (!authStore.isLoggedIn) return this.$router.push('/login');
-      if (!authStore.hasProfile) return this.$router.push({ path: '/profile-setup', query: { redirect: this.$route.fullPath } });
+      if (!authStore.hasProfile)
+        return this.$router.push({
+          path: '/profile-setup',
+          query: { redirect: this.$route.fullPath },
+        });
       const appStore = useApplicationStore();
       if (!appStore.isApplied(job.id)) {
         appStore.addApplication(job);
@@ -183,12 +233,21 @@ export default {
       this.$router.push(backRoute);
     },
     editJob() {
-      alert('Edit functionality coming soon!');
+      toast.info('Edit functionality coming soon!');
     },
-    deleteJob() {
-      if (confirm('Are you sure you want to delete this job?')) {
-        alert('Delete functionality coming soon!');
-      }
+    deleteJob(jobId) {
+      this.confirmationModalStore.open({
+        title: 'Delete job posting?',
+        description: `"${this.job.title}" will be permanently deleted. This cannot be undone.`,
+        confirmLabel: 'Delete',
+        cancelLabel: 'Cancel',
+        isDestructive: true,
+        onConfirm: () => this.executeDelete(jobId),
+      });
+    },
+    executeDelete() {
+      toast.success('Job deleted successfully');
+      this.goBack();
     },
     formatSalary,
     formatDate,

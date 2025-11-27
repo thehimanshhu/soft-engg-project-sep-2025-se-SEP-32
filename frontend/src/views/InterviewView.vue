@@ -265,29 +265,31 @@
 
 <script>
 import {
-  Mic,
-  MicOff,
-  Send,
-  PhoneOff,
-  MessageCircle,
-  Check,
-  X,
-  ArrowRight,
-} from 'lucide-vue-next';
+  IconMicrophone,
+  IconMicrophoneOff,
+  IconSend,
+  IconPhoneOff,
+  IconMessageCircle,
+  IconCheck,
+  IconX,
+  IconArrowRight,
+} from '@tabler/icons-vue';
 import { useApplicationStore } from '../stores/applicationStore';
-import jobsData from '@/assets/jobs.json';
+import { useLoadingStore } from '../stores/loadingStore';
+import apiClient from '../services/api';
+import { toast } from 'vue-sonner';
 
 export default {
   name: 'InterviewView',
   components: {
-    MicIcon: Mic,
-    MicOffIcon: MicOff,
-    SendIcon: Send,
-    PhoneOffIcon: PhoneOff,
-    ChatIcon: MessageCircle,
-    CheckIcon: Check,
-    XIcon: X,
-    ArrowRightIcon: ArrowRight,
+    MicIcon: IconMicrophone,
+    MicOffIcon: IconMicrophoneOff,
+    SendIcon: IconSend,
+    PhoneOffIcon: IconPhoneOff,
+    ChatIcon: IconMessageCircle,
+    CheckIcon: IconCheck,
+    XIcon: IconX,
+    ArrowRightIcon: IconArrowRight,
   },
   data() {
     return {
@@ -313,15 +315,38 @@ export default {
     };
   },
   mounted() {
-    const jobId = parseInt(this.$route.params.jobId);
-    this.job = jobsData.find((job) => job.id === jobId);
-    if (!this.job) {
-      this.$router.push('/explore');
-      return;
-    }
+    this.fetchJobData();
   },
   methods: {
-  startInterview() {
+   async fetchJobData() {
+     const loadingStore = useLoadingStore();
+     const jobId = parseInt(this.$route.params.jobId);
+     try {
+       loadingStore.startLoading();
+       const response = await apiClient.get('/api/job-descriptions');
+       const jobs = response.data.job_descriptions.map(job => ({
+         id: job.id,
+         title: job.title,
+         description: job.description,
+         location: job.location,
+         jobType: job.employment_type,
+         status: job.status,
+         salary: job.salary_range,
+       }));
+       this.job = jobs.find(job => job.id === jobId);
+       if (!this.job) {
+         this.$router.push('/explore');
+         return;
+       }
+     } catch (error) {
+       console.error('Error fetching job data:', error);
+       toast.error('Failed to load job details');
+       this.$router.push('/explore');
+     } finally {
+       loadingStore.stopLoading();
+     }
+   },
+   startInterview() {
   setTimeout(() => {
   this.addMessage(
   'ai',

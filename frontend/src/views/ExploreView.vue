@@ -6,6 +6,24 @@
         !authStore.isLoggedIn ? 'pt-16' : 'pt-5',
       ]"
     >
+      <!-- Back Button -->
+      <button @click="goBack" class="btn-secondary mb-6 flex items-center">
+        <svg
+          class="w-4 h-4 mr-2"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M15 19l-7-7 7-7"
+          ></path>
+        </svg>
+        Back
+      </button>
+
       <!-- Header: Applicants -->
       <div v-if="!authStore.isHR" class="mb-6">
         <h1 class="heading-1">Jobs</h1>
@@ -19,9 +37,9 @@
         <h1 class="heading-1">Job Postings</h1>
         <button
           @click="$router.push('/jobs/create')"
-          class="btn-primary flex items-center whitespace-nowrap"
+          class="btn-primary flex items-center whitespace-nowrap w-fit"
         >
-          <Plus class="w-4 h-4 mr-1" />
+          <IconPlus class="w-4 h-4 mr-1" />
           Create
         </button>
       </div>
@@ -56,23 +74,18 @@
         @prev-page="prevPage"
         @next-page="nextPage"
       />
-
-      <!-- Toast Notification -->
-      <div
-        v-if="toast.show"
-        class="fixed bottom-4 right-4 bg-green-500 text-white px-4 py-2 rounded-lg shadow-lg z-50 transition-opacity duration-300"
-      >
-        {{ toast.message }}
-      </div>
     </div>
   </div>
 </template>
 
 <script>
+import { toast } from 'vue-sonner';
 import { useApplicationStore } from '../stores/applicationStore';
 import { useAuthStore } from '../stores/authStore';
-import { Plus } from 'lucide-vue-next';
-import jobsData from '@/assets/jobs.json';
+import { useConfirmationModalStore } from '../stores/confirmationModalStore';
+import { useLoadingStore } from '../stores/loadingStore';
+import { IconPlus } from '@tabler/icons-vue';
+import apiClient from '../services/api';
 import JobCard from '@/components/JobCard.vue';
 import JobTable from '@/components/JobTable.vue';
 import JobSearchFilter from '@/components/JobSearchFilter.vue';
@@ -83,7 +96,7 @@ export default {
     JobCard,
     JobTable,
     JobSearchFilter,
-    Plus,
+    IconPlus,
   },
   data() {
     return {
@@ -91,29 +104,30 @@ export default {
       statusFilter: 'all',
       currentPage: 1,
       itemsPerPage: 7,
-      toast: {
-        show: false,
-        message: '',
-        Show(message) {
-          this.message = message;
-          this.show = true;
-          setTimeout(() => {
-            this.show = false;
-          }, 3000);
-        },
-      },
-      jobs: jobsData,
+      jobs: [],
+      error: null,
     };
+  },
+  mounted() {
+    this.fetchJobs();
   },
   computed: {
     authStore() {
       return useAuthStore();
     },
+    confirmationModalStore() {
+      return useConfirmationModalStore();
+    },
     filteredJobs() {
       let filtered = this.jobs;
 
-      if (this.statusFilter !== 'all') {
-        filtered = filtered.filter((job) => job.status === this.statusFilter);
+      // Applicants only see published jobs
+      if (!this.authStore.isHR) {
+        filtered = filtered.filter((job) => job.status === 'Published');
+      } else {
+        if (this.statusFilter !== 'all') {
+          filtered = filtered.filter((job) => job.status === this.statusFilter);
+        }
       }
 
       if (this.searchQuery) {
@@ -132,7 +146,9 @@ export default {
   },
   watch: {
     filteredJobs() {
-      const totalPages = Math.ceil(this.filteredJobs.length / this.itemsPerPage);
+      const totalPages = Math.ceil(
+        this.filteredJobs.length / this.itemsPerPage
+      );
       if (this.currentPage > totalPages) {
         this.currentPage = totalPages > 0 ? totalPages : 1;
       }
@@ -142,13 +158,34 @@ export default {
     },
   },
   methods: {
+    async fetchJobs() {
+      const loadingStore = useLoadingStore();
+      try {
+        loadingStore.startLoading();
+        const response = await apiClient.get('/api/job-descriptions');
+        this.jobs = response.data.job_descriptions.map(job => ({
+          id: job.id,
+          title: job.title,
+          description: job.description,
+          location: job.location,
+          jobType: job.employment_type,
+          status: job.status,
+          salary: job.salary_range,
+        }));
+      } catch (error) {
+        console.error('Error fetching jobs:', error);
+        this.error = 'Failed to load jobs';
+        toast.error('Failed to load jobs');
+      } finally {
+        loadingStore.stopLoading();
+      }
+    },
     viewJobDetails(job) {
       const authStore = useAuthStore();
       const route = authStore.isHR ? `/jobs/${job.id}` : `/explore/${job.id}`;
       this.$router.push(route);
     },
 
-    // FIXED: 'job' is now USED in toast
     applyToJob(job) {
       const authStore = useAuthStore();
       if (!authStore.isLoggedIn) {
@@ -157,24 +194,35 @@ export default {
       }
       if (!authStore.hasProfile) {
         this.$router.push('/profile-setup');
-        this.toast.Show('Please complete your profile before applying for jobs.');
+        toast.info('Please complete your profile before applying for jobs.');
         return;
       }
       const applicationStore = useApplicationStore();
       applicationStore.addApplication(job);
-      this.toast.Show(`Application submitted for ${job.title} at ${job.company}!`);
+      toast.success(
+        `Application submitted for ${job.title} at ${job.company}!`
+      );
     },
 
-    // 'job' is used in alert and confirm
     editJob(job) {
-      alert(`Edit job: ${job.title}`);
+      toast.info(`Edit job: ${job.title}`);
     },
 
-    deleteJob(job) {
-      if (confirm(`Delete "${job.title}"? This cannot be undone.`)) {
-        this.jobs = this.jobs.filter((j) => j.id !== job.id);
-        this.toast.Show('Job deleted.');
-      }
+    deleteJob(jobId) {
+      const job = this.jobs.find((j) => j.id === jobId);
+      this.confirmationModalStore.open({
+        title: 'Delete job posting?',
+        description: `"${job.title}" will be permanently deleted. This cannot be undone.`,
+        confirmLabel: 'Delete',
+        cancelLabel: 'Cancel',
+        isDestructive: true,
+        onConfirm: () => this.executeDeleteJob(jobId),
+      });
+    },
+
+    executeDeleteJob(jobId) {
+      this.jobs = this.jobs.filter((j) => j.id !== jobId);
+      toast.success('Job deleted.');
     },
 
     prevPage() {
@@ -184,13 +232,19 @@ export default {
     },
 
     nextPage() {
-      const totalPages = Math.ceil(this.filteredJobs.length / this.itemsPerPage);
+      const totalPages = Math.ceil(
+        this.filteredJobs.length / this.itemsPerPage
+      );
       if (this.currentPage < totalPages) {
         this.currentPage++;
       }
     },
-  },
-};
+
+    goBack() {
+      this.$router.push('/');
+    },
+    },
+    };
 </script>
 
 <style scoped>

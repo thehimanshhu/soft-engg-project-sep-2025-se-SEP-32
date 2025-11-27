@@ -87,9 +87,11 @@
 <script>
 import { useApplicationStore } from '../stores/applicationStore';
 import { useAuthStore } from '../stores/authStore';
+import { useLoadingStore } from '../stores/loadingStore';
 import { formatSalary } from '@/utils/formatters';
-import jobsData from '@/assets/jobs.json';
-import { Clock as ClockIcon } from 'lucide-vue-next';
+import apiClient from '../services/api';
+import { toast } from 'vue-sonner';
+import { IconClock as ClockIcon } from '@tabler/icons-vue';
 
 export default {
   name: 'InterviewResultsView',
@@ -99,6 +101,7 @@ export default {
       application: null,
       job: null,
       result: 'Pending',
+      jobs: [],
     };
   },
   computed: {
@@ -107,19 +110,42 @@ export default {
     },
   },
   mounted() {
-    const applicationId = this.$route.params.applicationId;
-    const appStore = useApplicationStore();
-
-    this.application = {
-      id: applicationId,
-      jobId: 1,
-      status: this.result,
-    };
-
-    this.job = jobsData.find((job) => job.id === this.application.jobId);
-    appStore.completeInterview(applicationId, this.result);
+    this.fetchJobs();
   },
   methods: {
+    async fetchJobs() {
+      const loadingStore = useLoadingStore();
+      const appStore = useApplicationStore();
+      const applicationId = this.$route.params.applicationId;
+      
+      try {
+        loadingStore.startLoading();
+        const response = await apiClient.get('/api/job-descriptions');
+        this.jobs = response.data.job_descriptions.map(job => ({
+          id: job.id,
+          title: job.title,
+          description: job.description,
+          location: job.location,
+          jobType: job.employment_type,
+          status: job.status,
+          salary: job.salary_range,
+        }));
+        
+        this.application = {
+          id: applicationId,
+          jobId: 1,
+          status: this.result,
+        };
+        
+        this.job = this.jobs.find((job) => job.id === this.application.jobId);
+        appStore.completeInterview(applicationId, this.result);
+      } catch (error) {
+        console.error('Error fetching jobs:', error);
+        toast.error('Failed to load interview results');
+      } finally {
+        loadingStore.stopLoading();
+      }
+    },
     formatSalary,
     goBack() {
       this.$router.push('/explore');

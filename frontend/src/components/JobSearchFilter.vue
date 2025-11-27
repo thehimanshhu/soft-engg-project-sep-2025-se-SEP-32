@@ -13,7 +13,7 @@
         /> -->
       </div>
     </div>
-    <div class="sm:w-40 relative" v-if="isHR">
+    <div v-if="isHR" class="sm:w-40 relative">
       <Listbox v-model="statusFilter">
         <ListboxButton
           class="input flex items-center justify-between rounded-full focus:bg-gray-100 text-neutral-700 dark:focus:bg-gray-800 transition-colors duration-150"
@@ -61,6 +61,7 @@
               Open
             </ListboxOption>
             <ListboxOption
+              v-if="isHR"
               value="closed"
               class="cursor-pointer flex items-center gap-3 px-3 py-2 text-[14px] rounded-xl font-display text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors duration-150"
             >

@@ -117,7 +117,7 @@
                               @click="withdrawApplication(application.id)"
                               class="flex w-full items-center gap-2 text-left px-3 py-2 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-700 rounded-lg"
                             >
-                              <Trash2 class="w-4 h-4" /> Withdraw
+                              <IconTrash class="w-4 h-4" /> Withdraw
                             </button>
                           </MenuItem>
                         </MenuItems>
@@ -188,8 +188,10 @@
 <script>
 import { useApplicationStore } from '../stores/applicationStore';
 import { useTicketStore } from '../stores/ticketStore';
+import { useConfirmationModalStore } from '../stores/confirmationModalStore';
+import { toast } from 'vue-sonner';
 import { Menu, MenuButton, MenuItems, MenuItem } from '@headlessui/vue';
-import { Trash2 } from 'lucide-vue-next';
+import { IconTrash } from '@tabler/icons-vue';
 
 export default {
   name: 'DashboardView',
@@ -198,7 +200,7 @@ export default {
     MenuButton,
     MenuItems,
     MenuItem,
-    Trash2,
+    IconTrash,
   },
   data() {
     return {
@@ -211,6 +213,9 @@ export default {
     applications() {
       const store = useApplicationStore();
       return store.getApplications;
+    },
+    confirmationModalStore() {
+      return useConfirmationModalStore();
     },
   },
   methods: {
@@ -232,11 +237,20 @@ export default {
       }
     },
     withdrawApplication(applicationId) {
-      if (confirm('Are you sure you want to withdraw this application?')) {
-        const applicationStore = useApplicationStore();
-        applicationStore.removeApplication(applicationId);
-        // Could show a toast here
-      }
+      const application = this.applications.find((app) => app.id === applicationId);
+      this.confirmationModalStore.open({
+        title: 'Withdraw application?',
+        description: `You will withdraw your application for "${application.job.title}". This action cannot be undone.`,
+        confirmLabel: 'Withdraw',
+        cancelLabel: 'Cancel',
+        isDestructive: true,
+        onConfirm: () => this.executeWithdraw(applicationId),
+      });
+    },
+    executeWithdraw(applicationId) {
+      const applicationStore = useApplicationStore();
+      applicationStore.removeApplication(applicationId);
+      toast.success('Application withdrawn successfully');
     },
     submitTicket() {
       const ticketStore = useTicketStore();
@@ -248,7 +262,7 @@ export default {
       this.showTicketModal = false;
       this.ticketSubject = '';
       this.ticketDescription = '';
-      // Could show a toast here
+      toast.success('Support ticket submitted successfully!');
     },
   },
 };

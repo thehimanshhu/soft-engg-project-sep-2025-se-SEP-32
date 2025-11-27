@@ -1,37 +1,25 @@
 <template>
   <header
-    class="fixed top-0 left-0 right-0 z-10 bg-transparent backdrop-blur-sm"
+    class="fixed top-0 left-0 right-0 z-50 bg-transparent backdrop-blur-sm"
   >
     <div
       class="flex items-center justify-between h-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 select-none subpixel-antialiased"
     >
       <div class="flex items-center gap-2">
-        <button
-          @click="$emit('toggle-sidebar')"
-          class="md:hidden flex items-center justify-center w-8 h-8 hover:bg-white dark:hover:bg-gray-800 rounded-full transition-all duration-200"
-        >
-          <MenuIcon
-            class="w-5 h-5 text-gray-400 hover:text-gray-700 transition-colors duration-200"
-          />
-        </button>
-        <router-link to="/" class="flex items-center">
-          <svg
-            class="w-6 h-6 mr-2 overflow-visible"
-            viewBox="0 0 1000 1000"
-            xmlns="http://www.w3.org/2000/svg"
-            fill="none"
-          >
-            <path
-              fill="#2563EB"
-              fill-rule="evenodd"
-              d="M68.692 334.16c-91.59 91.589-91.59 240.085 0 331.674L334.16 931.302c91.589 91.588 240.085 91.588 331.674-.001l265.468-265.467c91.588-91.59 91.588-240.085-.001-331.674L665.834 68.692c-91.59-91.59-240.085-91.59-331.674 0L68.692 334.16Zm431.302 330.06c90.694 0 164.216-73.522 164.216-164.216s-73.522-164.216-164.216-164.216-164.216 73.522-164.216 164.216S409.3 664.22 499.994 664.22Z"
-              clip-rule="evenodd"
-            />
-          </svg>
-          <span
-            class="opacity-0 sm:opacity-100 text-2xl text-black/90 font-brand leading-none tracking-ultra-tight overflow-visible relative -top-[3px] transition-opacity duration-300"
-            ><span class="font-normal text-black/60">gen</span
-            ><span class="font-semibold">hire</span></span
+         <button
+           @click="$emit('toggle-sidebar')"
+           class="md:hidden flex items-center justify-center w-8 h-8 hover:bg-white dark:hover:bg-gray-800 rounded-full transition-all duration-200"
+         >
+           <IconMenu2
+             class="w-5 h-5 text-gray-400 hover:text-gray-700 transition-colors duration-200"
+           />
+         </button>
+         <router-link to="/" class="flex items-center">
+            <img src="/favicon.svg" alt="Logo" class="w-6 h-6 mr-2" />
+           <span
+             class="opacity-0 sm:opacity-100 text-2xl font-display font-semibold leading-tight tracking-ultra-tight overflow-visible relative -top-[3px] transition-opacity duration-300 text-transparent bg-clip-text bg-gradient-to-b from-zinc-900 via-zinc-800 to-zinc-500"
+            ><span>gen</span
+            ><span>hire</span></span
           >
         </router-link>
       </div>
@@ -64,7 +52,7 @@
             >
               {{ authStore.userInitials }}
             </div>
-            <ChevronDown
+            <IconChevronDown
               class="w-4 h-4 text-neutral-600 dark:text-neutral-400"
             />
           </MenuButton>
@@ -90,7 +78,7 @@
                       : 'text-neutral-700 dark:text-neutral-300',
                   ]"
                 >
-                  <User class="w-4 h-4" />
+                  <IconUser class="w-4 h-4" />
                   <span>Profile</span>
                 </router-link>
               </MenuItem>
@@ -104,7 +92,7 @@
                       : 'text-red-600 dark:text-red-400',
                   ]"
                 >
-                  <LogOut class="w-4 h-4" />
+                  <IconLogout class="w-4 h-4" />
                   <span>Logout</span>
                 </button>
               </MenuItem>
@@ -119,7 +107,12 @@
 <script>
 import { useAuthStore } from '../stores/authStore';
 import { Menu, MenuButton, MenuItems, MenuItem } from '@headlessui/vue';
-import { Menu as MenuIcon, User, LogOut, ChevronDown } from 'lucide-vue-next';
+import {
+  IconUser,
+  IconLogout,
+  IconChevronDown,
+  IconMenu2,
+} from '@tabler/icons-vue';
 
 export default {
   name: 'AppHeader',
@@ -128,10 +121,10 @@ export default {
     MenuButton,
     MenuItems,
     MenuItem,
-    MenuIcon,
-    User,
-    LogOut,
-    ChevronDown,
+    IconUser,
+    IconLogout,
+    IconChevronDown,
+    IconMenu2,
   },
   emits: ['toggle-sidebar'],
 

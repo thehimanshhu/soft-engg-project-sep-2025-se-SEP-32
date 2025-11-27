@@ -23,7 +23,7 @@
     >
       <div
         v-if="isOpen"
-        class="absolute bottom-0 right-0 w-72 sm:w-80 md:w-80 h-64 sm:h-80 md:h-[30rem] bg-white border border-gray-200 rounded-3xl flex flex-col overflow-hidden shadow-2xl"
+        class="absolute bottom-0 right-0 w-72 sm:w-80 md:w-80 h-80 sm:h-96 md:h-[30rem] bg-white rounded-3xl flex flex-col overflow-hidden shadow-2xl"
         style="transform-origin: bottom right"
       >
         <!-- Header -->
@@ -182,15 +182,15 @@
 </template>
 
 <script>
-import { Send, MessageCircle, X } from 'lucide-vue-next';
+import { IconSend, IconMessageCircle, IconX } from '@tabler/icons-vue';
 import chatbotData from '@/assets/chatbotData.json';
 
 export default {
   name: 'ChatBot',
   components: {
-    SendIcon: Send,
-    MessageCircleIcon: MessageCircle,
-    XIcon: X,
+    SendIcon: IconSend,
+    MessageCircleIcon: IconMessageCircle,
+    XIcon: IconX,
   },
   props: {
     isOpen: { type: Boolean, default: false },
