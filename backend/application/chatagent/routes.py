@@ -67,8 +67,8 @@ def get_or_create_session(job_post_id):
 @swag_from("../swagger_specs/hr-chat-message.yaml")
 def chat_one(session_id):
     data = request.get_json()
-    user_message = data.get("message")
-
+    user_message = data.get("text")
+    print("Received message:", user_message)
     if not user_message:
         return jsonify({"error": "Missing message"}), 400
 
@@ -121,7 +121,6 @@ def chat_one(session_id):
     db.session.commit()
 
     return jsonify(ai_reply), 200
-
 
 
 @app.route("/chat/history/<session_id>", methods=["GET"])

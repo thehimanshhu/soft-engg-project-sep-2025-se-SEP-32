@@ -7,7 +7,7 @@ from .models import db, JobPost, Application, ResumeParsingData,  SupportTicket 
 
 load_dotenv()
 def create_initial_data():
-    db.create_all()
+    # db.create_all()
     with app.app_context():
         datastore = app.security.datastore
         initial_roles = {
