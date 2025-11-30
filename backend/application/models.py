@@ -18,6 +18,7 @@ class User(db.Model, UserMixin):
     roles = db.Relationship('Role', backref = 'bearers', secondary='user_roles')
     applications = db.relationship('Application', backref='applicant')
     job_posts = db.relationship('JobPost', backref='hr_manager')
+    support_tickets = db.relationship('SupportTicket', backref='user')
 
 class Role(db.Model, RoleMixin):
     id = db.Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
