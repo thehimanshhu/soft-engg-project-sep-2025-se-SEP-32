@@ -100,6 +100,7 @@
         :isOpen="isChatOpen"
         :messages="chatMessages"
         :userRole="authStore.isHR ? 'hr' : 'applicant'"
+        :jobId="route.params.id" 
         @toggle-chat="isChatOpen = !isChatOpen"
         @close-chat="isChatOpen = false"
         @add-message="addChatMessage"
