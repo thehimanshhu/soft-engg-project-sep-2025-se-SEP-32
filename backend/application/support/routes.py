@@ -95,10 +95,12 @@ def create_support_ticket():
         return jsonify({
             "ticket_id": str(ticket.id),
             "subject": subject,
+            "status": ticket.status,
             "description": description,
             "ai_category": ai_category,
             "ai_priority": ai_priority,
-            "session_id": str(session.id)
+            "session_id": str(session.id),
+            "created_at": ticket.created_at.isoformat()
         })
 
     except Exception as e:
@@ -110,42 +112,64 @@ def create_support_ticket():
 @swag_from("../swagger_specs/support-get.yaml")
 def fetch_support_tickets():
     try:
-    
-        if "support" not in [r.name.lower() for r in current_user.roles]:
-            return jsonify({"error": "Access denied. Support role required."}), 403
-
         status_filter = request.args.get("status")  
+        if current_user.roles[0].name.lower() == "support":
+            query = SupportTicket.query
+
+            if status_filter:
+                query = query.filter(SupportTicket.status.ilike(status_filter))
+
+            tickets = query.order_by(SupportTicket.created_at.desc()).all()
+
         
-        query = SupportTicket.query
+        else:
+            query = SupportTicket.query.filter(SupportTicket.user_id == current_user.id)
 
-        if status_filter:
-            query = query.filter(SupportTicket.status.ilike(status_filter))
+            if status_filter:
+                query = query.filter(SupportTicket.status.ilike(status_filter))
 
-        tickets = query.order_by(SupportTicket.created_at.desc()).all()
+            tickets = query.order_by(SupportTicket.created_at.desc()).all()
 
         results = []
         for t in tickets:
-            session = t.session
-
             results.append({
                 "ticket_id": str(t.id),
                 "subject": t.subject,
                 "description": t.description,
                 "status": t.status,
+                "sender_id": str(t.user.id),
+                "sender_name": t.user.name,
                 "ai_category": t.ai_category,
                 "ai_priority": t.ai_priority,
                 "created_at": t.created_at.isoformat(),
-
-                "session": {
-                    "session_id": str(session.id) if session else None,
-                    "user_id": str(session.user_id) if session else None,
-                    "created_at": session.created_at.isoformat() if session else None
-                }
             })
 
+        return jsonify({"count": len(results), "tickets": results}), 200
+
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+    
+@app.route("/support/ticket/<ticket_id>", methods=["PUT"])
+@auth_required("token")
+def update_support_ticket(ticket_id):
+    try:
+        data = request.json or {}
+
+        ticket = SupportTicket.query.filter_by(id=uuid.UUID(ticket_id)).first()
+
+        if not ticket:
+            return jsonify({"error": "Ticket not found"}), 404
+        if "status" in data:
+            ticket.status = data["status"]
+        
+        db.session.commit()
+
         return jsonify({
-            "count": len(results),
-            "tickets": results
+            "message": "Ticket updated successfully",
+            "ticket": {
+                "ticket_id": str(ticket.id),
+                "status": ticket.status,
+            }
         }), 200
 
     except Exception as e:

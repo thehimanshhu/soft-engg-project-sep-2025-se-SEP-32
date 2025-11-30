@@ -113,6 +113,11 @@ const routes = [
     name: 'NotFound',
     component: () => import('@/views/NotFoundView.vue'),
   },
+  {
+    path: '/contact-support',
+    name: 'ContactSupport',
+    component: () => import('@/pages/SupportTicketPage.vue'),
+  }
 ];
 
 const router = createRouter({
@@ -140,6 +145,7 @@ router.beforeEach((to, from, next) => {
     '/interview',
     '/interview/results',
     '/notifications',
+    '/contact-support'
   ];
   const supportRoutes = ['/support-dashboard', '/support/tickets', '/notifications'];
 
@@ -190,6 +196,7 @@ router.beforeEach((to, from, next) => {
       if (
         to.path === '/hr-dashboard' ||
         to.path === '/notifications' ||
+        to.path ==='/contact-support'||
         to.path.startsWith('/jobs/') ||
         publicRoutes.includes(to.path)
       ) {
