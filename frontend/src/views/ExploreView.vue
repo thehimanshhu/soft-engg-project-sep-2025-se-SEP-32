@@ -8,19 +8,7 @@
     >
       <!-- Back Button -->
       <button @click="goBack" class="btn-secondary mb-6 flex items-center">
-        <svg
-          class="w-4 h-4 mr-2"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="2"
-            d="M15 19l-7-7 7-7"
-          ></path>
-        </svg>
+        <IconChevronLeft class="w-4 h-4 mr-2" :stroke-width="2" />
         Back
       </button>
 
@@ -30,50 +18,130 @@
       </div>
 
       <!-- Header: HR + Create Button → /jobs/create -->
-      <div
-        v-else
-        class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
-      >
-        <h1 class="heading-1">Job Postings</h1>
-        <button
-          @click="$router.push('/jobs/create')"
-          class="btn-primary flex items-center whitespace-nowrap w-fit"
+       <div
+         v-else
+         class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
+       >
+         <h1 class="heading-1">Job Postings</h1>
+         <button
+           @click="$router.push('/jobs/create')"
+           class="btn-primary flex items-center whitespace-nowrap w-fit"
+         >
+           <IconPlus class="w-4 h-4 mr-1" />
+           Create
+         </button>
+       </div>
+
+       <JobSearchFilter :isHR="authStore.isHR" />
+
+        <!-- HR Tabs: Published & Drafts -->
+       <div v-if="authStore.isHR" class="mb-6">
+         <TabGroup as="div">
+           <TabList
+             class="flex space-x-8 border-b-[1px] dark:border-border-dark/50 w-full"
+           >
+             <Tab v-slot="{ selected }" as="template">
+               <button
+                 @click="statusFilter = 'Published'"
+                 class="relative inline-flex items-center justify-center pb-4 text-md font-medium focus:outline-none"
+                 :class="
+                   selected
+                     ? 'text-gray-800 dark:text-blue-400 border-b-2 border-blue-600 dark:border-blue-400'
+                     : 'text-gray-500 dark:text-gray-400 border-b-2 border-transparent'
+                 "
+               >
+                 <IconBook class="w-5 h-5 mr-2" :stroke-width="1.5" />
+                 Published
+                 <span v-if="publishedCount > 0" class="ml-2 px-2 py-0.5 text-xs bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 rounded-full font-medium">{{ publishedCount }}</span>
+               </button>
+             </Tab>
+             <Tab v-slot="{ selected }" as="template">
+               <button
+                 @click="statusFilter = 'Draft'"
+                 class="relative inline-flex items-center justify-center pb-4 text-md font-medium focus:outline-none"
+                 :class="
+                   selected
+                     ? 'text-gray-800 dark:text-blue-400 border-b-2 border-blue-600 dark:border-blue-400'
+                     : 'text-gray-500 dark:text-gray-400 border-b-2 border-transparent'
+                 "
+               >
+                 <IconFileText class="w-5 h-5 mr-2" :stroke-width="1.5" />
+                 Drafts
+                 <span v-if="draftCount > 0" class="ml-2 px-2 py-0.5 text-xs bg-amber-100 dark:bg-amber-900 text-amber-800 dark:text-amber-200 rounded-full font-medium">{{ draftCount }}</span>
+               </button>
+             </Tab>
+             <Tab v-slot="{ selected }" as="template">
+               <button
+                 @click="statusFilter = 'closed'"
+                 class="relative inline-flex items-center justify-center pb-4 text-md font-medium focus:outline-none"
+                 :class="
+                   selected
+                     ? 'text-gray-800 dark:text-blue-400 border-b-2 border-blue-600 dark:border-blue-400'
+                     : 'text-gray-500 dark:text-gray-400 border-b-2 border-transparent'
+                 "
+               >
+                 <IconArchive class="w-5 h-5 mr-2" :stroke-width="1.5" />
+                 Closed
+                 <span v-if="closedCount > 0" class="ml-2 px-2 py-0.5 text-xs bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200 rounded-full font-medium">{{ closedCount }}</span>
+               </button>
+             </Tab>
+             </TabList>
+         </TabGroup>
+       </div>
+
+       <!-- Jobs List for Applicants -->
+       <template v-if="!authStore.isHR">
+        <transition-group
+          v-if="filteredJobs.length > 0"
+          name="list"
+          tag="div"
+          class="grid gap-6 md:grid-cols-2 lg:grid-cols-3 items-stretch"
         >
-          <IconPlus class="w-4 h-4 mr-1" />
-          Create
-        </button>
-      </div>
+          <JobCard
+            v-for="job in filteredJobs"
+            :key="job.id"
+            :job="job"
+            @view-details="viewJobDetails"
+          />
+        </transition-group>
 
-      <!-- Search & Filter -->
-      <JobSearchFilter :isHR="authStore.isHR" />
+        <!-- Empty State for Applicants -->
+        <div v-else class="text-center py-16">
+          <div class="mb-4">
+            <IconFolderOff class="mx-auto w-16 h-16 text-gray-300 dark:text-gray-600" :stroke-width="1.5" />
+          </div>
+          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">No jobs available</h3>
+          <p class="text-gray-600 dark:text-gray-400">Check back soon for new opportunities.</p>
+        </div>
+       </template>
 
-      <!-- Jobs List for Applicants -->
-      <transition-group
-        v-if="!authStore.isHR"
-        name="list"
-        tag="div"
-        class="grid gap-6 md:grid-cols-2 lg:grid-cols-3 items-stretch"
-      >
-        <JobCard
-          v-for="job in filteredJobs"
-          :key="job.id"
-          :job="job"
+       <!-- Jobs Table for HR -->
+       <template v-if="authStore.isHR">
+        <JobTable
+          v-if="filteredJobs.length > 0"
+          :filteredJobs="filteredJobs"
+          :currentPage="currentPage"
+          :itemsPerPage="itemsPerPage"
           @view-details="viewJobDetails"
+          @edit-job="editJob"
+          @delete-job="deleteJob"
+          @prev-page="prevPage"
+          @next-page="nextPage"
         />
-      </transition-group>
 
-      <!-- Jobs Table for HR -->
-      <JobTable
-        v-if="authStore.isHR"
-        :filteredJobs="filteredJobs"
-        :currentPage="currentPage"
-        :itemsPerPage="itemsPerPage"
-        @view-details="viewJobDetails"
-        @edit-job="editJob"
-        @delete-job="deleteJob"
-        @prev-page="prevPage"
-        @next-page="nextPage"
-      />
+        <!-- Empty State for HR -->
+        <div v-else class="text-center py-16 bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-600">
+          <div class="mb-4">
+            <IconBriefcase class="mx-auto w-16 h-16 text-gray-300 dark:text-gray-600" :stroke-width="1.5" />
+          </div>
+          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+            {{ statusFilter === 'Draft' ? 'No drafts yet' : statusFilter === 'closed' ? 'No closed jobs yet' : 'No published jobs yet' }}
+          </h3>
+          <p class="text-gray-600 dark:text-gray-400">
+            {{ statusFilter === 'Draft' ? 'Create and save a job posting as draft to get started.' : statusFilter === 'closed' ? 'Closed job postings will appear here.' : 'Publish a job posting to start receiving applications.' }}
+          </p>
+        </div>
+       </template>
     </div>
   </div>
 </template>
@@ -84,7 +152,8 @@ import { useApplicationStore } from '../stores/applicationStore';
 import { useAuthStore } from '../stores/authStore';
 import { useConfirmationModalStore } from '../stores/confirmationModalStore';
 import { useLoadingStore } from '../stores/loadingStore';
-import { IconPlus } from '@tabler/icons-vue';
+import { IconPlus, IconBook, IconFileText, IconArchive, IconChevronLeft, IconBriefcase, IconFolderOff } from '@tabler/icons-vue';
+import { TabGroup, TabList, Tab } from '@headlessui/vue';
 import apiClient from '../services/api';
 import JobCard from '@/components/JobCard.vue';
 import JobTable from '@/components/JobTable.vue';
@@ -97,11 +166,20 @@ export default {
     JobTable,
     JobSearchFilter,
     IconPlus,
+    IconBook,
+    IconFileText,
+    IconArchive,
+    IconChevronLeft,
+    IconBriefcase,
+    IconFolderOff,
+    TabGroup,
+    TabList,
+    Tab,
   },
   data() {
     return {
       searchQuery: '',
-      statusFilter: 'all',
+      statusFilter: 'Published',
       currentPage: 1,
       itemsPerPage: 7,
       jobs: [],
@@ -116,9 +194,18 @@ export default {
       return useAuthStore();
     },
     confirmationModalStore() {
-      return useConfirmationModalStore();
-    },
-    filteredJobs() {
+       return useConfirmationModalStore();
+     },
+     publishedCount() {
+       return this.jobs.filter(job => job.status === 'Published').length;
+     },
+     draftCount() {
+       return this.jobs.filter(job => job.status === 'Draft').length;
+     },
+     closedCount() {
+       return this.jobs.filter(job => job.status === 'closed').length;
+     },
+     filteredJobs() {
       let filtered = this.jobs;
 
       // Applicants only see published jobs
@@ -159,32 +246,60 @@ export default {
   },
   methods: {
     async fetchJobs() {
-      const loadingStore = useLoadingStore();
-      try {
-        loadingStore.startLoading();
-        const response = await apiClient.get('/api/job-descriptions');
-        this.jobs = response.data.job_descriptions.map(job => ({
-          id: job.id,
-          title: job.title,
-          description: job.description,
-          location: job.location,
-          jobType: job.employment_type,
-          status: job.status,
-          salary: job.salary_range,
-        }));
-      } catch (error) {
-        console.error('Error fetching jobs:', error);
-        this.error = 'Failed to load jobs';
-        toast.error('Failed to load jobs');
-      } finally {
-        loadingStore.stopLoading();
-      }
-    },
+       const loadingStore = useLoadingStore();
+       const authStore = useAuthStore();
+       try {
+         loadingStore.startLoading();
+         // HR users see their own drafts + published, applicants see public published jobs
+         const endpoint = authStore.isHR ? '/api/job-descriptions?mine=true' : '/api/job-descriptions';
+         const response = await apiClient.get(endpoint);
+         this.jobs = response.data.job_descriptions.map(job => {
+           // Parse generatedJD - it might be a string or object
+           let generatedJD = null;
+           if (job.generated_jd) {
+             if (typeof job.generated_jd === 'string') {
+               try {
+                 generatedJD = JSON.parse(job.generated_jd);
+               } catch (e) {
+                 console.error('Failed to parse generated_jd:', job.generated_jd);
+               }
+             } else if (typeof job.generated_jd === 'object') {
+               generatedJD = job.generated_jd;
+             }
+           }
+
+           // Create unified job object - prefer generated JD, fallback to API fields
+           const mappedJob = {
+             id: job.id,
+             title: generatedJD?.title || job.title || 'Job Opening',
+             description: generatedJD?.overview || job.description || 'Job opening available',
+             location: generatedJD?.location || job.location || 'Not specified',
+             jobType: generatedJD?.employment_type || job.employment_type || 'Full-time',
+             status: job.status,
+             salary: generatedJD?.salary_range || job.salary_range || '₹0L - ₹0L',
+             postDate: job.created_at,
+             // Store full generatedJD (or null if not available)
+             generatedJD: generatedJD,
+           };
+           return mappedJob;
+         });
+       } catch (error) {
+         console.error('Error fetching jobs:', error);
+         this.error = 'Failed to load jobs';
+         toast.error('Failed to load jobs');
+       } finally {
+         loadingStore.stopLoading();
+       }
+     },
     viewJobDetails(job) {
-      const authStore = useAuthStore();
-      const route = authStore.isHR ? `/jobs/${job.id}` : `/explore/${job.id}`;
-      this.$router.push(route);
-    },
+       const authStore = useAuthStore();
+       if (authStore.isHR && job.status === 'Draft') {
+         this.$router.push(`/jobs/${job.id}/edit`);
+       } else {
+         const route = authStore.isHR ? `/jobs/${job.id}` : `/explore/${job.id}`;
+         this.$router.push(route);
+       }
+     },
 
     applyToJob(job) {
       const authStore = useAuthStore();
@@ -220,9 +335,32 @@ export default {
       });
     },
 
-    executeDeleteJob(jobId) {
-      this.jobs = this.jobs.filter((j) => j.id !== jobId);
-      toast.success('Job deleted.');
+    async executeDeleteJob(jobId) {
+      const loadingStore = useLoadingStore();
+      const jobIndex = this.jobs.findIndex((j) => j.id === jobId);
+      const deletedJob = this.jobs[jobIndex];
+      
+      // Remove optimistically
+      this.jobs.splice(jobIndex, 1);
+      
+      try {
+        loadingStore.startLoading();
+        await apiClient.delete(`/api/job-descriptions/${jobId}`);
+        toast.success('Job deleted.');
+      } catch (error) {
+        // Restore on error
+        this.jobs.splice(jobIndex, 0, deletedJob);
+        console.error('Error deleting job:', error);
+        if (error.response?.status === 403) {
+          toast.error('You do not have permission to delete this job.');
+        } else if (error.response?.status === 404) {
+          toast.error('Job not found.');
+        } else {
+          toast.error('Failed to delete job.');
+        }
+      } finally {
+        loadingStore.stopLoading();
+      }
     },
 
     prevPage() {

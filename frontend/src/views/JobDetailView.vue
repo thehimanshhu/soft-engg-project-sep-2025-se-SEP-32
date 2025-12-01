@@ -15,31 +15,35 @@
       <!-- HR View -->
       <template v-else-if="authStore.isHR">
         <!-- Back Button -->
-        <button
-          @click="goBack"
-          class="btn-secondary mb-6 flex items-center text-sm"
-        >
-          <svg
-            class="w-4 h-4 mr-2"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
+        <div class="mb-6 flex items-center gap-2">
+          <button
+            @click="goBack"
+            class="btn-secondary flex items-center text-sm"
           >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M15 19l-7-7 7-7"
-            ></path>
-          </svg>
-          Back to Jobs
-        </button>
+            <svg
+              class="w-4 h-4 mr-2"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M15 19l-7-7 7-7"
+              ></path>
+            </svg>
+            Back to Jobs
+          </button>
+        </div>
 
         <!-- Job Header -->
         <div class="mb-8">
-                 <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-2 heading-1">
-        {{ job.title }}
-        </h1>
+          <div class="mb-4">
+             <h1 class="text-3xl font-bold text-gray-900 dark:text-white heading-1">
+               {{ job.title }}
+             </h1>
+           </div>
           <div class="flex flex-wrap gap-2 text-sm">
             <span
               class="px-3 py-1 rounded-full bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300"
@@ -135,9 +139,26 @@
           <TabPanels>
             <!-- JD PANEL -->
             <TabPanel>
+              <div v-if="isEditing" class="space-y-4">
+                <textarea
+                  v-model="editingDescription"
+                  rows="20"
+                  class="input w-full resize-none py-3 px-4 h-auto rounded-xl font-mono text-sm"
+                  placeholder="Edit job description..."
+                ></textarea>
+                <p class="text-xs text-gray-500 dark:text-gray-400">
+                  Edit above. Click Cancel to preview or Save to publish changes.
+                </p>
+              </div>
+              <JobDescriptionPreview
+                v-else-if="isGeneratedJDObject"
+                :jd="job.generatedJD"
+              />
               <JobDescriptionPanel
+                v-else
                 :job-description="jobDescription"
                 @copy-description="copyDescription"
+                @edit-description="isEditing = true"
               />
             </TabPanel>
 
@@ -194,6 +215,53 @@
         />
       </template>
     </div>
+
+    <!-- Gradient Fade Mask -->
+    <div
+      v-if="isEditing"
+      class="fixed bottom-0 left-0 right-0 pointer-events-none z-[98] bg-gradient-to-t from-background-light via-background-light/80 to-transparent dark:from-background-dark dark:via-background-dark/80 dark:to-transparent"
+      style="height: 150px"
+    ></div>
+
+    <!-- Fixed Bottom Edit Buttons -->
+    <div v-if="isEditing" class="fixed bottom-8 left-1/2 -translate-x-1/2 z-[99] pointer-events-auto">
+      <div class="flex gap-4">
+        <button
+          @click="cancelEdit"
+          class="btn-secondary"
+        >
+          Cancel
+        </button>
+        <button
+          @click="saveChanges"
+          :disabled="isSaving"
+          class="btn-primary flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed shadow-xl hover:shadow-2xl transition-shadow"
+        >
+          <svg
+            v-if="isSaving"
+            class="animate-spin h-5 w-5 text-white"
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+          >
+            <circle
+              class="opacity-25"
+              cx="12"
+              cy="12"
+              r="10"
+              stroke="currentColor"
+              stroke-width="4"
+            ></circle>
+            <path
+              class="opacity-75"
+              fill="currentColor"
+              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+            ></path>
+          </svg>
+          <span>{{ isSaving ? 'Saving...' : 'Save' }}</span>
+        </button>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -217,6 +285,7 @@ import CandidateModal from '@/components/CandidateModal.vue';
 import AISummaryModal from '@/components/AISummaryModal.vue';
 import InterviewModal from '@/components/InterviewModal.vue';
 import JobDescriptionPanel from '@/components/JobDescriptionPanel.vue';
+import JobDescriptionPreview from '@/components/JobDescriptionPreview.vue';
 import AIScreeningPanel from '@/components/AIScreeningPanel.vue';
 import InterviewsPanel from '@/components/InterviewsPanel.vue';
 
@@ -237,6 +306,7 @@ export default {
     AISummaryModal,
     InterviewModal,
     JobDescriptionPanel,
+    JobDescriptionPreview,
     AIScreeningPanel,
     InterviewsPanel,
   },
@@ -254,6 +324,9 @@ export default {
       showInterviewModal: false,
       selectedInterview: null,
       jobs: [],
+      isEditing: false,
+      editingDescription: '',
+      isSaving: false,
     };
   },
   computed: {
@@ -266,42 +339,10 @@ export default {
     },
     jobDescription() {
       const j = this.job;
-      if (!j.id) return '';
-
-      let skillsArray = j.requiredSkills;
-      if (typeof skillsArray === 'string') {
-        skillsArray = skillsArray.split(',').map(s => s.trim());
-      }
-      if (!Array.isArray(skillsArray)) {
-        skillsArray = [];
-      }
-
-      const skills = skillsArray.join(' • ') || '—';
-      return `Job Title: ${j.title}
-Level: ${j.level}
-Department: ${j.department}
-Location: ${j.location}
-Employment Type: ${j.employmentType}
-
-Required Skills: ${skills}
-
-Job Description:
-We are looking for a ${j.level} ${j.title} to join our ${j.department} team.
-This is a ${j.employmentType} ${
-        j.location === 'Remote' ? 'remote' : j.location
-      } role.
-
-Responsibilities
-• Collaborate with cross-functional teams
-• Deliver high-quality work on time
-• Continuously improve processes
-
-Qualifications
-• Proven experience in ${j.title}
-• Proficiency in ${skills}
-• Strong communication skills
-
-We offer competitive compensation, flexible work hours, and a supportive environment.`;
+      return j.generatedJD || j.description || '';
+    },
+    isGeneratedJDObject() {
+      return typeof this.job.generatedJD === 'object' && this.job.generatedJD !== null;
     },
   },
   methods: {
@@ -333,6 +374,7 @@ We offer competitive compensation, flexible work hours, and a supportive environ
           id: job.id,
           title: job.title,
           description: job.description,
+          generatedJD: job.generated_jd,
           location: job.location,
           jobType: job.employment_type,
           status: job.status,
@@ -423,6 +465,44 @@ We offer competitive compensation, flexible work hours, and a supportive environ
         if (this.showCandidateModal) this.closeCandidateModal();
         if (this.showAISummaryModal) this.closeAISummaryModal();
         if (this.showInterviewModal) this.closeInterviewModal();
+      }
+    },
+
+    async saveChanges() {
+      this.isSaving = true;
+      try {
+        const jobId = this.job.id;
+        const payload = {
+          description: this.editingDescription,
+        };
+
+        await apiClient.put(`/api/job-descriptions/${jobId}`, payload);
+
+        // Update the job object
+        const jobIndex = this.jobs.findIndex(j => j.id === jobId);
+        if (jobIndex !== -1) {
+          this.jobs[jobIndex].description = this.editingDescription;
+        }
+
+        toast.success('Job description updated successfully!');
+        this.isEditing = false;
+      } catch (error) {
+        console.error('Error saving job description:', error);
+        toast.error(error.response?.data?.error || 'Failed to save job description. Please try again.');
+      } finally {
+        this.isSaving = false;
+      }
+    },
+
+    cancelEdit() {
+      this.isEditing = false;
+      this.editingDescription = '';
+    },
+  },
+  watch: {
+    isEditing(newVal) {
+      if (newVal) {
+        this.editingDescription = this.jobDescription;
       }
     },
   },
