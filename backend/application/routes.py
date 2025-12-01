@@ -538,7 +538,7 @@ def generate_job_description():
 
         # Generate JD using JDGeneratorService
         generator = JDGeneratorService()
-        jd_json = generator.generate(data)
+        jd_text = generator.generate(data)
 
         # Create and save JobPost with all parameters
         job_post = JobPost(
@@ -554,7 +554,7 @@ def generate_job_description():
             required_skills=data.get('required_skills'),
             benefits=data.get('benefits'),
             keywords=data.get('keywords'),
-            generated_jd=jd_json,
+            generated_jd=jd_text,
             hr_manager_id=getattr(current_user, 'id', None),
             # hr_manager_id=current_user.id,
             status=data.get('status', 'Draft') #optional
@@ -697,7 +697,7 @@ def update_job_description(job_description_id):
             'benefits': job_post.benefits,
             'keywords': job_post.keywords,
         }
-        job_post.generated_jd = {'markdown': generator.generate(params)}
+        job_post.generated_jd = generator.generate(params)
 
         db.session.commit()
 
