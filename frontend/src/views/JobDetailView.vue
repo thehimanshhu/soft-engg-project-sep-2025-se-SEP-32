@@ -312,7 +312,7 @@ export default {
   },
   data() {
     return {
-      candidates,
+      candidates: [],
       aiSummaries,
       interviews,
       aiFilter: { score: 85, date: '', time: '' },
@@ -384,6 +384,29 @@ export default {
           employmentType: job.employment_type,
           requiredSkills: requiredSkills,
         }];
+      } catch (error) {
+        console.error('Error fetching job details:', error);
+        this.$router.replace({ name: 'NotFound' });
+      } finally {
+        loadingStore.stopLoading();
+      }
+    },
+    async fetchCandidates() {
+      const loadingStore = useLoadingStore();
+      const jobId = this.$route.params.id;
+
+      // Validate UUID format before API call
+      if (!this.isValidUUID(jobId)) {
+        this.$router.replace({ name: 'NotFound' });
+        return;
+      }
+
+      try {
+        loadingStore.startLoading();
+        const response = await apiClient.get(`/api/job-posts/${jobId}/candidates`);
+        const candidates = response.data;
+        this.candidates = candidates;
+        
       } catch (error) {
         console.error('Error fetching job details:', error);
         this.$router.replace({ name: 'NotFound' });
@@ -508,6 +531,7 @@ export default {
   },
   mounted() {
     this.fetchJobs();
+    this.fetchCandidates();
     document.addEventListener('keydown', this.handleKeydown);
   },
   beforeUnmount() {

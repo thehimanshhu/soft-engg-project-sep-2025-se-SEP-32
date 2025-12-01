@@ -888,3 +888,45 @@ def get_conversation(test_result_id):
     except Exception as e:
         print("GET_CONVERSATION_JSON ERROR:", e)
         return jsonify({"error": "Internal server error"}), 500
+
+@app.route("/api/job-posts/<job_post_id>/candidates", methods=["GET"])
+#@auth_required("token")
+#@roles_required("hr")
+def get_candidates_for_job(job_post_id):
+    applications = (
+    Application.query
+    .filter_by(job_id=job_post_id)
+    .join(Application.applicant)
+    .outerjoin(ResumeParsingData)
+    .all()
+    )
+
+    candidates_list = []
+    for application in applications:
+        parsed = application.resumeparsingdata.ai_output_structured if application.resumeparsingdata else None
+        skills = None
+        if parsed:
+            raw_skills = parsed["structured_data"].get("skills")
+            if isinstance(raw_skills, list):
+                if raw_skills and isinstance(raw_skills[0], dict):
+                    skills = [s.get("name") for s in raw_skills]     
+                else:
+                    skills = raw_skills
+
+        candidates_list.append({
+            "id": str(application.applicant.id),
+            "name": application.applicant.name,
+            "linkedin": parsed["structured_data"]["contact_info"].get("linkedin_url") if parsed else None,
+            "match": int(application.ai_score * 100) if application.ai_score else None,
+            "email": application.applicant.email,
+            "experience": parsed["extraction_summary"]["total_experience_years"] if parsed else None,
+            "location": (
+                parsed["extraction_summary"].get("preferred_location")
+                if parsed and parsed["extraction_summary"].get("preferred_location")
+                else None
+            ),
+            "appliedDate": application.application_date.date().isoformat() if application.application_date else None,
+            "skills": skills
+        })
+
+    return jsonify(candidates_list), 200
