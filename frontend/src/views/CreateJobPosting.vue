@@ -873,7 +873,7 @@ const onPublish = async () => {
     <!-- Sticky Bottom Floating Action Buttons -->
     <div
       v-if="!isLoading && currentStep === 0"
-      class="sticky bottom-0 w-full flex justify-center z-[99] pointer-events-auto py-8 bg-gradient-to-t from-background-light via-background-light/80 to-transparent dark:from-background-dark dark:via-background-dark/80 dark:to-transparent"
+      class="sticky bottom-0 w-full flex justify-center pointer-events-auto py-8 bg-gradient-to-t from-background-light via-background-light/80 to-transparent dark:from-background-dark dark:via-background-dark/80 dark:to-transparent"
     >
       <form @submit.prevent="continueToStep2">
         <button
@@ -888,7 +888,7 @@ const onPublish = async () => {
 
     <div
       v-if="!isLoading && currentStep === 1 && !isGenerating"
-      class="sticky bottom-0 w-full flex justify-center z-[99] pointer-events-auto py-8 bg-gradient-to-t from-background-light via-background-light/80 to-transparent dark:from-background-dark dark:via-background-dark/80 dark:to-transparent"
+      class="sticky bottom-0 w-full flex justify-center pointer-events-auto py-8 bg-gradient-to-t from-background-light via-background-light/80 to-transparent dark:from-background-dark dark:via-background-dark/80 dark:to-transparent"
     >
       <div class="flex gap-4">
         <button @click="currentStep = 0" class="btn-secondary">Back</button>

@@ -52,7 +52,7 @@
                >
                  <IconBook class="w-5 h-5 mr-2" :stroke-width="1.5" />
                  Published
-                 <span v-if="publishedCount > 0" class="ml-2 px-2 py-0.5 text-xs bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 rounded-full font-medium">{{ publishedCount }}</span>
+                 <span v-if="publishedCount > 0" class="ml-2 font-mono text-sm px-2 py-0.5 rounded-full bg-gray-100 dark:bg-gray-800/50">{{ publishedCount }}</span>
                </button>
              </Tab>
              <Tab v-slot="{ selected }" as="template">
@@ -67,7 +67,7 @@
                >
                  <IconFileText class="w-5 h-5 mr-2" :stroke-width="1.5" />
                  Drafts
-                 <span v-if="draftCount > 0" class="ml-2 px-2 py-0.5 text-xs bg-amber-100 dark:bg-amber-900 text-amber-800 dark:text-amber-200 rounded-full font-medium">{{ draftCount }}</span>
+                 <span v-if="draftCount > 0" class="ml-2 font-mono text-sm px-2 py-0.5 rounded-full bg-gray-100 dark:bg-gray-800/50">{{ draftCount }}</span>
                </button>
              </Tab>
              <Tab v-slot="{ selected }" as="template">
@@ -82,7 +82,7 @@
                >
                  <IconArchive class="w-5 h-5 mr-2" :stroke-width="1.5" />
                  Closed
-                 <span v-if="closedCount > 0" class="ml-2 px-2 py-0.5 text-xs bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200 rounded-full font-medium">{{ closedCount }}</span>
+                 <span v-if="closedCount > 0" class="ml-2 font-mono text-sm px-2 py-0.5 rounded-full bg-gray-100 dark:bg-gray-800/50">{{ closedCount }}</span>
                </button>
              </Tab>
              </TabList>
@@ -339,10 +339,10 @@ export default {
       const loadingStore = useLoadingStore();
       const jobIndex = this.jobs.findIndex((j) => j.id === jobId);
       const deletedJob = this.jobs[jobIndex];
-      
+
       // Remove optimistically
       this.jobs.splice(jobIndex, 1);
-      
+
       try {
         loadingStore.startLoading();
         await apiClient.delete(`/api/job-descriptions/${jobId}`);

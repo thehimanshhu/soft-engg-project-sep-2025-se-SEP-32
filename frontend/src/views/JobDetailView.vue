@@ -219,7 +219,7 @@
     <!-- Gradient Fade Mask -->
     <div
       v-if="isEditing"
-      class="fixed bottom-0 left-0 right-0 pointer-events-none z-[98] bg-gradient-to-t from-background-light via-background-light/80 to-transparent dark:from-background-dark dark:via-background-dark/80 dark:to-transparent"
+      class="fixed bottom-0 left-0 right-0 pointer-events-none bg-gradient-to-t from-background-light via-background-light/80 to-transparent dark:from-background-dark dark:via-background-dark/80 dark:to-transparent"
       style="height: 150px"
     ></div>
 
