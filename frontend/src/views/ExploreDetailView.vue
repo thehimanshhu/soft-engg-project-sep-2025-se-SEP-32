@@ -109,42 +109,44 @@
             </section>
         </template>
 
-        <!-- Actions -->
-        <div class="flex gap-3 mt-10">
-          <button
-            v-if="!authStore.isHR"
-            @click="startInterview(job)"
-            :disabled="isInterviewed(job.id) || job.status === 'closed'"
-            class="btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            {{
-              job.status === 'closed'
-                ? 'Job Closed'
-                : !authStore.isLoggedIn
-                ? 'Login to apply'
-                : !authStore.hasProfile
-                ? 'Complete Profile to apply'
-                : isInterviewed(job.id)
-                ? 'Interview Completed'
-                : 'Apply'
-            }}
-          </button>
+        <!-- Sticky Action Buttons -->
+        <div class="sticky bottom-0 w-full flex justify-center z-[99] pointer-events-auto py-8 bg-gradient-to-t from-background-light via-background-light/80 to-transparent dark:from-background-dark dark:via-background-dark/80 dark:to-transparent mt-10">
+          <div class="flex gap-3">
+            <button
+              v-if="!authStore.isHR"
+              @click="startInterview(job)"
+              :disabled="isInterviewed(job.id) || job.status === 'closed'"
+              class="btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {{
+                job.status === 'closed'
+                  ? 'Job Closed'
+                  : !authStore.isLoggedIn
+                  ? 'Login to apply'
+                  : !authStore.hasProfile
+                  ? 'Complete Profile to apply'
+                  : isInterviewed(job.id)
+                  ? 'Interview Completed'
+                  : 'Apply'
+              }}
+            </button>
 
-          <button
-            v-if="authStore.isHR"
-            @click="editJob(job)"
-            class="btn-secondary"
-          >
-            Edit Job
-          </button>
+            <button
+              v-if="authStore.isHR"
+              @click="editJob(job)"
+              class="btn-secondary"
+            >
+              Edit Job
+            </button>
 
-          <button
-            v-if="authStore.isHR"
-            @click="deleteJob(job.id)"
-            class="btn-secondary text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300"
-          >
-            Delete Job
-          </button>
+            <button
+              v-if="authStore.isHR"
+              @click="deleteJob(job.id)"
+              class="btn-secondary text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300"
+            >
+              Delete Job
+            </button>
+          </div>
         </div>
       </div>
       </template>

@@ -870,16 +870,10 @@ const onPublish = async () => {
       </div>
     </div>
 
-    <!-- Gradient Fade Mask -->
-    <div
-      class="fixed bottom-0 left-64 right-0 pointer-events-none z-[98] bg-gradient-to-t from-background-light via-background-light/80 to-transparent dark:from-background-dark dark:via-background-dark/80 dark:to-transparent"
-      style="height: 150px"
-    ></div>
-
-    <!-- Fixed Bottom Floating Action Buttons -->
+    <!-- Sticky Bottom Floating Action Buttons -->
     <div
       v-if="!isLoading && currentStep === 0"
-      class="fixed bottom-8 left-1/2 -translate-x-1/2 z-[99] pointer-events-auto"
+      class="sticky bottom-0 w-full flex justify-center z-[99] pointer-events-auto py-8 bg-gradient-to-t from-background-light via-background-light/80 to-transparent dark:from-background-dark dark:via-background-dark/80 dark:to-transparent"
     >
       <form @submit.prevent="continueToStep2">
         <button
@@ -894,7 +888,7 @@ const onPublish = async () => {
 
     <div
       v-if="!isLoading && currentStep === 1 && !isGenerating"
-      class="fixed bottom-8 left-1/2 -translate-x-1/2 z-[99] pointer-events-auto"
+      class="sticky bottom-0 w-full flex justify-center z-[99] pointer-events-auto py-8 bg-gradient-to-t from-background-light via-background-light/80 to-transparent dark:from-background-dark dark:via-background-dark/80 dark:to-transparent"
     >
       <div class="flex gap-4">
         <button @click="currentStep = 0" class="btn-secondary">Back</button>
