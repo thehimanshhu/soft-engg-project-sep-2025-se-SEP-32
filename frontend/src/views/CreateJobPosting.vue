@@ -106,15 +106,15 @@ const fetchDraftJob = async () => {
     try {
       const response = await apiClient.get(`/api/job-descriptions/${jobId}`);
       const job = response.data.job_description;
-      
+
       // Parse salary range from string format
       const salaryMatch = job.salary_range?.match(/₹(\d+)L?\s*-\s*₹(\d+)L?/);
       const salaryRange = salaryMatch ? [parseInt(salaryMatch[1]), parseInt(salaryMatch[2])] : [5, 7];
-      
+
       // Parse generated_jd
       const jd = job.generated_jd;
       const generatedJDObj = typeof jd === 'object' ? jd : (typeof jd === 'string' ? JSON.parse(jd) : {});
-      
+
       form.value = {
         title: job.title || '',
         level: job.education_level || '',
@@ -280,83 +280,10 @@ const onPublish = async () => {
         </p>
       </div>
 
-      <!-- Stepper Progress Indicator -->
-      <div v-if="!isLoading" class="mb-8">
-        <div class="flex items-center gap-3">
-          <!-- Step 1 -->
-          <div class="flex items-center flex-1 min-w-0">
-            <div
-              :class="[
-                'w-10 h-10 rounded-full flex items-center justify-center font-semibold text-white text-sm transition-all duration-300 flex-shrink-0 shadow-md',
-                currentStep >= 0
-                  ? 'bg-gradient-to-b from-blue-500 to-blue-700 dark:from-blue-600 dark:to-blue-800'
-                  : 'bg-gradient-to-b from-gray-400 to-gray-500 dark:from-gray-600 dark:to-gray-700',
-              ]"
-            >
-              {{ currentStep >= 1 ? '✓' : '1' }}
-            </div>
-            <div class="ml-2 min-w-0">
-              <p
-                class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider"
-              >
-                Step 1
-              </p>
-              <p
-                :class="[
-                  'text-xs font-medium truncate',
-                  currentStep >= 0
-                    ? 'text-gray-700 dark:text-gray-300'
-                    : 'text-gray-500 dark:text-gray-400',
-                ]"
-              >
-                Essential
-              </p>
-            </div>
-          </div>
 
-          <!-- Connector -->
-          <div
-            :class="[
-              'h-0.5 flex-1 transition-all duration-300',
-              currentStep >= 1 ? 'bg-blue-600' : 'bg-gray-300 dark:bg-gray-600',
-            ]"
-          ></div>
-
-          <!-- Step 2 -->
-          <div class="flex items-center flex-1 min-w-0">
-            <div
-              :class="[
-                'w-10 h-10 rounded-full flex items-center justify-center font-semibold text-white text-sm transition-all duration-300 flex-shrink-0 shadow-md',
-                currentStep >= 1
-                  ? 'bg-gradient-to-b from-blue-500 to-blue-700 dark:from-blue-600 dark:to-blue-800'
-                  : 'bg-gradient-to-b from-gray-400 to-gray-500 dark:from-gray-600 dark:to-gray-700',
-              ]"
-            >
-              2
-            </div>
-            <div class="ml-2 min-w-0">
-              <p
-                class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider"
-              >
-                Step 2
-              </p>
-              <p
-                :class="[
-                  'text-xs font-medium truncate',
-                  currentStep >= 1
-                    ? 'text-gray-700 dark:text-gray-300'
-                    : 'text-gray-500 dark:text-gray-400',
-                ]"
-              >
-                Review
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
 
       <!-- Step 1: Essential Details -->
-      <div v-if="!isLoading" v-show="currentStep === 0" class="pb-32">
+      <div v-if="!isLoading" v-show="currentStep === 0">
         <form @submit.prevent="continueToStep2" class="space-y-6">
           <!-- Job Title + Salary Range -->
           <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -386,6 +313,7 @@ const onPublish = async () => {
                   <span class="text-lg mr-1.5">₹</span>
                   <span>Salary</span>
                   <span class="text-red-500 ml-1.5 text-base">*</span>
+                  <span class="text-xs text-gray-500 dark:text-gray-400 font-normal ml-2">(in lakhs)</span>
                 </span>
               </label>
 
@@ -507,7 +435,7 @@ const onPublish = async () => {
       </div>
 
       <!-- Step 2: Review & Publish -->
-      <div v-if="!isLoading" v-show="currentStep === 1" class="pb-32">
+      <div v-if="!isLoading" v-show="currentStep === 1">
         <!-- Loading State -->
         <div
           v-if="isGenerating"
@@ -811,7 +739,7 @@ const onPublish = async () => {
                   <div v-if="form.generatedJDObj.title" class="border-b dark:border-gray-700 pb-4">
                     <h2 class="text-2xl font-bold text-gray-900 dark:text-white">{{ form.generatedJDObj.title }}</h2>
                   </div>
-                  
+
                   <div v-if="form.generatedJDObj.overview" class="space-y-2">
                     <h3 class="font-semibold text-gray-700 dark:text-gray-300">Overview</h3>
                     <p class="text-gray-600 dark:text-gray-400">{{ form.generatedJDObj.overview }}</p>
