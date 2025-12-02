@@ -100,14 +100,14 @@
           <!-- TODO: Add support page/modal implementation -->
           <li class="relative">
             <AppTooltip v-if="collapsed" text="Support">
-              <button :class="[navItemClasses, 'w-full']">
+              <router-link to="/contact-support" :class="[navItemClasses, 'w-full']">
                 <IconHeadset :class="inactiveIconClasses" />
-              </button>
+              </router-link>
             </AppTooltip>
-            <button v-else :class="[navItemClasses, 'w-full']">
+            <router-link v-else to="/contact-support" :class="[navItemClasses, 'w-full']">
               <IconHeadset :class="inactiveIconClasses" />
               <span>Support</span>
-            </button>
+            </router-link>
           </li>
         </ul>
       </div>

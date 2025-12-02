@@ -1,9 +1,16 @@
 from flask_sqlalchemy import SQLAlchemy
 from flask_security import UserMixin, RoleMixin
 from sqlalchemy.dialects.postgresql import UUID, JSON
+from sqlalchemy import MetaData
 import uuid
-db = SQLAlchemy()
+db = SQLAlchemy(metadata=MetaData(schema="public"))
 
+
+class UserRoles(db.Model):
+    __tablename__ = "user_roles"              
+    id = db.Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    user_id = db.Column(UUID(as_uuid=True), db.ForeignKey('user.id'),nullable=False)
+    role_id = db.Column(UUID(as_uuid=True), db.ForeignKey('role.id'),nullable=False)
 
 class User(db.Model, UserMixin):
     __tablename__ = 'user'
@@ -15,19 +22,17 @@ class User(db.Model, UserMixin):
     fs_uniquifier = db.Column(db.String, unique = True, nullable = False)
     joined_at = db.Column(db.DateTime, default=db.func.current_timestamp())
     google_id = db.Column(db.String(80), nullable=True)
-    roles = db.Relationship('Role', backref = 'bearers', secondary='user_roles')
+    roles = db.relationship('Role', backref = 'bearers', secondary=UserRoles.__table__)
     applications = db.relationship('Application', backref='applicant')
     job_posts = db.relationship('JobPost', backref='hr_manager')
+    support_tickets = db.relationship('SupportTicket', backref='user')
 
 class Role(db.Model, RoleMixin):
+    __tablename__ = "role"
     id = db.Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     name = db.Column(db.String, unique = True, nullable  = False)
     description = db.Column(db.String, nullable = False)
 
-class UserRoles(db.Model):
-    id = db.Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    user_id = db.Column(UUID(as_uuid=True), db.ForeignKey('user.id'),nullable=False)
-    role_id = db.Column(UUID(as_uuid=True), db.ForeignKey('role.id'),nullable=False)
 
 
 class JobPost(db.Model):
@@ -265,7 +270,6 @@ class HRChatMessage(db.Model):
 
 class EmailActivityLog(db.Model):
     __tablename__ = "email_activity_log"
-
     id = db.Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
 
     session_id = db.Column(
@@ -325,3 +329,16 @@ class InterviewSchedule(db.Model):
     updated_at = db.Column(db.DateTime, default=db.func.current_timestamp(), onupdate=db.func.current_timestamp())
     job_post = db.relationship("JobPost")
     application = db.relationship("Application")
+
+
+class Profile(db.Model):
+    __tablename__ = 'profile'
+    id = db.Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    user_id = db.Column(UUID(as_uuid=True), db.ForeignKey('user.id'), unique=True, nullable=False)
+    personal_info = db.Column(JSON)
+    education = db.Column(JSON)
+    skills = db.Column(JSON)
+    professional_experience = db.Column(JSON)
+    projects = db.Column(JSON)
+    achievements = db.Column(JSON)
+    professional_summary = db.Column(db.Text)
