@@ -329,3 +329,16 @@ class InterviewSchedule(db.Model):
     updated_at = db.Column(db.DateTime, default=db.func.current_timestamp(), onupdate=db.func.current_timestamp())
     job_post = db.relationship("JobPost")
     application = db.relationship("Application")
+
+
+class Profile(db.Model):
+    __tablename__ = 'profile'
+    id = db.Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    user_id = db.Column(UUID(as_uuid=True), db.ForeignKey('user.id'), unique=True, nullable=False)
+    personal_info = db.Column(JSON)
+    education = db.Column(JSON)
+    skills = db.Column(JSON)
+    professional_experience = db.Column(JSON)
+    projects = db.Column(JSON)
+    achievements = db.Column(JSON)
+    professional_summary = db.Column(db.Text)
