@@ -104,10 +104,10 @@ const routes = [
     component: () => import('@/views/TicketDetailView.vue'),
   },
   {
-    path: '/interview/:jobId',
+    path: '/interview/:testResultId',
     name: 'Interview',
-    component: () => import('@/views/InterviewView.vue'),
-    meta: { hideSidebar: true },
+    component: () => import('@/views/AIInterviewView.vue'),
+    meta: { hideSidebar: false },
   },
   {
     path: '/interview/results/:applicationId',

@@ -313,7 +313,7 @@ export default {
   data() {
     return {
       candidates: [],
-      aiSummaries,
+      aiSummaries: [],
       interviews,
       aiFilter: { score: 85, date: '', time: '' },
       showCandidateModal: false,
@@ -414,14 +414,54 @@ export default {
         loadingStore.stopLoading();
       }
     },
+    async fetchAISummary() {
+      const loadingStore = useLoadingStore();
+      const jobId = this.$route.params.id;
+
+      // Validate UUID format before API call
+      if (!this.isValidUUID(jobId)) {
+        this.$router.replace({ name: 'NotFound' });
+        return;
+      }
+
+      try {
+        loadingStore.startLoading();
+        const response = await apiClient.get(`/interview-summary/${jobId}`);
+        const aiSummaries = response.data;
+        this.aiSummaries = aiSummaries;
+        
+      } catch (error) {
+        console.error('Error fetching ai summaries:', error);
+        this.$router.replace({ name: 'NotFound' });
+      } finally {
+        loadingStore.stopLoading();
+      }
+    },
     goBack() {
       const from = this.$route.path.includes('/explore') ? '/explore' : '/jobs';
       this.$router.push(from);
     },
     scheduleAIInterview() {
-       toast.info(
-         `AI Interview scheduled for ${this.aiFilter.date} at ${this.aiFilter.time} (Match ≥ ${this.aiFilter.score}%)`
-       );
+      const jobId = this.$route.params.id;
+      console.log(jobId);
+      const payload = {
+      min_score: this.aiFilter.score,
+      date: this.aiFilter.date,
+      time: this.aiFilter.time 
+      };
+      try {
+        const response = apiClient.post(
+        `/job/${jobId}/create-ai-screening-tests`,
+        payload
+      );
+        const aiSummaries = response.data;
+        this.aiSummaries = aiSummaries;
+        
+      } catch (error) {
+        console.error('Error in Inteview Scheduling:', error);
+      } finally {
+      }
+      toast.success('AI Inteview schedule successfully done!');
      },
 
     // MODAL: Candidate Details
@@ -532,6 +572,7 @@ export default {
   mounted() {
     this.fetchJobs();
     this.fetchCandidates();
+    this.fetchAISummary();
     document.addEventListener('keydown', this.handleKeydown);
   },
   beforeUnmount() {

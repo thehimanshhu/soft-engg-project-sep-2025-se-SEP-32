@@ -172,7 +172,7 @@
                           :disabled="application.status !== 'Applied'"
                           @click="
                             application.status === 'Applied'
-                              ? startInterview(application.id)
+                              ? startInterview(application?.candidate_test_result?.id)
                               : null
                           "
                           class="btn-primary text-xs px-3 py-1 disabled:opacity-50 w-20"
@@ -515,12 +515,10 @@ const authStore = useAuthStore();
 const applicationStore = useApplicationStore();
 const confirmationModalStore = useConfirmationModalStore();
 
-const startInterview = (applicationId) => {
-  const application = allApplications.value.find(
-    (app) => app.id === applicationId
-  );
-  applicationStore.startInterview(applicationId);
-  router.push(`/interview/${application.job.id}`);
+const startInterview = (testResultId) => {
+  // ###TODO set testResultId 
+  testResultId =  testResultId || '09946f07-d145-43bd-a434-bf1649e67cb7';
+  router.push(`/interview/${testResultId}`);
 };
 
 const completeInterview = (applicationId, result) => {

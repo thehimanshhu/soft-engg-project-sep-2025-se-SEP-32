@@ -962,11 +962,11 @@ def bulk_create_ai_screening_tests(job_id):
 
         try:
             scheduled_datetime = datetime.strptime(
-                f"{date_str} {time_str}", 
-                "%d-%m-%Y %H:%M"
+            f"{date_str} {time_str}",
+            "%Y-%m-%d %H:%M"
             )
         except ValueError:
-            return jsonify({"error": "Invalid date or time format. Use dd-mm-yyyy and HH:MM"}), 400
+            return jsonify({"error": "Invalid date or time format. Use yyyy-mm-dd and HH:MM"}), 400
 
         job_post = JobPost.query.get(job_id)
         if not job_post:
