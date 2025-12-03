@@ -73,7 +73,7 @@ def start_session():
         questions = generate_screening_questions(
             job_data=job.generated_jd,
             resume_data=resume_data,
-            count=5
+            count=3
         )
 
         session_id = str(uuid.uuid4())
@@ -175,8 +175,11 @@ def submit_audio(session_id):
         "candidate_text": candidate_text,
         "timestamp": datetime.utcnow().isoformat(),
         "score": total_score,
-        "breakdown": scoring,
+        "breakdown": scoring
     })
+
+    session["job_data"] = job.generated_jd,
+    session["resume_data"] = application.resumeparsingdata.ai_output_structured
 
     # Move to next question
     session["q_index"] += 1
@@ -857,4 +860,148 @@ def get_conversation(test_result_id):
 
     except Exception as e:
         print("GET_CONVERSATION_JSON ERROR:", e)
+        return jsonify({"error": "Internal server error"}), 500
+
+@app.route("/interview-summary/<job_post_id>", methods=["GET"])
+@auth_required("token")
+@roles_required("hr")
+def get_interview_summary(job_post_id):
+    try:
+        job = JobPost.query.get(job_post_id)
+
+        if not job:
+            return jsonify({"error": "Job post not found"}), 404
+
+        response_list = []
+
+        for application in job.applications:
+            candidate = application.applicant
+
+            result = CandidateTestResult.query.filter_by(application_id=application.id).first()
+            if not result or not result.ai_screening_data:
+                continue
+
+            ai_data = result.ai_screening_data
+
+            strengths = ai_data.get("strengths", "")
+            if isinstance(strengths, list):
+                strengths = ", ".join(strengths)
+            elif strengths is None:
+                strengths = ""
+
+            feedback = ai_data.get("ai_feedback", "")
+            if isinstance(feedback, list):
+                feedback = " ".join(feedback)
+            elif feedback is None:
+                feedback = ""
+
+            response_list.append({
+                "id": str(application.id),
+                "name": candidate.name,
+                "match": application.ai_score,
+                "strengths": strengths,
+                "feedback": feedback
+            })
+
+        return jsonify(response_list), 200
+
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+@app.route("/job/<uuid:job_id>/create-ai-screening-tests", methods=["POST"])
+@auth_required("token")
+@roles_required("hr")
+def bulk_create_ai_screening_tests(job_id):
+    try:
+        payload = request.json or {}
+        min_score = payload.get("min_score", 0)
+        date_str = payload.get("date")
+        time_str = payload.get("time")
+
+        if not date_str or not time_str:
+            return jsonify({"error": "date and time are required"}), 400
+
+        try:
+            scheduled_datetime = datetime.strptime(
+                f"{date_str} {time_str}", 
+                "%d-%m-%Y %H:%M"
+            )
+        except ValueError:
+            return jsonify({"error": "Invalid date or time format. Use dd-mm-yyyy and HH:MM"}), 400
+
+        job_post = JobPost.query.get(job_id)
+        if not job_post:
+            return jsonify({"error": "Job post not found"}), 404
+
+ 
+        ai_test = AiScreeningTest.query.filter_by(job_post_id=job_id).first()
+        if not ai_test:
+            ai_test = AiScreeningTest(
+                id=uuid.uuid4(),
+                name=f"AI Screening for {job_post.title}",
+                description=f"AI interview for {job_post.title}",
+                duration_minutes=20,
+                job_post_id=job_id
+            )
+            db.session.add(ai_test)
+            db.session.commit()
+
+        assigned_candidates = []
+
+
+        for application in job_post.applications:
+
+            resume_data = application.resumeparsingdata
+            if not resume_data:
+                continue
+
+            ai_struct = resume_data.ai_output_structured or {}
+            assessment = ai_struct.get("ai_assessment", {})
+            resume_score = assessment.get("overall_fit_score")
+
+            if resume_score is None or resume_score < min_score:
+                continue
+
+            existing = CandidateTestResult.query.filter_by(
+                application_id=application.id
+            ).first()
+            if existing:
+                continue
+
+            
+            expiry = scheduled_datetime + timedelta(days=7)
+
+            test_result = CandidateTestResult(
+                id=uuid.uuid4(),
+                application_id=application.id,
+                test_id=ai_test.id,
+                status="Scheduled",
+                scheduled_at=scheduled_datetime, 
+                expiry_date=expiry                
+            )
+
+            db.session.add(test_result)
+
+            assigned_candidates.append({
+                "application_id": str(application.id),
+                "candidate_name": application.applicant.name,
+                "resume_score": resume_score,
+                "email": application.applicant.email,
+                "scheduled_at": scheduled_datetime.isoformat(),
+                "expiry_date": expiry.isoformat(),
+                "test_result_id": str(test_result.id)
+            })
+
+        db.session.commit()
+
+        return jsonify({
+            "message": "AI Screening Tests created for qualified candidates",
+            "ai_test_id": str(ai_test.id),
+            "count": len(assigned_candidates),
+            "assigned_candidates": assigned_candidates
+        }), 200
+
+    except Exception as e:
+        db.session.rollback()
+        print("ERROR IN BULK CREATE:", e)
         return jsonify({"error": "Internal server error"}), 500
