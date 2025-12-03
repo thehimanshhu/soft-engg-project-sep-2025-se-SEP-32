@@ -112,8 +112,8 @@
         </ul>
       </div>
 
-      <div class="px-2 pb-2" @click.stop>
-        <Menu as="div" class="relative" portal>
+      <div class="px-2 pb-2 pointer-events-auto" @click.stop>
+         <Menu as="div" class="relative pointer-events-auto" portal>
           <MenuButton :class="menuButtonClasses">
             <div
               class="bg-gray-300 text-gray-700 w-8 h-8 rounded-full flex items-center justify-center text-xs font-display shrink-0"
@@ -249,13 +249,13 @@ export default {
       return 'flex items-center w-full p-2 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-lg transition-colors gap-3 px-2 justify-start';
     },
     menuItemsClasses() {
-      return [
-        'absolute z-[100] bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 rounded-2xl shadow-lg p-2 w-[200px] space-y-1',
-        this.collapsed
-          ? 'right-0 translate-x-full mr-2 bottom-full mb-2'
-          : 'left-4 bottom-full mb-2',
-      ];
-    },
+       return [
+         'absolute z-[9999] bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 rounded-2xl shadow-lg p-2 w-[200px] space-y-1 pointer-events-auto',
+         this.collapsed
+           ? 'right-0 translate-x-full mr-2 bottom-full mb-2'
+           : 'left-4 bottom-full mb-2',
+       ];
+     },
     navItems() {
       const a = this.authStore;
       const items = [];

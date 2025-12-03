@@ -76,6 +76,12 @@ const routes = [
     meta: { requiresHR: true },
   },
   {
+    path: '/jobs/:id/edit',
+    name: 'EditJobPosting',
+    component: () => import('@/views/CreateJobPosting.vue'),
+    meta: { requiresHR: true },
+  },
+  {
     path: '/jobs/description',
     name: 'JobDescription',
     component: () => import('@/views/JobDescriptionView.vue'),

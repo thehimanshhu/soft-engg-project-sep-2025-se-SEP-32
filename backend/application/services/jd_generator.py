@@ -1,5 +1,7 @@
 import os
 import logging
+import json
+import re
 from typing import Dict, Any, List
 from dotenv import load_dotenv
 from langchain_core.prompts import ChatPromptTemplate
@@ -31,43 +33,37 @@ class JDGeneratorService:
 
         self.prompt = ChatPromptTemplate.from_messages([
             ("system", 
-             "You are an expert HR writer. Your task is to create professional, "
-             "well-formatted job descriptions based on the provided inputs. "
-             "Your entire output MUST be a plain text job description, with no markdown, "
-             "no code fences, no JSON, and no introductory or concluding conversational phrases."
+             "You are an expert HR writer. Your task is to create professional job descriptions "
+             "and return them as valid JSON. Your entire output MUST be a JSON object with no markdown, "
+             "no code fences, no text outside the JSON, and no introductory or concluding phrases."
             ),
             ("user", (
-                "Using ONLY the inputs given below, produce a professional, well-formatted "
-                "Job Description as plain text. Format it similar to this structure:\n\n"
-                "Job Description – [Job Title] ([Duration/Experience])\n\n"
-                "Location: [Location]\n\n"
-                "Mode: [Work From Office/Remote/Hybrid]\n\n"
-                "Reporting To: [If applicable]\n\n"
-                "Stipend/Salary: [Salary Range or Stipend]\n\n"
-                "PPO: [If applicable]\n\n"
-                "Batch: [If applicable]\n\n"
-                "About [Company Name]\n"
-                "[Company description if provided]\n\n"
-                "Joining: [Immediate/As per notice period]\n\n"
-                "Structure: [Individual Contributor/Manager/etc.]\n\n"
-                "Responsibilities\n"
-                "[List responsibilities as bullet points, one per line]\n\n"
-                "Required Qualifications\n"
-                "[List qualifications as bullet points, one per line]\n\n"
-                "Tech Stack\n"
-                "[List technologies as comma-separated or bullet points]\n\n"
-                "Application Process\n"
-                "[Describe the application process]\n\n"
-                "Why Join [Company]?\n"
-                "[List benefits and reasons to join]\n\n"
-                "Application Deadline: [If applicable]\n\n"
+                "Using ONLY the inputs given below, produce a professional job description as a JSON object "
+                "with the following structure:\n\n"
+                "{{\n"
+                '  "title": "[Job Title]",\n'
+                '  "overview": "[Role overview/summary - 1-2 sentences]",\n'
+                '  "location": "[Location]",\n'
+                '  "employment_type": "[Full-time/Part-time/Contract/etc]",\n'
+                '  "experience_years": "[Required experience]",\n'
+                '  "salary_range": "[Salary Range]",\n'
+                '  "department": "[Department]",\n'
+                '  "company_overview": "[Company description if provided]",\n'
+                '  "responsibilities": ["responsibility 1", "responsibility 2", ...],\n'
+                '  "core_qualifications": ["qualification 1", "qualification 2", ...],\n'
+                '  "tech_stack": ["tech 1", "tech 2", ...],\n'
+                '  "benefits": ["benefit 1", "benefit 2", ...],\n'
+                '  "why_join": "[Why join this company - can be bullet points or narrative]"\n'
+                "}}\n\n"
                 "Rules:\n"
-                "- Output must be plain, well-formatted text only (no markdown syntax, no JSON, no code blocks).\n"
-                "- Use clear section headers and proper spacing.\n"
-                "- Format lists as simple bullet points or numbered items.\n"
-                "- Where inputs are missing, infer responsibly or omit that section.\n"
-                "- Keep the description professional, concise, and engaging.\n"
-                "- Use proper capitalization and formatting.\n\n"
+                "- Output MUST be valid JSON only (no markdown, no code blocks, no text outside JSON).\n"
+                "- Lists should be JSON arrays with string items.\n"
+                "- Keep descriptions professional, concise, and engaging.\n"
+                "- Where inputs are missing, provide null or empty array.\n"
+                "- Responsibilities: Extract 5-8 key responsibilities.\n"
+                "- Qualifications: Extract 5-10 key qualifications/skills.\n"
+                "- Tech Stack: Extract technologies if provided, otherwise empty array.\n"
+                "- Benefits: Extract benefits if provided, otherwise empty array.\n\n"
                 "Inputs:\n"
                 "- Title: {title}\n"
                 "- Department: {department}\n"
@@ -75,12 +71,12 @@ class JDGeneratorService:
                 "- Employment Type: {employment_type}\n"
                 "- Experience (years): {experience_years}\n"
                 "- Salary Range: {salary_range}\n"
-                "- Responsibilities (free-form): {responsibilities}\n"
-                "- Required Skills (comma-separated): {required_skills}\n"
-                "- Education Level: {education_level}\n"
                 "- Description: {description}\n"
-                "- Benefits (free-form or comma-separated): {benefits}\n"
-                "- Keywords/Focus Areas (comma-separated): {keywords}\n"
+                "- Responsibilities: {responsibilities}\n"
+                "- Required Skills: {required_skills}\n"
+                "- Education Level: {education_level}\n"
+                "- Benefits: {benefits}\n"
+                "- Keywords: {keywords}\n"
             ))
         ])
 
@@ -94,66 +90,27 @@ class JDGeneratorService:
             return [p for p in parts if p]
         return [str(value).strip()]
 
-    def _fallback_structure(self, params: Dict[str, Any]) -> str:
-        title = params.get("title", "") or "Job Position"
-        experience_years = params.get("experience_years", "") or ""
-        location = params.get("location", "") or "Not specified"
-        employment_type = params.get("employment_type", "") or "Full-time"
-        salary_range = params.get("salary_range", "") or "Competitive"
-        description = params.get("description", "") or ""
-        education_level = params.get("education_level", "") or ""
-        
-        responsibilities_list = self._as_list(params.get("responsibilities", ""))
-        skills_list = self._as_list(params.get("required_skills", ""))
-        benefits_list = self._as_list(params.get("benefits", ""))
-        
-        lines = []
-        lines.append(f"Job Description – {title}")
-        if experience_years:
-            lines.append(f"({experience_years})")
-        lines.append("")
-        
-        lines.append(f"Location: {location}")
-        lines.append("")
-        
-        lines.append(f"Mode: {employment_type}")
-        lines.append("")
-        
-        if salary_range:
-            lines.append(f"Salary: {salary_range}")
-            lines.append("")
-        
-        if description:
-            lines.append("About the Role")
-            lines.append(description)
-            lines.append("")
-        
-        if responsibilities_list:
-            lines.append("Responsibilities")
-            for resp in responsibilities_list[:10]:
-                lines.append(f"• {resp}")
-            lines.append("")
-        
-        if skills_list:
-            lines.append("Required Qualifications")
-            for skill in skills_list[:12]:
-                lines.append(f"• {skill}")
-            lines.append("")
-        
-        if education_level:
-            lines.append(f"Education: {education_level}")
-            lines.append("")
-        
-        if benefits_list:
-            lines.append("Benefits")
-            for benefit in benefits_list[:10]:
-                lines.append(f"• {benefit}")
-            lines.append("")
-        
-        return "\n".join(lines)
+    def _fallback_structure(self, params: Dict[str, Any]) -> Dict[str, Any]:
+        """Generate a structured JSON job description as fallback."""
+        return {
+            "title": params.get("title", "") or "Job Position",
+            "overview": params.get("description", "") or "An exciting opportunity to join our team.",
+            "location": params.get("location", "") or "Not specified",
+            "employment_type": params.get("employment_type", "") or "Full-time",
+            "experience_years": params.get("experience_years", "") or "",
+            "salary_range": params.get("salary_range", "") or "Competitive",
+            "department": params.get("department", "") or "",
+            "company_overview": params.get("company_overview", "") or "",
+            "responsibilities": self._as_list(params.get("responsibilities", ""))[:8],
+            "core_qualifications": self._as_list(params.get("required_skills", ""))[:10],
+            "tech_stack": self._as_list(params.get("keywords", ""))[:8],
+            "benefits": self._as_list(params.get("benefits", ""))[:8],
+            "why_join": "Grow your career with us and make an impact in a dynamic, innovative company."
+        }
 
 
-    def generate(self, params: Dict[str, Any]) -> str:
+    def generate(self, params: Dict[str, Any]) -> Dict[str, Any]:
+        """Generate structured job description JSON from parameters."""
         values = {
             "title": params.get("title", ""),
             "department": params.get("department", ""),
@@ -195,20 +152,21 @@ class JDGeneratorService:
             
             logger.info(f"Received response from Gemini API (length: {len(raw_content)})")
             
+            # Extract JSON from response
             cleaned = raw_content
             if cleaned.startswith("```"):
-                cleaned = cleaned.strip("`")
-                if "\n" in cleaned:
-                    cleaned = cleaned.split("\n", 1)[1]
-                cleaned = cleaned.strip()
-                if cleaned.endswith("```"):
-                    cleaned = cleaned[:-3].strip()
+                # Remove markdown code blocks
+                cleaned = re.sub(r'^```(?:json)?\n?', '', cleaned)
+                cleaned = re.sub(r'\n?```$', '', cleaned)
             
-            if cleaned and len(cleaned) > 50:
-                logger.info("Successfully generated job description.")
-                return cleaned
-            else:
-                logger.warning(f"API returned insufficient content, using fallback")
+            # Try to parse JSON
+            try:
+                jd_json = json.loads(cleaned)
+                logger.info("Successfully generated and parsed job description JSON.")
+                return jd_json
+            except json.JSONDecodeError as json_err:
+                logger.warning(f"Failed to parse JSON response: {str(json_err)}")
+                logger.info("Using fallback structure due to JSON parse error")
                 return self._fallback_structure(params)
                 
         except Exception as e:

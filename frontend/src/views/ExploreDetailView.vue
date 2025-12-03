@@ -40,8 +40,6 @@
           class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4 mb-6"
         >
           <div class="flex-1">
-            <h1 class="heading-1 md:leading-snug mb-3">{{ job.title }}</h1>
-
             <div
               class="flex flex-wrap gap-2 text-sm text-gray-700 dark:text-gray-300"
             >
@@ -63,7 +61,7 @@
               <span
                 class="px-3 py-1 rounded-full bg-gray-100 dark:bg-gray-800/70"
               >
-                Posted {{ formatDate(job.postDate) }}
+              {{ formatDate(job.postDate) }}
               </span>
             </div>
           </div>
@@ -71,64 +69,84 @@
 
         <!-- <hr class="border-gray-200 dark:border-gray-700 mb-8" /> -->
 
-        <!-- Job Description -->
-        <section class="mb-8">
-          <h2 class="heading-2 mb-3">Job Description</h2>
-          <p
-            class="text-gray-700 dark:text-gray-300 leading-relaxed whitespace-pre-line"
-          >
-            {{ job.description }}
-          </p>
+        <!-- Job Description Preview (if generated_jd is JSON object) -->
+        <section v-if="generatedJDObj" class="mb-8">
+          <JobDescriptionPreview :jd="generatedJDObj" />
         </section>
 
-        <!-- <hr class="border-gray-200 dark:border-gray-700 mb-8" /> -->
+        <!-- Fallback to legacy format -->
+        <template v-else>
+          <!-- Job Description -->
+          <section class="mb-8">
+              <h2 class="heading-2 mb-3">Job Description</h2>
+              <p
+                class="text-gray-700 dark:text-gray-300 leading-relaxed whitespace-pre-line"
+              >
+                {{ job.description }}
+              </p>
+            </section>
 
-        <!-- Requirements -->
-        <section>
-          <h2 class="heading-2 mb-3">Requirements</h2>
-          <ul
-            class="list-disc list-inside space-y-1.5 text-gray-700 dark:text-gray-300"
-          >
-            <li v-for="req in job.requirements" :key="req">{{ req }}</li>
-          </ul>
-        </section>
+            <!-- <hr class="border-gray-200 dark:border-gray-700 mb-8" /> -->
 
-        <!-- Actions -->
-        <div class="flex gap-3 mt-10">
-          <button
-            v-if="!authStore.isHR"
-            @click="startInterview(job)"
-            :disabled="isInterviewed(job.id) || job.status === 'closed'"
-            class="btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            {{
-              job.status === 'closed'
-                ? 'Job Closed'
-                : !authStore.isLoggedIn
-                ? 'Login to apply'
-                : !authStore.hasProfile
-                ? 'Complete Profile to apply'
-                : isInterviewed(job.id)
-                ? 'Interview Completed'
-                : 'Apply'
-            }}
-          </button>
+            <!-- Responsibilities -->
+            <section v-if="job.responsibilities" class="mb-8">
+              <h2 class="heading-2 mb-3">Responsibilities</h2>
+              <ul
+                class="list-disc list-inside space-y-1.5 text-gray-700 dark:text-gray-300"
+              >
+                <li v-for="resp in job.responsibilities" :key="resp">{{ resp }}</li>
+              </ul>
+            </section>
 
-          <button
-            v-if="authStore.isHR"
-            @click="editJob(job)"
-            class="btn-secondary"
-          >
-            Edit Job
-          </button>
+            <!-- Requirements -->
+            <section v-if="job.requirements">
+              <h2 class="heading-2 mb-3">Requirements</h2>
+              <ul
+                class="list-disc list-inside space-y-1.5 text-gray-700 dark:text-gray-300"
+              >
+                <li v-for="req in job.requirements" :key="req">{{ req }}</li>
+              </ul>
+            </section>
+        </template>
 
-          <button
-            v-if="authStore.isHR"
-            @click="deleteJob(job.id)"
-            class="btn-secondary text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300"
-          >
-            Delete Job
-          </button>
+        <!-- Sticky Action Buttons -->
+         <div class="sticky bottom-0 w-full flex justify-center pointer-events-auto py-8 bg-gradient-to-t from-background-light via-background-light/80 to-transparent dark:from-background-dark dark:via-background-dark/80 dark:to-transparent mt-10">
+          <div class="flex gap-3">
+            <button
+              v-if="!authStore.isHR"
+              @click="startInterview(job)"
+              :disabled="isInterviewed(job.id) || job.status === 'closed'"
+              class="btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {{
+                job.status === 'closed'
+                  ? 'Job Closed'
+                  : !authStore.isLoggedIn
+                  ? 'Login to apply'
+                  : !authStore.hasProfile
+                  ? 'Complete Profile to apply'
+                  : isInterviewed(job.id)
+                  ? 'Interview Completed'
+                  : 'Apply'
+              }}
+            </button>
+
+            <button
+              v-if="authStore.isHR"
+              @click="editJob(job)"
+              class="btn-secondary"
+            >
+              Edit Job
+            </button>
+
+            <button
+              v-if="authStore.isHR"
+              @click="deleteJob(job.id)"
+              class="btn-secondary text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300"
+            >
+              Delete Job
+            </button>
+          </div>
         </div>
       </div>
       </template>
@@ -144,13 +162,18 @@ import { useConfirmationModalStore } from '../stores/confirmationModalStore';
 import { formatSalary, formatDate } from '@/utils/formatters';
 import apiClient from '../services/api';
 import { useLoadingStore } from '../stores/loadingStore';
+import JobDescriptionPreview from '@/components/JobDescriptionPreview.vue';
 
 export default {
   name: 'JobDetailView',
+  components: {
+    JobDescriptionPreview,
+  },
   data() {
     return {
       jobData: null,
       error: null,
+      generatedJDObj: null,
     };
   },
   mounted() {
@@ -189,23 +212,85 @@ export default {
       try {
         loadingStore.startLoading();
         const jobId = this.$route.params.id;
+        console.log('Fetching job details for ID:', jobId);
         const response = await apiClient.get(`/api/job-descriptions/${jobId}`);
+        console.log('Job details response:', response.data);
         const job = response.data.job_description;
+
+         // Store generatedJDObj if it's a JSON object
+         if (job.generated_jd && typeof job.generated_jd === 'object') {
+           this.generatedJDObj = job.generated_jd;
+         }
+
+         // Parse responsibilities and requirements from generated_jd (now JSON)
+         let responsibilities = [];
+         let requirements = [];
+
+         if (job.generated_jd) {
+           if (typeof job.generated_jd === 'object') {
+             // New JSON format
+             responsibilities = job.generated_jd.responsibilities || [];
+             requirements = job.generated_jd.core_qualifications || job.generated_jd.skills || [];
+           } else if (typeof job.generated_jd === 'string') {
+            // Legacy string format parsing
+            const respMatch = job.generated_jd.match(/Responsibilities\n([\s\S]*?)(?:Required Qualifications|Required Skills|$)/i);
+            if (respMatch) {
+              responsibilities = respMatch[1]
+                .split('\n')
+                .map(line => line.replace(/^-\s*/, '').trim())
+                .filter(line => line.length > 0);
+            }
+
+            const reqMatch = job.generated_jd.match(/(?:Required Qualifications|Required Skills)\n([\s\S]*?)(?:\n\n|$)/i);
+            if (reqMatch) {
+              requirements = reqMatch[1]
+                .split('\n')
+                .map(line => line.replace(/^-\s*/, '').trim())
+                .filter(line => line.length > 0);
+            }
+          }
+        }
+
+        // Fallback to direct API fields if generated_jd doesn't have them
+        if (!responsibilities.length && job.responsibilities) {
+          responsibilities = typeof job.responsibilities === 'string'
+            ? job.responsibilities.split('\n').filter(s => s.trim())
+            : Array.isArray(job.responsibilities)
+            ? job.responsibilities
+            : [];
+        }
+
+        if (!requirements.length && job.required_skills) {
+          requirements = typeof job.required_skills === 'string'
+            ? job.required_skills.split('\n').filter(s => s.trim())
+            : Array.isArray(job.required_skills)
+            ? job.required_skills
+            : [];
+        }
+
+        // Get description from generated_jd or fallback to job.description
+        let finalDescription = job.description;
+        if (typeof job.generated_jd === 'object') {
+          finalDescription = job.generated_jd.overview || job.description;
+        }
+
         this.jobData = {
            id: job.id,
            title: job.title,
-           description: job.description,
+           description: finalDescription,
            location: job.location,
            jobType: job.employment_type,
            status: job.status.toLowerCase(),
            salary: job.salary_range,
            postDate: job.created_at,
-           requirements: job.required_skills ? job.required_skills.split(',').map(s => s.trim()) : [],
+           responsibilities: responsibilities.length ? responsibilities : null,
+           requirements: requirements.length ? requirements : null,
          };
       } catch (error) {
         console.error('Error fetching job details:', error);
-        this.error = 'Failed to load job details';
-        toast.error('Failed to load job details');
+        console.error('Error response:', error.response?.data);
+        this.error = error.response?.data?.error || 'Failed to load job details';
+        toast.error(this.error);
       } finally {
         loadingStore.stopLoading();
       }
