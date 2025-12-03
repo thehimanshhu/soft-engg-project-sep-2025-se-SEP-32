@@ -367,6 +367,7 @@ import {
 import { toast } from 'vue-sonner';
 import { useAuthStore } from '../stores/authStore';
 import apiClient from '../services/api';
+import { indexedDbService } from '../services/indexedDbService';
 
 export default {
   name: 'ProfileSetupView',
@@ -506,17 +507,81 @@ export default {
       }
       this.currentStep = step;
     },
-    submitProfile() {
-      this.saving = true;
-      const authStore = useAuthStore();
+    async submitProfile() {
+     this.saving = true;
+     let resumeUploadSuccess = false;
 
-      setTimeout(() => {
-        authStore.setProfile(this.profile);
-        this.saving = false;
-        toast.success('Profile saved successfully!');
-        const redirectPath = this.$route.query.redirect || '/explore';
-        this.$router.push(redirectPath);
-      }, 1500);
+     try {
+       const authStore = useAuthStore();
+       const user = authStore.user;
+
+       if (!user || !user.id) {
+         throw new Error('User not authenticated');
+       }
+
+       // Upload resume file to backend if available
+       if (this.uploadedFile) {
+         try {
+            // Save to IndexedDB for future use
+            await indexedDbService.saveResume(this.uploadedFile);
+
+           const formData = new FormData();
+           formData.append('file', this.uploadedFile);
+
+           // Fetch an existing job to use as job_id
+           const jobsResponse = await apiClient.get('/api/job-descriptions');
+           const jobs = jobsResponse.data.job_descriptions || [];
+
+           if (jobs.length === 0) {
+             console.warn('No jobs available for resume upload');
+           } else {
+             const job_id = jobs[0].id;
+
+             // Create application first (with applicant_id = current user and a valid job_id)
+             const appResponse = await apiClient.post('/api/applications', {
+               job_id: job_id,
+               applicant_id: user.id,
+             });
+
+             const application_id = appResponse.data.application_id;
+
+             // Upload resume to backend - this saves to Supabase bucket and database
+             await apiClient.post(
+               `/api/applications/${application_id}/resume`,
+               formData,
+               {
+                 headers: { 'Content-Type': 'multipart/form-data' },
+               }
+             );
+
+             resumeUploadSuccess = true;
+           }
+         } catch (resumeError) {
+           console.error('Resume upload error:', resumeError);
+           toast.warning(
+             'Profile saved but resume upload failed. Try uploading resume from applications page.'
+           );
+         }
+       }
+
+       // Save profile to auth store
+       authStore.setProfile(this.profile);
+       this.saving = false;
+
+       if (resumeUploadSuccess) {
+         toast.success('Profile and resume saved successfully!');
+       } else {
+         toast.success('Profile saved successfully!');
+       }
+
+       const redirectPath = this.$route.query.redirect || '/explore';
+       this.$router.push(redirectPath);
+     } catch (error) {
+       this.saving = false;
+       toast.error(
+         error.message || 'Failed to save profile'
+       );
+     }
     },
   },
 };

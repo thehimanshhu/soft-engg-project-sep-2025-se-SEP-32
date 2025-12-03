@@ -127,6 +127,8 @@
                   ? 'Complete Profile to apply'
                   : isInterviewed(job.id)
                   ? 'Interview Completed'
+                  : isApplying
+                  ? 'Applying...'
                   : 'Apply'
               }}
             </button>
@@ -163,6 +165,7 @@ import { formatSalary, formatDate } from '@/utils/formatters';
 import apiClient from '../services/api';
 import { useLoadingStore } from '../stores/loadingStore';
 import JobDescriptionPreview from '@/components/JobDescriptionPreview.vue';
+import { indexedDbService } from '../services/indexedDbService';
 
 export default {
   name: 'JobDetailView',
@@ -174,6 +177,7 @@ export default {
       jobData: null,
       error: null,
       generatedJDObj: null,
+      isApplying: false,
     };
   },
   mounted() {
@@ -295,7 +299,7 @@ export default {
         loadingStore.stopLoading();
       }
     },
-    startInterview(job) {
+    async startInterview(job) {
       const authStore = useAuthStore();
       if (job.status === 'closed') return;
       if (!authStore.isLoggedIn) return this.$router.push('/login');
@@ -304,12 +308,61 @@ export default {
           path: '/profile-setup',
           query: { redirect: this.$route.fullPath },
         });
+
       const appStore = useApplicationStore();
-      if (!appStore.isApplied(job.id)) {
-        appStore.addApplication(job);
+      if (appStore.isApplied(job.id)) {
+          this.$router.push(`/jobs/${job.id}`);
+          return;
       }
-      // Redirect to job detail page after applying
-      this.$router.push(`/jobs/${job.id}`);
+
+      this.isApplying = true;
+      const loadingStore = useLoadingStore();
+      loadingStore.startLoading();
+
+      try {
+        // 1. Get resume from IndexedDB
+        const resumeFile = await indexedDbService.getResume();
+        if (!resumeFile) {
+            toast.error('Resume not found. Please upload your resume in Profile Setup.');
+            // Optionally redirect to profile setup or show a modal
+             this.$router.push({
+                path: '/profile-setup',
+                query: { redirect: this.$route.fullPath },
+            });
+            return;
+        }
+
+        // 2. Create Application
+        const createResponse = await apiClient.post('/api/applications', {
+            job_id: job.id,
+            applicant_id: authStore.user.id,
+            status: 'Applied'
+        });
+        const applicationId = createResponse.data.application_id;
+
+        // 3. Upload Resume
+        const formData = new FormData();
+        formData.append('file', resumeFile);
+        await apiClient.post(`/api/applications/${applicationId}/resume`, formData, {
+            headers: { 'Content-Type': 'multipart/form-data' }
+        });
+
+        // 4. Analyze Resume
+        toast.info('Analyzing your resume...');
+        await apiClient.post(`/api/resumes/${applicationId}/analyze`);
+
+        // 5. Update store and redirect
+        appStore.addApplication(job); // You might want to fetch the full application object or update store logic
+        toast.success('Application submitted successfully!');
+        this.$router.push(`/jobs/${job.id}`);
+
+      } catch (error) {
+        console.error('Application failed:', error);
+        toast.error(error.response?.data?.error || 'Failed to apply for job');
+      } finally {
+        this.isApplying = false;
+        loadingStore.stopLoading();
+      }
     },
     goBack() {
       const backRoute = this.$route.path.startsWith('/explore')
