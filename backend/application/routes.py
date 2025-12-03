@@ -5,7 +5,7 @@ from werkzeug.utils import secure_filename
 import os
 import uuid
 from datetime import datetime, timedelta
-from .models import db, Application, JobPost, ResumeParsingData, User, Role, AiScreeningTest, CandidateTestResult
+from .models import db, Application, JobPost, ResumeParsingData, User, Role, AiScreeningTest, CandidateTestResult, Profile
 from application.config import LocalDevelopmentConfig
 from .services.resume_parser import ResumeParserService
 from .services.jd_generator import JDGeneratorService
@@ -368,6 +368,7 @@ def register_user():
             "roles": [r.name for r in user.roles],
         }
     }), 201
+    
 @app.route('/api/autofill-form', methods=['POST'])
 @swag_from("swagger_specs/autofill-form.yaml")
 def autofill_form():
@@ -400,9 +401,14 @@ def autofill_form():
             error_msg = result.get("error", "Failed to autofill form")
             return jsonify({"error": error_msg}), 500
 
+        form_data = result.get("form_data") or {}
+        structured_data = result.get("structured_data") or {}
+
+        # Only return data; saving to Profile happens on a separate endpoint
         return jsonify({
             "message": "Form autofilled successfully",
-            "form_data": result.get("form_data")
+            "form_data": form_data,
+            "structured_data": structured_data,
         }), 200
 
     except ValueError as ve:
@@ -410,23 +416,136 @@ def autofill_form():
     except Exception as e:
         return jsonify({"error": f"Failed to autofill form: {str(e)}"}), 500
 
-@app.route('/api/resumes/<application_id>/analyze', methods=['POST'])
+
+@app.route('/api/profile/<user_id>', methods=['POST'])
+@swag_from("swagger_specs/profile-save.yaml")
+def save_profile(user_id):
+    """
+    Save (create or update) a user's Profile from form/structured data.
+
+    Expected JSON body (either full payload or under `structured_data` key):
+    {
+      "structured_data": {
+        "personal_info": {...},
+        "education": [...],
+        "skills": [...],
+        "professional_experience": [...],
+        "projects": [...],
+        "achievements": [...],            # optional
+        "professional_summary": "..."     # optional
+      }
+    }
+    """
+    try:
+        try:
+            user_uuid = uuid.UUID(user_id)
+        except (ValueError, TypeError):
+            return jsonify({"error": "Invalid user_id format, must be a UUID."}), 400
+
+        payload = request.get_json(silent=True) or {}
+        structured = payload.get("structured_data") or payload
+
+        from .models import Profile  # local import to avoid circular issues
+
+        profile = Profile.query.filter_by(user_id=user_uuid).first()
+        if profile is None:
+            profile = Profile(
+                user_id=user_uuid,
+                personal_info=structured.get("personal_info"),
+                education=structured.get("education"),
+                skills=structured.get("skills"),
+                professional_experience=structured.get("professional_experience"),
+                projects=structured.get("projects"),
+                achievements=structured.get("achievements"),
+                professional_summary=structured.get("professional_summary"),
+            )
+            db.session.add(profile)
+        else:
+            profile.personal_info = structured.get("personal_info")
+            profile.education = structured.get("education")
+            profile.skills = structured.get("skills")
+            profile.professional_experience = structured.get("professional_experience")
+            profile.projects = structured.get("projects")
+            if "achievements" in structured:
+                profile.achievements = structured.get("achievements")
+            if "professional_summary" in structured:
+                profile.professional_summary = structured.get("professional_summary")
+
+        db.session.commit()
+
+        return jsonify({
+            "message": "Profile saved successfully",
+            "profile": {
+                "id": str(profile.id),
+                "user_id": str(profile.user_id),
+            },
+        }), 200
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({"error": f"Failed to save profile: {str(e)}"}), 500
+
+@app.route('/api/resumes/analyze', methods=['POST'])
 @swag_from("swagger_specs/resumes-analyze.yaml")
 # @auth_required()
-def analyze_resume(application_id):
-    """Analyze a uploaded resume using AI."""
+def analyze_resume():
+    """
+    Analyze a candidate's stored profile JSON for a specific job using Gemini.
+
+    Expected JSON body:
+    {
+      "user_id": "<applicant UUID>",
+      "job_id": "<job UUID>"
+    }
+
+    This endpoint will:
+    - Load the Profile for the given user_id.
+    - Load the JobPost for the given job_id.
+    - Create a new Application row linking the user and job.
+    - Run Gemini-based analysis using the stored profile JSON.
+    - Persist results into ResumeParsingData and return application_id and job_id.
+    """
     try:
+        payload = request.get_json(silent=True) or {}
+        user_id_str = payload.get("user_id")
+        job_id_str = payload.get("job_id")
+
+        if not user_id_str or not job_id_str:
+            return jsonify({"error": "Both 'user_id' and 'job_id' are required"}), 400
+
+        try:
+            user_uuid = uuid.UUID(user_id_str)
+            job_uuid = uuid.UUID(job_id_str)
+        except (ValueError, TypeError):
+            return jsonify({"error": "Invalid UUID format for user_id or job_id"}), 400
+
+        profile = Profile.query.filter_by(user_id=user_uuid).first()
+        if not profile:
+            return jsonify({"error": "Profile not found for applicant"}), 404
+
+        job_post = JobPost.query.get(job_uuid)
+        if not job_post:
+            return jsonify({"error": "Job post not found"}), 404
+
+        # Create a new application for this analysis
+        application = Application(
+            applicant_id=user_uuid,
+            job_id=job_post.id,
+        )
+        db.session.add(application)
+        db.session.commit()
+
         service = ResumeParserService()
-        result = service.process_application(application_id)
+        result = service.process_application(str(application.id))
 
         if not result.get("success"):
             status = result.get("status", 400)
             return jsonify({"error": result.get("error", "Failed to analyze resume")}), status
 
         return jsonify({
-            "message": "Resume analyzed successfully",
+            "message": "Profile analyzed successfully",
             "application_id": result.get("application_id"),
             "job_id": result.get("job_id"),
+            "profile_id": str(profile.id),
             "ai_output_structured": result.get("ai_output_structured"),
         }), 200
     except ValueError as ve:
@@ -436,15 +555,16 @@ def analyze_resume(application_id):
         return jsonify({"error": f"Failed to analyze resume: {str(e)}"}), 500
 
 
-@app.route('/api/applications/<application_id>/resume', methods=['POST'])
+@app.route('/api/resume', methods=['POST'])
 @swag_from("swagger_specs/applications-resume-upload.yaml")
 # @auth_required()
-def upload_resume(application_id):
+def upload_resume():
     """Upload a resume file using Supabase helper and store the generated URL on the application."""
     try:
-        application = Application.query.get(application_id)
-        if not application:
-            return jsonify({"error": "Application not found"}), 404
+        
+        profile = Profile.query.filter_by(user_id=current_user.id).first()
+        if not profile:
+            return jsonify({"error": "Profile not found for applicant"}), 404
 
         if 'file' not in request.files:
             return jsonify({"error": "No file part in the request"}), 400
@@ -458,7 +578,7 @@ def upload_resume(application_id):
             return jsonify({"error": "Only PDF files are allowed"}), 400
 
         upload_result = upload_resume_file(
-            applicant_id=application.applicant_id,
+            applicant_id=current_user.id,
             file_data=file.read(),
             file_name=filename
         )
@@ -470,12 +590,12 @@ def upload_resume(application_id):
         if not signed_url:
             return jsonify({"error": "Failed to generate resume URL"}), 502
 
-        application.resume_storage_path = storage_path
+        profile.resume_storage_path = storage_path
         db.session.commit()
 
         return jsonify({
             "message": "Resume uploaded successfully",
-            "application_id": str(application.id),
+            "profile_id": str(profile.id),
             "resume_file_url": signed_url
         }), 201
 
