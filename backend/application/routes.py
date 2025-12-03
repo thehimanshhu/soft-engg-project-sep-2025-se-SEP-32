@@ -4,8 +4,13 @@ from sqlalchemy import text
 from werkzeug.utils import secure_filename
 import os
 import uuid
+import logging
 from datetime import datetime, timedelta
 from .models import db, Application, JobPost, ResumeParsingData, User, Role, AiScreeningTest, CandidateTestResult, Profile
+
+# Configure logging
+logger = logging.getLogger(__name__)
+logger.setLevel(logging.DEBUG)
 from application.config import LocalDevelopmentConfig
 from .services.resume_parser import ResumeParserService
 from .services.jd_generator import JDGeneratorService
@@ -55,7 +60,7 @@ def start_session():
         test_result = CandidateTestResult.query.get(test_result_id)
         if not test_result:
             return jsonify({"error": "Candidate test result not found"}), 404
-        
+
         application = Application.query.get(test_result.application_id)
         if not application:
             return jsonify({"error": "No application linked to this test"}), 400
@@ -368,7 +373,7 @@ def register_user():
             "roles": [r.name for r in user.roles],
         }
     }), 201
-    
+
 @app.route('/api/autofill-form', methods=['POST'])
 @swag_from("swagger_specs/autofill-form.yaml")
 def autofill_form():
@@ -399,10 +404,16 @@ def autofill_form():
 
         if not result.get("success"):
             error_msg = result.get("error", "Failed to autofill form")
+            logger.error(f"[autofill_form] Extraction failed: {error_msg}")
             return jsonify({"error": error_msg}), 500
 
         form_data = result.get("form_data") or {}
         structured_data = result.get("structured_data") or {}
+
+        # Log full extracted data
+        logger.info("[autofill_form] ✓ Extraction successful")
+        logger.info(f"[autofill_form] Full form_data: {form_data}")
+        logger.info(f"[autofill_form] Full structured_data: {structured_data}")
 
         # Only return data; saving to Profile happens on a separate endpoint
         return jsonify({
@@ -415,6 +426,71 @@ def autofill_form():
         return jsonify({"error": str(ve)}), 400
     except Exception as e:
         return jsonify({"error": f"Failed to autofill form: {str(e)}"}), 500
+
+
+@app.route('/api/profile/<user_id>', methods=['GET'])
+def get_profile(user_id):
+    """
+    Retrieve a user's Profile data.
+
+    Returns:
+    {
+      "profile": {
+        "id": "...",
+        "user_id": "...",
+        "personal_info": {...},
+        "education": [...],
+        "skills": [...],
+        "professional_experience": [...],
+        "projects": [...],
+        "achievements": [...],
+        "professional_summary": "..."
+      }
+    }
+    """
+    logger.info(f"[GET /api/profile] Request started | user_id={user_id}")
+
+    try:
+        try:
+            user_uuid = uuid.UUID(user_id)
+            logger.debug(f"[GET /api/profile] UUID conversion successful | user_uuid={user_uuid}")
+        except (ValueError, TypeError) as e:
+            logger.warning(f"[GET /api/profile] Invalid UUID format | user_id={user_id} | error={str(e)}")
+            return jsonify({"error": "Invalid user_id format, must be a UUID."}), 400
+
+        from .models import Profile  # local import to avoid circular issues
+
+        logger.debug(f"[GET /api/profile] Querying database | user_uuid={user_uuid}")
+        profile = Profile.query.filter_by(user_id=user_uuid).first()
+
+        if not profile:
+            logger.warning(f"[GET /api/profile] Profile not found in database | user_uuid={user_uuid}")
+            return jsonify({"error": "Profile not found"}), 404
+
+        logger.info(f"[GET /api/profile] Profile found | profile_id={profile.id} | user_uuid={user_uuid}")
+        logger.debug(f"[GET /api/profile] Profile data | personal_info={profile.personal_info} | skills_count={len(profile.skills) if profile.skills else 0}")
+
+        response_data = {
+            "profile": {
+                "id": str(profile.id),
+                "user_id": str(profile.user_id),
+                "personal_info": profile.personal_info,
+                "education": profile.education,
+                "skills": profile.skills,
+                "professional_experience": profile.professional_experience,
+                "projects": profile.projects,
+                "achievements": profile.achievements,
+                "professional_summary": profile.professional_summary,
+                "resume_storage_path": profile.resume_storage_path,
+            }
+        }
+
+        logger.info(f"[GET /api/profile] Success | user_uuid={user_uuid} | profile_id={profile.id}")
+        return jsonify(response_data), 200
+
+    except Exception as e:
+        logger.error(f"[GET /api/profile] Unexpected error | user_id={user_id} | error={str(e)} | traceback={traceback.format_exc()}")
+        return jsonify({"error": f"Failed to retrieve profile: {str(e)}"}), 500
 
 
 @app.route('/api/profile/<user_id>', methods=['POST'])
@@ -436,19 +512,33 @@ def save_profile(user_id):
       }
     }
     """
+    logger.info(f"[POST /api/profile] Request started | user_id={user_id}")
+
     try:
         try:
             user_uuid = uuid.UUID(user_id)
-        except (ValueError, TypeError):
+            logger.debug(f"[POST /api/profile] UUID conversion successful | user_uuid={user_uuid}")
+        except (ValueError, TypeError) as e:
+            logger.warning(f"[POST /api/profile] Invalid UUID format | user_id={user_id} | error={str(e)}")
             return jsonify({"error": "Invalid user_id format, must be a UUID."}), 400
 
         payload = request.get_json(silent=True) or {}
         structured = payload.get("structured_data") or payload
 
+        logger.debug(f"[POST /api/profile] Payload received | user_uuid={user_uuid} | payload_keys={list(payload.keys())}")
+        logger.debug(f"[POST /api/profile] Structured data keys | keys={list(structured.keys())}")
+
+        # Log personal_info to verify no auth user data pollution
+        personal_info = structured.get("personal_info", {})
+        logger.info(f"[POST /api/profile] Personal info | user_uuid={user_uuid} | name={personal_info.get('name')} | email={personal_info.get('email')} | phone={personal_info.get('phone')}")
+
         from .models import Profile  # local import to avoid circular issues
 
+        logger.debug(f"[POST /api/profile] Querying for existing profile | user_uuid={user_uuid}")
         profile = Profile.query.filter_by(user_id=user_uuid).first()
+
         if profile is None:
+            logger.info(f"[POST /api/profile] Creating new profile | user_uuid={user_uuid}")
             profile = Profile(
                 user_id=user_uuid,
                 personal_info=structured.get("personal_info"),
@@ -460,7 +550,11 @@ def save_profile(user_id):
                 professional_summary=structured.get("professional_summary"),
             )
             db.session.add(profile)
+            logger.debug(f"[POST /api/profile] Profile object created and added to session | profile_id={id(profile)}")
         else:
+            logger.info(f"[POST /api/profile] Updating existing profile | user_uuid={user_uuid} | profile_id={profile.id}")
+            logger.debug(f"[POST /api/profile] Old personal_info | name={profile.personal_info.get('name') if profile.personal_info else None}")
+
             profile.personal_info = structured.get("personal_info")
             profile.education = structured.get("education")
             profile.skills = structured.get("skills")
@@ -471,7 +565,11 @@ def save_profile(user_id):
             if "professional_summary" in structured:
                 profile.professional_summary = structured.get("professional_summary")
 
+            logger.debug(f"[POST /api/profile] New personal_info | name={profile.personal_info.get('name') if profile.personal_info else None}")
+
+        logger.debug(f"[POST /api/profile] Committing to database | user_uuid={user_uuid}")
         db.session.commit()
+        logger.info(f"[POST /api/profile] Database commit successful | user_uuid={user_uuid} | profile_id={profile.id}")
 
         return jsonify({
             "message": "Profile saved successfully",
@@ -481,7 +579,9 @@ def save_profile(user_id):
             },
         }), 200
     except Exception as e:
+        logger.error(f"[POST /api/profile] Exception occurred | user_id={user_id} | error={str(e)} | traceback={traceback.format_exc()}")
         db.session.rollback()
+        logger.debug(f"[POST /api/profile] Database rollback completed")
         return jsonify({"error": f"Failed to save profile: {str(e)}"}), 500
 
 @app.route('/api/resumes/analyze', methods=['POST'])
@@ -561,7 +661,7 @@ def analyze_resume():
 def upload_resume():
     """Upload a resume file using Supabase helper and store the generated URL on the application."""
     try:
-        
+
         profile = Profile.query.filter_by(user_id=current_user.id).first()
         if not profile:
             return jsonify({"error": "Profile not found for applicant"}), 404
@@ -602,6 +702,33 @@ def upload_resume():
     except Exception as e:
         db.session.rollback()
         return jsonify({"error": f"Failed to upload resume: {str(e)}"}), 500
+
+
+@app.route('/api/resume/<user_id>', methods=['GET'])
+@auth_required()
+def get_resume_url(user_id):
+    """Get a signed URL for viewing the user's resume."""
+    try:
+        try:
+            user_uuid = uuid.UUID(user_id)
+        except (ValueError, TypeError):
+            return jsonify({"error": "Invalid user_id format"}), 400
+
+        profile = Profile.query.filter_by(user_id=user_uuid).first()
+        if not profile or not profile.resume_storage_path:
+            return jsonify({"error": "Resume not found"}), 404
+
+        signed_url = get_signed_resume_url(profile.resume_storage_path, expiry_seconds=24 * 60 * 60)
+        if not signed_url:
+            return jsonify({"error": "Failed to generate resume URL"}), 502
+
+        return jsonify({
+            "signed_url": signed_url,
+            "storage_path": profile.resume_storage_path
+        }), 200
+
+    except Exception as e:
+        return jsonify({"error": f"Failed to get resume URL: {str(e)}"}), 500
 
 
 @app.route('/api/applications', methods=['POST'])
@@ -734,20 +861,20 @@ def list_job_descriptions():
     try:
         mine = request.args.get('mine', 'false').lower() == 'true'
         status = request.args.get('status')  # Optional: filter by Draft or Published
-        
+
         if mine:
             # User must be authenticated to view their own jobs
             if not hasattr(current_user, 'id'):
                 return jsonify({'error': 'Authentication required'}), 401
-            
+
             query = JobPost.query.filter_by(hr_manager_id=current_user.id)\
                                  .order_by(JobPost.created_at.desc())
-            
+
             if status:
                 query = query.filter_by(status=status)
-            
+
             job_posts = query.all()
-            
+
             return jsonify({
                 'job_descriptions': [{
                     'id': str(jp.id),
@@ -1082,7 +1209,7 @@ def bulk_create_ai_screening_tests(job_id):
 
         try:
             scheduled_datetime = datetime.strptime(
-                f"{date_str} {time_str}", 
+                f"{date_str} {time_str}",
                 "%d-%m-%Y %H:%M"
             )
         except ValueError:
@@ -1092,7 +1219,7 @@ def bulk_create_ai_screening_tests(job_id):
         if not job_post:
             return jsonify({"error": "Job post not found"}), 404
 
- 
+
         ai_test = AiScreeningTest.query.filter_by(job_post_id=job_id).first()
         if not ai_test:
             ai_test = AiScreeningTest(
@@ -1127,7 +1254,7 @@ def bulk_create_ai_screening_tests(job_id):
             if existing:
                 continue
 
-            
+
             expiry = scheduled_datetime + timedelta(days=7)
 
             test_result = CandidateTestResult(
@@ -1135,8 +1262,8 @@ def bulk_create_ai_screening_tests(job_id):
                 application_id=application.id,
                 test_id=ai_test.id,
                 status="Scheduled",
-                scheduled_at=scheduled_datetime, 
-                expiry_date=expiry                
+                scheduled_at=scheduled_datetime,
+                expiry_date=expiry
             )
 
             db.session.add(test_result)
@@ -1186,7 +1313,7 @@ def get_candidates_for_job(job_post_id):
             raw_skills = parsed["structured_data"].get("skills")
             if isinstance(raw_skills, list):
                 if raw_skills and isinstance(raw_skills[0], dict):
-                    skills = [s.get("name") for s in raw_skills]     
+                    skills = [s.get("name") for s in raw_skills]
                 else:
                     skills = raw_skills
 
