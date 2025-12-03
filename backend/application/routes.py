@@ -22,6 +22,8 @@ import traceback
 from .services.question_generator import generate_screening_questions
 from .services.answer_scoring import score_answer
 from .services.final_result import save_final_screening_result
+from .services.generate_followup_question import generate_followup_question
+from .services.generate_initial_question import generate_initial_question
 
 oauth = OAuth(app)
 oauth_callback_store = {}
@@ -70,11 +72,17 @@ def start_session():
         if not job:
             return jsonify({"error": "Job post not found"}), 404
 
-        questions = generate_screening_questions(
-            job_data=job.generated_jd,
-            resume_data=resume_data,
-            count=3
-        )
+    
+        questions = []
+        try:
+            first_q = generate_initial_question(
+                job_data=job.generated_jd,
+                resume_data=resume_data
+            )
+            if first_q:
+                questions.append(first_q)
+        except Exception:
+            questions.append("Tell me about your most recent role and responsibilities.")
 
         session_id = str(uuid.uuid4())
         sessions[session_id] = {
@@ -82,7 +90,8 @@ def start_session():
             "questions": questions,
             "conversation": [],
             "job": job,
-            "test_result_id": test_result_id
+            "test_result_id": test_result_id,
+            "resume_data": resume_data
         }
 
         test_result.status = "Started"
@@ -105,23 +114,26 @@ def get_question(session_id):
     if session_id not in sessions:
         return jsonify({"error": "Invalid or expired session"}), 404
     session = sessions[session_id]
-    welcome = request.args.get("welcome", default=0, type=int)
-    QUESTIONS = session["questions"]
-    if welcome == 1:
-        question_text = WELCOME_MSG
-    else:
-        q_index = session["q_index"]
-        if q_index >= len(QUESTIONS):
-            return jsonify({
-                    "message": "Interview completed",
-                    "done": True
-                }), 200
-        question_text = QUESTIONS[q_index]
+
+    # get current index and questions
+    QUESTIONS = session.get("questions", [])
+    q_index = session.get("q_index", 0)
+
+    # if out of range → interview finished
+    if q_index >= len(QUESTIONS):
+        return jsonify({
+            "message": "Interview completed",
+            "done": True
+        }), 200
+
+    question_text = QUESTIONS[q_index]
     try:
         audio_file = tts.generate_tts(question_text)
     except Exception as e:
-        print("TTS ERROR:", e)
+        app.logger.exception("TTS ERROR")
         return jsonify({"error": "Failed to generate audio"}), 500
+
+    # return audio file for current question
     return send_file(audio_file, mimetype="audio/mpeg")
 
 @app.route("/submit_audio/<session_id>", methods=["POST"])
@@ -129,73 +141,112 @@ def get_question(session_id):
 @roles_required("applicant")
 @swag_from("swagger_specs/submit_audio.yaml")
 def submit_audio(session_id):
-    if session_id not in sessions:
-        return jsonify({"error": "Invalid or expired session"}), 404
-
-    session = sessions[session_id]
-    QUESTIONS = session["questions"]
-    file = request.files.get("file")
-    if not file:
-        return jsonify({"error": "No audio file uploaded"}), 400
-
-    if file.filename == "":
-        return jsonify({"error": "Invalid file name"}), 400
-
-    webm_path = f"{DATA_DIR}/{uuid.uuid4()}.webm"
-    file.save(webm_path)
-
-    if os.path.getsize(webm_path) == 0:
-        return jsonify({"error": "Uploaded file is empty"}), 400
-
     try:
-        candidate_text = speech_to_text.transcribe_audio(webm_path)
+        if session_id not in sessions:
+            return jsonify({"error": "Invalid or expired session"}), 404
+
+        session = sessions[session_id]
+
+        file = request.files.get("file")
+        if not file:
+            return jsonify({"error": "No audio file uploaded"}), 400
+        if file.filename == "":
+            return jsonify({"error": "Invalid file name"}), 400
+
+        webm_path = f"{DATA_DIR}/{uuid.uuid4()}.webm"
+        file.save(webm_path)
+
+        if os.path.getsize(webm_path) == 0:
+            os.remove(webm_path)
+            return jsonify({"error": "Uploaded file is empty"}), 400
+
+        try:
+            candidate_text = speech_to_text.transcribe_audio(webm_path)
+        except Exception:
+            try:
+                os.remove(webm_path)
+            except:
+                pass
+            return jsonify({"error": "Failed to transcribe audio"}), 500
+        finally:
+            try:
+                os.remove(webm_path)
+            except:
+                pass
+
+        QUESTIONS = session.get("questions", [])
+        q_index = session.get("q_index", 0)
+
+        if q_index >= len(QUESTIONS):
+            return jsonify({"error": "No active question to score"}), 400
+
+        question_text = QUESTIONS[q_index]
+
+        test_result = CandidateTestResult.query.get(session["test_result_id"])
+        application = Application.query.get(test_result.application_id)
+        job = JobPost.query.get(application.job_id)
+
+        scoring = score_answer(
+            answer=candidate_text,
+            job_data=job.generated_jd,
+            resume_data=application.resumeparsingdata.ai_output_structured
+        )
+
+        total_score = (
+            scoring.get("skill", 0)
+            + scoring.get("experience", 0)
+            + scoring.get("communication", 0)
+            + scoring.get("attitude", 0)
+        )
+
+        session["conversation"].append({
+            "question_index": q_index,
+            "question": question_text,
+            "candidate_text": candidate_text,
+            "timestamp": datetime.utcnow().isoformat(),
+            "score": total_score,
+            "breakdown": scoring,
+        })
+
+        session["job_data"] = job.generated_jd,
+        session["resume_data"] = application.resumeparsingdata.ai_output_structured
+        db.session.commit()
+
+        session["q_index"] = q_index + 1
+
+        ai_test = AiScreeningTest.query.get(test_result.test_id)
+        max_questions = 3#max(3, int(ai_test.duration_minutes * 60 / 90)) if ai_test else 8
+
+        next_question = False
+
+        if len(session.get("questions", [])) < max_questions:
+            try:
+                next_q = generate_followup_question(
+                    job_data=job.generated_jd,
+                    resume_data=application.resumeparsingdata.ai_output_structured,
+                    previous_question=question_text,
+                    previous_answer=candidate_text,
+                    scoring=scoring
+                )
+                if next_q and next_q.strip():
+                    session["questions"].append(next_q.strip())
+                    next_question = True
+            except Exception:
+                next_question = False
+
+        if not next_question:
+            save_final_screening_result(session)
+
+        return jsonify({
+            "message": "Answer processed successfully",
+            "transcription": candidate_text,
+            "next_question": next_question
+        }), 200
+
     except Exception as e:
-        print("TRANSCRIBE ERROR:", e)
-        error_message = traceback.format_exc()
-        print("Error details:")
-        print(error_message)
-        return jsonify({"error": "Failed to transcribe audio"}), 500
+        print("SUBMIT_AUDIO ERROR:", e)
+        return jsonify({"error": "Internal server error"}), 500
 
-    q_index = session["q_index"]
-    question_text = QUESTIONS[q_index]
-    test_result = CandidateTestResult.query.get(session["test_result_id"])
-    application = Application.query.get(test_result.application_id)
-    job = JobPost.query.get(application.job_id)
-
-    scoring = score_answer(
-        answer=candidate_text,
-        job_data=job.generated_jd,
-        resume_data=application.resumeparsingdata.ai_output_structured
-    )
-
-    total_score = scoring["skill"]+scoring["experience"]+scoring["communication"]+scoring["attitude"]
-
-    session["conversation"].append({
-        "question": question_text,
-        "candidate_text": candidate_text,
-        "timestamp": datetime.utcnow().isoformat(),
-        "score": total_score,
-        "breakdown": scoring
-    })
-
-    session["job_data"] = job.generated_jd,
-    session["resume_data"] = application.resumeparsingdata.ai_output_structured
-
-    # Move to next question
-    session["q_index"] += 1
-    next_question = session["q_index"] < len(QUESTIONS)
-
-    job = session["job"]
-    questions = session["questions"]
-
-    if not next_question:
-        result = save_final_screening_result(session)
-
-    return jsonify({
-        "message": "Answer processed successfully",
-        "transcription": candidate_text,
-        "next_question": next_question
-    }), 200
 
 
 @app.route('/ping')

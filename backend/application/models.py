@@ -342,5 +342,5 @@ class Profile(db.Model):
     projects = db.Column(JSON)
     achievements = db.Column(JSON)
     professional_summary = db.Column(db.Text)
-    resume_storage_path = db.Column(db.Text)
+    #resume_storage_path = db.Column(db.Text)
     applications = db.relationship("Application", backref="profile")
