@@ -54,16 +54,19 @@
         v-if="
           authStore.isLoggedIn &&
           route.name !== 'Landing' &&
-          !$route.meta.hideSidebar
+          !$route.meta.hideSidebar &&
+          !sidebarVisible
         "
         @click="sidebarStore.setOpen(true)"
         :class="[
-          'fixed top-3.5 left-4 z-50 p-2 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 rounded-md shadow',
+          'fixed bottom-6 left-6 z-50 p-3 bg-white dark:bg-neutral-900 rounded-full',
           'md:hidden',
-          'hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors',
+          'border border-neutral-200 dark:border-neutral-700',
+          'shadow-2xl hover:shadow-[0_20px_25px_-5px_rgba(0,0,0,0.3)] dark:shadow-2xl dark:shadow-black/50 transition-all duration-200',
+          'hover:bg-neutral-50 dark:hover:bg-neutral-800 hover:scale-110',
         ]"
       >
-        <IconMenu class="w-5 h-5 text-neutral-700 dark:text-neutral-300" />
+        <IconMenu2 class="w-6 h-6 text-neutral-700 dark:text-neutral-300" />
       </button>
       <AppHeader
         v-if="
@@ -123,7 +126,7 @@ import { useAuthStore } from './stores/authStore';
 import { useSidebarStore } from './stores/sidebarStore';
 import { useConfirmationModalStore } from './stores/confirmationModalStore';
 import { useLoadingStore } from './stores/loadingStore';
-import { IconMenu } from '@tabler/icons-vue';
+import { IconMenu2 } from '@tabler/icons-vue';
 
 const route = useRoute();
 const showReveal = ref(false);
