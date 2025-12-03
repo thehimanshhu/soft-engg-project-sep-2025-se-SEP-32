@@ -1,57 +1,69 @@
 import os
+import logging
 import json
+import re
 from typing import Dict, Any, List
 from dotenv import load_dotenv
 from langchain_core.prompts import ChatPromptTemplate
-from langchain_huggingface import ChatHuggingFace, HuggingFaceEndpoint
+from langchain_google_genai import ChatGoogleGenerativeAI
 
+logger = logging.getLogger(__name__)
 
 load_dotenv()
 
 
 class JDGeneratorService:
+    """
+    Generates a professional Job Description using the Gemini API via LangChain.
+    """
 
     def __init__(self):
-        api_key = os.environ.get("HUGGINGFACE_API_KEY") or os.environ.get("HF_API_TOKEN")
+        api_key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
         if not api_key:
             raise ValueError(
-                "HUGGINGFACE_API_KEY (or HF_API_TOKEN) not found in environment variables. "
-                "Please set your Hugging Face API key in the .env file."
+                "GEMINI_API_KEY or GOOGLE_API_KEY not found in environment variables. "
+                "Please set your Gemini API key in the .env file."
             )
 
-        hf_llm = HuggingFaceEndpoint(
-            repo_id="mistralai/Mixtral-8x7B-Instruct-v0.1",
-            task="text-generation",
-            huggingfacehub_api_token=api_key,
-            max_new_tokens=1000,
+        self.llm = ChatGoogleGenerativeAI(
+            model="gemini-2.5-pro", 
             temperature=0.3,
+            max_tokens=2000, 
         )
-        self.llm = ChatHuggingFace(llm=hf_llm)
 
-        # Instruct the model to output STRICT JSON in the required schema.
-        self.prompt = ChatPromptTemplate.from_template(
-            (
-                "You are an expert HR writer. Using ONLY the inputs given, produce a concise, inclusive Job "
-                "Description as STRICT JSON (no markdown, no comments, no code fences). The JSON MUST exactly "
-                "match this schema and key casing:\n"
+        self.prompt = ChatPromptTemplate.from_messages([
+            ("system", 
+             "You are an expert HR writer. Your task is to create professional job descriptions "
+             "and return them as valid JSON. Your entire output MUST be a JSON object with no markdown, "
+             "no code fences, no text outside the JSON, and no introductory or concluding phrases."
+            ),
+            ("user", (
+                "Using ONLY the inputs given below, produce a professional job description as a JSON object "
+                "with the following structure:\n\n"
                 "{{\n"
-                "  \"Position\": {{\"Job_Title\": \"\", \"Department\": \"\"}},\n"
-                "  \"Role_Overview\": \"\",\n"
-                "  \"Location\": \"\",\n"
-                "  \"Employment_Type\": \"\",\n"
-                "  \"Experience_Required\": \"\",\n"
-                "  \"Education_Level\": \"\",\n"
-                "  \"Core_Responsibilities\": [\"\", \"\", \"\"],\n"
-                "  \"Skills_Required\": [\"\", \"\", \"\"],\n"
-                "  \"Compensation_and_Benefits\": {{\"Salary_Range\": \"\", \"Benefits\": [\"\", \"\", \"\"]}},\n"
-                "  \"Description\": \"\",\n"
-                "  \"Keywords\": []\n"
+                '  "title": "[Job Title]",\n'
+                '  "overview": "[Role overview/summary - 1-2 sentences]",\n'
+                '  "location": "[Location]",\n'
+                '  "employment_type": "[Full-time/Part-time/Contract/etc]",\n'
+                '  "experience_years": "[Required experience]",\n'
+                '  "salary_range": "[Salary Range]",\n'
+                '  "department": "[Department]",\n'
+                '  "company_overview": "[Company description if provided]",\n'
+                '  "responsibilities": ["responsibility 1", "responsibility 2", ...],\n'
+                '  "core_qualifications": ["qualification 1", "qualification 2", ...],\n'
+                '  "tech_stack": ["tech 1", "tech 2", ...],\n'
+                '  "benefits": ["benefit 1", "benefit 2", ...],\n'
+                '  "why_join": "[Why join this company - can be bullet points or narrative]"\n'
                 "}}\n\n"
                 "Rules:\n"
-                "- Output must be a single valid JSON object only.\n"
-                "- Do not add extra fields or change key names.\n"
-                "- Where inputs are missing, infer responsibly or leave empty strings.\n"
-                "- Keep arrays concise (3-8 items when possible).\n\n"
+                "- Output MUST be valid JSON only (no markdown, no code blocks, no text outside JSON).\n"
+                "- Lists should be JSON arrays with string items.\n"
+                "- Keep descriptions professional, concise, and engaging.\n"
+                "- Where inputs are missing, provide null or empty array.\n"
+                "- Responsibilities: Extract 5-8 key responsibilities.\n"
+                "- Qualifications: Extract 5-10 key qualifications/skills.\n"
+                "- Tech Stack: Extract technologies if provided, otherwise empty array.\n"
+                "- Benefits: Extract benefits if provided, otherwise empty array.\n\n"
                 "Inputs:\n"
                 "- Title: {title}\n"
                 "- Department: {department}\n"
@@ -59,14 +71,14 @@ class JDGeneratorService:
                 "- Employment Type: {employment_type}\n"
                 "- Experience (years): {experience_years}\n"
                 "- Salary Range: {salary_range}\n"
-                "- Responsibilities (free-form): {responsibilities}\n"
-                "- Required Skills (comma-separated): {required_skills}\n"
-                "- Education Level: {education_level}\n"
                 "- Description: {description}\n"
-                "- Benefits (free-form or comma-separated): {benefits}\n"
-                "- Keywords/Focus Areas (comma-separated): {keywords}\n"
-            )
-        )
+                "- Responsibilities: {responsibilities}\n"
+                "- Required Skills: {required_skills}\n"
+                "- Education Level: {education_level}\n"
+                "- Benefits: {benefits}\n"
+                "- Keywords: {keywords}\n"
+            ))
+        ])
 
     def _as_list(self, value: Any) -> List[str]:
         if value is None:
@@ -79,32 +91,26 @@ class JDGeneratorService:
         return [str(value).strip()]
 
     def _fallback_structure(self, params: Dict[str, Any]) -> Dict[str, Any]:
-        responsibilities_list = self._as_list(params.get("responsibilities", ""))
-        skills_list = self._as_list(params.get("required_skills", ""))
-        benefits_list = self._as_list(params.get("benefits", ""))
-        keywords_list = self._as_list(params.get("keywords", ""))
-
+        """Generate a structured JSON job description as fallback."""
         return {
-            "Position": {
-                "Job_Title": params.get("title", "") or "",
-                "Department": params.get("department", "") or ""
-            },
-            "Role_Overview": params.get("description", "") or "",
-            "Location": params.get("location", "") or "",
-            "Employment_Type": params.get("employment_type", "") or "",
-            "Experience_Required": params.get("experience_years", "") or "",
-            "Education_Level": params.get("education_level", "") or "",
-            "Core_Responsibilities": responsibilities_list[:8] if responsibilities_list else [],
-            "Skills_Required": skills_list[:12] if skills_list else [],
-            "Compensation_and_Benefits": {
-                "Salary_Range": params.get("salary_range", "") or "",
-                "Benefits": benefits_list[:12] if benefits_list else []
-            },
-            "Description": params.get("description", "") or "",
-            "Keywords": keywords_list[:12] if keywords_list else []
+            "title": params.get("title", "") or "Job Position",
+            "overview": params.get("description", "") or "An exciting opportunity to join our team.",
+            "location": params.get("location", "") or "Not specified",
+            "employment_type": params.get("employment_type", "") or "Full-time",
+            "experience_years": params.get("experience_years", "") or "",
+            "salary_range": params.get("salary_range", "") or "Competitive",
+            "department": params.get("department", "") or "",
+            "company_overview": params.get("company_overview", "") or "",
+            "responsibilities": self._as_list(params.get("responsibilities", ""))[:8],
+            "core_qualifications": self._as_list(params.get("required_skills", ""))[:10],
+            "tech_stack": self._as_list(params.get("keywords", ""))[:8],
+            "benefits": self._as_list(params.get("benefits", ""))[:8],
+            "why_join": "Grow your career with us and make an impact in a dynamic, innovative company."
         }
 
+
     def generate(self, params: Dict[str, Any]) -> Dict[str, Any]:
+        """Generate structured job description JSON from parameters."""
         values = {
             "title": params.get("title", ""),
             "department": params.get("department", ""),
@@ -136,45 +142,37 @@ class JDGeneratorService:
             ),
         }
 
-        # Call the model; if it fails (e.g., missing API key, network), return fallback.
         try:
+            logger.info("Calling Gemini API via LangChain to generate job description...")
+            
             chain = self.prompt | self.llm
             result = chain.invoke(values)
-            raw_content = (getattr(result, "content", None) or "").strip()
-        except Exception:
-            return self._fallback_structure(params)
-
-        # Try to coerce to JSON. If the model returns fenced code or markdown, strip it.
-        cleaned = raw_content
-        if cleaned.startswith("```"):
-            cleaned = cleaned.strip("`")
-            # Remove potential leading language identifier
-            if "\n" in cleaned:
-                cleaned = cleaned.split("\n", 1)[1]
-            cleaned = cleaned.strip()
-            if cleaned.endswith("```"):
-                cleaned = cleaned[:-3].strip()
-
-        try:
-            jd_json = json.loads(cleaned)
-            # Ensure only required keys exist and types are sane; otherwise fallback.
-            required_keys = {
-                "Position",
-                "Role_Overview",
-                "Location",
-                "Employment_Type",
-                "Experience_Required",
-                "Education_Level",
-                "Core_Responsibilities",
-                "Skills_Required",
-                "Compensation_and_Benefits",
-                "Description",
-                "Keywords",
-            }
-            if not isinstance(jd_json, dict) or not required_keys.issubset(jd_json.keys()):
+            
+            raw_content = result.content.strip()
+            
+            logger.info(f"Received response from Gemini API (length: {len(raw_content)})")
+            
+            # Extract JSON from response
+            cleaned = raw_content
+            if cleaned.startswith("```"):
+                # Remove markdown code blocks
+                cleaned = re.sub(r'^```(?:json)?\n?', '', cleaned)
+                cleaned = re.sub(r'\n?```$', '', cleaned)
+            
+            # Try to parse JSON
+            try:
+                jd_json = json.loads(cleaned)
+                logger.info("Successfully generated and parsed job description JSON.")
+                return jd_json
+            except json.JSONDecodeError as json_err:
+                logger.warning(f"Failed to parse JSON response: {str(json_err)}")
+                logger.info("Using fallback structure due to JSON parse error")
                 return self._fallback_structure(params)
-            return jd_json
-        except Exception:
-            # Fallback: construct JSON using provided inputs
+                
+        except Exception as e:
+            import traceback
+            error_trace = traceback.format_exc()
+            logger.error(f"Error calling Gemini API via LangChain: {str(e)}")
+            logger.error(f"Traceback: {error_trace}")
+            logger.info("Using fallback structure due to API error")
             return self._fallback_structure(params)
-

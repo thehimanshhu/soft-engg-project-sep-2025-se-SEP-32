@@ -1,247 +1,41 @@
-import os
-import json
 import io
 import re
-from typing import Dict, Any, Optional, Tuple
+from collections import defaultdict
+from typing import Dict, Any, Optional, Tuple, List
 from datetime import datetime
-import requests
-from dotenv import load_dotenv
-
-load_dotenv()
+import pdfplumber
 
 
 class AutofillFormService:
-    """Service class for auto-filling application forms from PDF resumes using VA API."""
-    
-    def __init__(self):
-        # Initialize VA API key
-        self.va_api_key = os.environ.get("VA_API_KEY")
-        if not self.va_api_key:
-            raise ValueError(
-                "VA_API_KEY not found in environment variables. "
-                "Please set your VA API key in the .env file."
-            )
-        self.va_headers = {"Authorization": f"Basic {self.va_api_key}"}
-        
-        # Define VA API extraction schema
-        self._va_extraction_schema = {
-            "$schema": "http://json-schema.org/draft-07/schema#",
-            "title": "Markdown Field Extraction Schema",
-            "description": "Schema for extracting high-value, structured information from a markdown document, focusing on tables and form-like fields.",
-            "type": "object",
-            "properties": {
-                "personal_info": {
-                    "title": "Personal Information",
-                    "description": "Key personal details extracted from the document header.",
-                    "type": "object",
-                    "properties": {
-                        "name": {
-                            "title": "Full Name",
-                            "description": "The individual's full name as presented in the document.",
-                            "type": "string"
-                        },
-                        "phone": {
-                            "title": "Phone Number",
-                            "description": "Contact phone number.",
-                            "type": "string"
-                        },
-                        "email": {
-                            "title": "Email Address",
-                            "description": "Primary email address.",
-                            "type": "string"
-                        }
-                    },
-                    "required": [
-                        "name",
-                        "phone",
-                        "email"
-                    ]
-                },
-                "education": {
-                    "title": "Education History",
-                    "description": "Structured table of educational qualifications.",
-                    "type": "array",
-                    "items": {
-                        "type": "object",
-                        "properties": {
-                            "program": {
-                                "title": "Program",
-                                "description": "Name of the degree or qualification.",
-                                "type": "string"
-                            },
-                            "institution": {
-                                "title": "Institution",
-                                "description": "Name of the institution where the program was completed.",
-                                "type": "string"
-                            },
-                            "year": {
-                                "title": "Year of Completion",
-                                "description": "Year the program was completed.",
-                                "type": "string"
-                            }
-                        },
-                        "required": [
-                            "program",
-                            "institution",
-                            "year"
-                        ]
-                    }
-                },
-                "skills": {
-                    "title": "Technical Skills",
-                    "description": "List of technical skills mentioned in the document.",
-                    "type": "array",
-                    "items": {
-                        "type": "string"
-                    }
-                },
-                "professional_experience": {
-                    "title": "Professional Experience",
-                    "description": "Summary of up to five most relevant professional experiences.",
-                    "type": "array",
-                    "items": {
-                        "type": "object",
-                        "properties": {
-                            "title": {
-                                "title": "Position Title",
-                                "description": "Job or internship title.",
-                                "type": "string"
-                            },
-                            "organization": {
-                                "title": "Organization",
-                                "description": "Name of the organization.",
-                                "type": "string"
-                            },
-                            "start_date": {
-                                "title": "Start Date",
-                                "description": "Start date of the experience (month/year or year).",
-                                "type": "string"
-                            },
-                            "end_date": {
-                                "title": "End Date",
-                                "description": "End date of the experience (month/year or year, or 'Present').",
-                                "type": "string"
-                            },
-                            "summary": {
-                                "title": "Summary",
-                                "description": "Brief summary of responsibilities or achievements.",
-                                "type": "string"
-                            }
-                        },
-                        "required": [
-                            "title",
-                            "organization",
-                            "start_date",
-                            "end_date",
-                            "summary"
-                        ]
-                    }
-                },
-                "projects": {
-                    "title": "Projects",
-                    "description": "List of up to five most relevant projects.",
-                    "type": "array",
-                    "items": {
-                        "type": "object",
-                        "properties": {
-                            "name": {
-                                "title": "Project Name",
-                                "description": "Title of the project.",
-                                "type": "string"
-                            },
-                            "summary": {
-                                "title": "Project Summary",
-                                "description": "Brief description of the project.",
-                                "type": "string"
-                            }
-                        },
-                        "required": [
-                            "name",
-                            "summary"
-                        ]
-                    }
-                }
-            },
-            "required": [
-                "personal_info",
-                "education",
-                "skills",
-                "professional_experience",
-                "projects"
-            ]
-        }
+    """Service class for auto-filling application forms from PDF resumes."""
     
     def parse_resume_with_va_api(self, pdf_file_content: bytes) -> Dict[str, Any]:
-        """
-        Parse resume PDF using VA API and extract structured data.
-        
-        Args:
-            pdf_file_content: PDF file content as bytes
-            
-        Returns:
-            Dictionary containing:
-            - 'success': bool indicating if parsing was successful
-            - 'structured_data': extracted structured data from VA API
-            - 'markdown': markdown content from parsing step
-            - 'error': error message if parsing failed
-        """
+        """Parse resume PDF locally using pdfplumber and extract structured data."""
         try:
-            # Step 1: Parse the document to get markdown
             pdf_file = io.BytesIO(pdf_file_content)
-            pdf_file.seek(0)  # Ensure file pointer is at the start
-            parse_response = requests.post(
-                url="https://api.va.landing.ai/v1/ade/parse",
-                headers=self.va_headers,
-                files=[("document", ("resume.pdf", pdf_file, "application/pdf"))],
-                data={"model": "dpt-2-latest"},
-                timeout=60
-            )
-            parse_response.raise_for_status()
-            parse_result = parse_response.json()
-            
-            if "markdown" not in parse_result:
-                raise ValueError("VA API parse response missing 'markdown' field")
-            
-            markdown_content = parse_result["markdown"]
-            
-            # Step 2: Extract structured fields using the schema
-            markdown_file = io.BytesIO(markdown_content.encode('utf-8'))
-            markdown_file.seek(0)  # Ensure file pointer is at the start
-            extract_response = requests.post(
-                url="https://api.va.landing.ai/v1/ade/extract",
-                headers=self.va_headers,
-                files=[("markdown", ("resume.md", markdown_file, "text/markdown"))],
-                data={"schema": json.dumps(self._va_extraction_schema)},
-                timeout=60
-            )
-            extract_response.raise_for_status()
-            extract_result = extract_response.json()
-            
-            # Handle different response structures
-            if isinstance(extract_result, dict):
-                extracted_data = (
-                    extract_result.get("extraction") or
-                    extract_result.get("data") or
-                    extract_result.get("result") or
-                    extract_result.get("extracted") or
-                    extract_result
-                )
-            else:
-                extracted_data = extract_result
-            
+            pdf_file.seek(0)
+            with pdfplumber.open(pdf_file) as pdf:
+                raw_text = "\n".join(page.extract_text() or "" for page in pdf.pages)
+
+            if not raw_text.strip():
+                raise ValueError("Unable to extract text from PDF")
+
+            sections = self._split_sections(raw_text)
+
+            structured_data = {
+                "personal_info": self._parse_personal_info(raw_text),
+                "education": self._parse_education(sections["education"]),
+                "skills": self._parse_skills(sections["skills"]),
+                "professional_experience": self._parse_experience(sections["experience"]),
+                "projects": self._parse_projects(sections["projects"]),
+            }
+
             return {
                 "success": True,
-                "structured_data": extracted_data,
-                "markdown": markdown_content
+                "structured_data": structured_data,
+                "markdown": raw_text
             }
-            
-        except requests.exceptions.RequestException as e:
-            return {
-                "success": False,
-                "error": f"VA API request failed: {str(e)}",
-                "structured_data": None,
-                "markdown": None
-            }
+
         except Exception as e:
             return {
                 "success": False,
@@ -249,6 +43,113 @@ class AutofillFormService:
                 "structured_data": None,
                 "markdown": None
             }
+
+    def _split_sections(self, text: str) -> Dict[str, List[str]]:
+        """Split resume text into heuristic sections."""
+        section_aliases = {
+            "education": ["education", "academic background", "qualifications"],
+            "skills": ["skills", "technical skills", "skill set", "core competencies"],
+            "experience": ["experience", "professional experience", "work experience", "employment"],
+            "projects": ["projects", "project work"],
+        }
+        canonical = {alias: key for key, aliases in section_aliases.items() for alias in aliases}
+
+        sections: Dict[str, List[str]] = defaultdict(list)
+        current_section = "general"
+        for raw_line in text.splitlines():
+            line = raw_line.strip()
+            if not line:
+                continue
+            lower = line.lower().rstrip(":")
+            if lower in canonical:
+                current_section = canonical[lower]
+                continue
+            sections[current_section].append(line)
+        return sections
+
+    def _parse_personal_info(self, text: str) -> Dict[str, str]:
+        email_match = re.search(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", text)
+        phone_match = re.search(r"(\+\d{1,3}\s?)?(\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4})", text)
+        lines = [line.strip() for line in text.splitlines() if line.strip()]
+        name = lines[0] if lines else ""
+        return {
+            "name": name,
+            "phone": phone_match.group(0) if phone_match else "",
+            "email": email_match.group(0) if email_match else ""
+        }
+
+    def _parse_education(self, lines: List[str]) -> List[Dict[str, str]]:
+        education = []
+        for line in lines:
+            if not line:
+                continue
+            match = re.match(
+                r"(?P<program>[^@|-]+?)\s*(?:at|@|-)?\s*(?P<institution>[^,|-]+)?[,|-]?\s*(?P<year>\d{4})?",
+                line,
+                re.IGNORECASE
+            )
+            if match:
+                education.append({
+                    "program": match.group("program").strip(),
+                    "institution": (match.group("institution") or "").strip(),
+                    "year": (match.group("year") or "").strip()
+                })
+        return education
+
+    def _parse_skills(self, lines: List[str]) -> List[str]:
+        skills = []
+        for line in lines:
+            if "," in line:
+                skills.extend([skill.strip() for skill in line.split(",") if skill.strip()])
+            else:
+                cleaned = line.strip()
+                if cleaned:
+                    skills.append(cleaned)
+        return skills
+
+    def _parse_experience(self, lines: List[str]) -> List[Dict[str, str]]:
+        experiences = []
+        buffer = []
+        for line in lines:
+            if line.startswith("-") or line.startswith("•"):
+                buffer.append(line.lstrip("-• ").strip())
+            else:
+                if buffer:
+                    experiences.append(" ".join(buffer))
+                    buffer = []
+                buffer.append(line)
+        if buffer:
+            experiences.append(" ".join(buffer))
+
+        parsed = []
+        for entry in experiences:
+            dates = re.findall(r"(?:\d{4}|Present)", entry)
+            start_date = dates[0] if dates else ""
+            end_date = dates[1] if len(dates) > 1 else ""
+            parts = re.split(r" - | at | @ ", entry, maxsplit=2)
+            title = parts[0].strip() if parts else ""
+            organization = parts[1].strip() if len(parts) > 1 else ""
+            summary = parts[2].strip() if len(parts) > 2 else entry.strip()
+            parsed.append({
+                "title": title,
+                "organization": organization,
+                "start_date": start_date,
+                "end_date": end_date,
+                "summary": summary
+            })
+        return parsed
+
+    def _parse_projects(self, lines: List[str]) -> List[Dict[str, str]]:
+        projects = []
+        for line in lines:
+            if ":" in line:
+                name, summary = line.split(":", 1)
+                projects.append({"name": name.strip(), "summary": summary.strip()})
+            else:
+                cleaned = line.strip()
+                if cleaned:
+                    projects.append({"name": cleaned, "summary": ""})
+        return projects
     
     def _calculate_experience(self, experience_list: list) -> Tuple[Optional[float], Optional[str], Optional[str]]:
         """Calculate total experience years and extract latest role/company."""

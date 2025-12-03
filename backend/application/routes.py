@@ -536,9 +536,9 @@ def create_application():
 
 @app.route('/api/job-descriptions/generate', methods=['POST'])
 @swag_from("swagger_specs/job-descriptions-generate.yaml")
-# @auth_required()
+@auth_required()
 def generate_job_description():
-    """Generate a job description using AI and save it to the database."""
+    """Generate a job description using AI and save as Draft."""
     try:
         data = request.get_json() or {}
         required_fields = ["title", "description"]
@@ -550,9 +550,9 @@ def generate_job_description():
 
         # Generate JD using JDGeneratorService
         generator = JDGeneratorService()
-        jd_json = generator.generate(data)
+        jd_text = generator.generate(data)
 
-        # Create and save JobPost with all parameters
+        # Create and save JobPost as Draft
         job_post = JobPost(
             title=data['title'],
             description=data['description'],
@@ -566,17 +566,16 @@ def generate_job_description():
             required_skills=data.get('required_skills'),
             benefits=data.get('benefits'),
             keywords=data.get('keywords'),
-            generated_jd=jd_json,
-            hr_manager_id=getattr(current_user, 'id', None),
-            # hr_manager_id=current_user.id,
-            status=data.get('status', 'Draft') #optional
+            generated_jd=jd_text,
+            hr_manager_id=current_user.id,
+            status='Draft'
         )
 
         db.session.add(job_post)
         db.session.commit()
 
         return jsonify({
-            'message': 'Job description generated and created successfully',
+            'message': 'Job description generated and saved as draft',
             'job_description': {
                 'id': str(job_post.id),
                 'title': job_post.title,
@@ -607,24 +606,62 @@ def generate_job_description():
 @app.route('/api/job-descriptions', methods=['GET'])
 @swag_from("swagger_specs/job-descriptions-list.yaml")
 def list_job_descriptions():
+    """
+    List job descriptions.
+    - Without authentication: Returns all published jobs
+    - With ?mine=true: Returns authenticated user's jobs (drafts + published)
+    """
     try:
-        job_posts = JobPost.query.filter_by(status='Published')\
-                                .order_by(JobPost.created_at.desc())\
-                                .all()
+        mine = request.args.get('mine', 'false').lower() == 'true'
+        status = request.args.get('status')  # Optional: filter by Draft or Published
+        
+        if mine:
+            # User must be authenticated to view their own jobs
+            if not hasattr(current_user, 'id'):
+                return jsonify({'error': 'Authentication required'}), 401
+            
+            query = JobPost.query.filter_by(hr_manager_id=current_user.id)\
+                                 .order_by(JobPost.created_at.desc())
+            
+            if status:
+                query = query.filter_by(status=status)
+            
+            job_posts = query.all()
+            
+            return jsonify({
+                'job_descriptions': [{
+                    'id': str(jp.id),
+                    'title': jp.title,
+                    'description': jp.description,
+                    'status': jp.status,
+                    'employment_type': jp.employment_type,
+                    'created_at': jp.created_at.isoformat(),
+                    'location': jp.location,
+                    'salary_range': jp.salary_range,
+                    'department': jp.department,
+                    'generated_jd': jp.generated_jd
+                } for jp in job_posts]
+            }), 200
+        else:
+            # Public: return only published jobs
+            job_posts = JobPost.query.filter_by(status='Published')\
+                                    .order_by(JobPost.created_at.desc())\
+                                    .all()
 
-        return jsonify({
-            'job_descriptions': [{
-                'id': str(jp.id),
-                'title': jp.title,
-                'description': jp.description,
-                'status': jp.status,
-                'employment_type': jp.employment_type,
-                'created_at': jp.created_at.isoformat(),
-                'location': jp.location,
-                'salary_range': jp.salary_range,
-                'hr_manager_id': str(jp.hr_manager_id)
-            } for jp in job_posts]
-        }), 200
+            return jsonify({
+                'job_descriptions': [{
+                    'id': str(jp.id),
+                    'title': jp.title,
+                    'description': jp.description,
+                    'status': jp.status,
+                    'employment_type': jp.employment_type,
+                    'created_at': jp.created_at.isoformat(),
+                    'location': jp.location,
+                    'salary_range': jp.salary_range,
+                    'hr_manager_id': str(jp.hr_manager_id),
+                    'generated_jd': jp.generated_jd
+                } for jp in job_posts]
+            }), 200
 
     except Exception as e:
         return jsonify({'error': f'Failed to retrieve job descriptions: {str(e)}'}), 500
@@ -687,7 +724,7 @@ def update_job_description(job_description_id):
             'title', 'description', 'department', 'location',
             'employment_type', 'experience_years', 'salary_range',
             'education_level', 'responsibilities', 'required_skills',
-            'company_overview', 'benefits', 'keywords', 'status'
+            'company_overview', 'benefits', 'keywords', 'status', 'generated_jd'
         ]
 
         # Update fields if provided
@@ -695,21 +732,23 @@ def update_job_description(job_description_id):
             if field in data:
                 setattr(job_post, field, data[field])
 
-        generator = JDGeneratorService()
-        params = {
-            'title': job_post.title,
-            'description': job_post.description,
-            'department': job_post.department,
-            'location': job_post.location,
-            'employment_type': job_post.employment_type,
-            'experience_years': job_post.experience_years,
-            'salary_range': job_post.salary_range,
-            'responsibilities': job_post.responsibilities,
-            'required_skills': job_post.required_skills,
-            'benefits': job_post.benefits,
-            'keywords': job_post.keywords,
-        }
-        job_post.generated_jd = {'markdown': generator.generate(params)}
+        # Only regenerate JD if generated_jd is NOT provided (i.e., user edited other fields)
+        if 'generated_jd' not in data:
+            generator = JDGeneratorService()
+            params = {
+                'title': job_post.title,
+                'description': job_post.description,
+                'department': job_post.department,
+                'location': job_post.location,
+                'employment_type': job_post.employment_type,
+                'experience_years': job_post.experience_years,
+                'salary_range': job_post.salary_range,
+                'responsibilities': job_post.responsibilities,
+                'required_skills': job_post.required_skills,
+                'benefits': job_post.benefits,
+                'keywords': job_post.keywords,
+            }
+            job_post.generated_jd = generator.generate(params)
 
         db.session.commit()
 
@@ -1005,3 +1044,46 @@ def bulk_create_ai_screening_tests(job_id):
         db.session.rollback()
         print("ERROR IN BULK CREATE:", e)
         return jsonify({"error": "Internal server error"}), 500
+
+
+@app.route("/api/job-posts/<job_post_id>/candidates", methods=["GET"])
+#@auth_required("token")
+#@roles_required("hr")
+def get_candidates_for_job(job_post_id):
+    applications = (
+    Application.query
+    .filter_by(job_id=job_post_id)
+    .join(Application.applicant)
+    .outerjoin(ResumeParsingData)
+    .all()
+    )
+
+    candidates_list = []
+    for application in applications:
+        parsed = application.resumeparsingdata.ai_output_structured if application.resumeparsingdata else None
+        skills = None
+        if parsed:
+            raw_skills = parsed["structured_data"].get("skills")
+            if isinstance(raw_skills, list):
+                if raw_skills and isinstance(raw_skills[0], dict):
+                    skills = [s.get("name") for s in raw_skills]     
+                else:
+                    skills = raw_skills
+
+        candidates_list.append({
+            "id": str(application.applicant.id),
+            "name": application.applicant.name,
+            "linkedin": parsed["structured_data"]["contact_info"].get("linkedin_url") if parsed else None,
+            "match": int(application.ai_score * 100) if application.ai_score else None,
+            "email": application.applicant.email,
+            "experience": parsed["extraction_summary"]["total_experience_years"] if parsed else None,
+            "location": (
+                parsed["extraction_summary"].get("preferred_location")
+                if parsed and parsed["extraction_summary"].get("preferred_location")
+                else None
+            ),
+            "appliedDate": application.application_date.date().isoformat() if application.application_date else None,
+            "skills": skills
+        })
+
+    return jsonify(candidates_list), 200

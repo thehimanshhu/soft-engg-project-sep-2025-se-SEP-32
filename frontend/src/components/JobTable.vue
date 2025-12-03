@@ -54,20 +54,6 @@
               <span v-if="!row.isPlaceholder">{{ row.jobType }}</span>
             </td>
 
-            <td class="px-6 py-3 text-sm">
-              <span
-                v-if="!row.isPlaceholder"
-                :class="[
-                  'inline-flex px-2 py-1 text-xs font-medium rounded-full',
-                  row.status === 'open'
-                    ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200'
-                    : 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200',
-                ]"
-              >
-                {{ row.status }}
-              </span>
-            </td>
-
             <td class="px-6 py-3 text-sm text-neutral-600 dark:text-gray-300">
               <span v-if="!row.isPlaceholder">{{
                 formatDate(row.postDate)
@@ -120,23 +106,15 @@
                            : 'top-full right-0 mt-1 origin-top-right',
                        ]"
                      >
-                      <MenuItem>
-                        <button
-                          @click="$emit('edit-job', row)"
-                          class="flex w-full items-center gap-2 text-left px-3 py-2 text-sm text-neutral-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg"
-                        >
-                          <IconPencil class="w-4 h-4" /> Edit
-                        </button>
-                      </MenuItem>
-                      <MenuItem>
-                        <button
-                          @click="$emit('delete-job', row.id)"
-                          class="flex w-full items-center gap-2 px-3 py-2 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-700 rounded-lg"
-                        >
-                          <IconTrash class="w-4 h-4" /> Delete
-                        </button>
-                      </MenuItem>
-                    </MenuItems>
+                       <MenuItem>
+                         <button
+                           @click="$emit('delete-job', row.id)"
+                           class="flex w-full items-center gap-2 px-3 py-2 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-700 rounded-lg"
+                         >
+                           <IconTrash class="w-4 h-4" /> Delete
+                         </button>
+                       </MenuItem>
+                     </MenuItems>
                   </transition>
                 </Menu>
               </div>
@@ -184,7 +162,7 @@
 
 <script>
 import { Menu, MenuButton, MenuItems, MenuItem } from '@headlessui/vue';
-import { IconPencil, IconTrash, IconChevronRight, IconChevronLeft } from '@tabler/icons-vue';
+import { IconTrash, IconChevronRight, IconChevronLeft } from '@tabler/icons-vue';
 import { formatSalary, formatDate } from '@/utils/formatters';
 
 export default {
@@ -194,7 +172,6 @@ export default {
     MenuButton,
     MenuItems,
     MenuItem,
-    IconPencil,
     IconTrash,
     IconChevronRight,
     IconChevronLeft,
@@ -204,11 +181,11 @@ export default {
     currentPage: { type: Number, required: true },
     itemsPerPage: { type: Number, default: 7 },
   },
-  emits: ['view-details', 'edit-job', 'delete-job', 'prev-page', 'next-page'],
+  emits: ['view-details', 'delete-job', 'prev-page', 'next-page'],
   computed: {
     columns() {
-      return ['Title', 'Job Type', 'Status', 'Post Date', 'Location', 'Salary'];
-    },
+       return ['Title', 'Job Type', 'Post Date', 'Location', 'Salary'];
+     },
     paginatedJobs() {
       const start = (this.currentPage - 1) * this.itemsPerPage;
       return this.filteredJobs.slice(start, start + this.itemsPerPage);

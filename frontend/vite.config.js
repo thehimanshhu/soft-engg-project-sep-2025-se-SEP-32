@@ -38,6 +38,13 @@ export default defineConfig({
   },
   server: {
     // Hide build spam
-    logLevel: 'error'
+    logLevel: 'error',
+    proxy: {
+      '/api': {
+        target: 'http://localhost:5000',
+        changeOrigin: true,
+        rewrite: (path) => path
+      }
+    }
   }
 })

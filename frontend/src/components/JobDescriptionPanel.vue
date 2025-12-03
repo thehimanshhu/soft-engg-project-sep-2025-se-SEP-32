@@ -6,22 +6,34 @@
       <h2 class="text-2xl font-semibold text-gray-900 dark:text-white">
         Job Description
       </h2>
-      <button
-        @click="copyDescription"
-        class="btn-secondary text-sm flex items-center space-x-1 relative z-10"
-      >
-        <IconCopy
-          v-if="!isCopied"
-          class="w-4 h-4 transition-all duration-200"
-          :stroke-width="1.5"
-        />
-        <IconCheck
-          v-else
-          class="w-4 h-4 transition-all duration-200"
-          :stroke-width="1.5"
-        />
-        <span>{{ isCopied ? 'Copied!' : 'Copy' }}</span>
-      </button>
+      <div class="flex items-center gap-2">
+        <button
+          @click="editDescription"
+          class="btn-secondary flex items-center justify-center relative z-10"
+          title="Edit"
+        >
+          <IconEdit
+            class="w-4 h-4"
+            :stroke-width="1.5"
+          />
+        </button>
+        <button
+          @click="copyDescription"
+          class="btn-secondary flex items-center justify-center relative z-10"
+          title="Copy"
+        >
+          <IconCopy
+            v-if="!isCopied"
+            class="w-4 h-4 transition-all duration-200"
+            :stroke-width="1.5"
+          />
+          <IconCheck
+            v-else
+            class="w-4 h-4 transition-all duration-200"
+            :stroke-width="1.5"
+          />
+        </button>
+      </div>
     </div>
     <pre
       class="whitespace-pre-wrap font-sans text-gray-700 dark:text-gray-300 leading-relaxed"
@@ -31,24 +43,28 @@
 </template>
 
 <script>
-import { IconCopy, IconCheck } from '@tabler/icons-vue';
+import { IconCopy, IconCheck, IconEdit } from '@tabler/icons-vue';
 
 export default {
   name: 'JobDescriptionPanel',
   components: {
     IconCopy,
     IconCheck,
+    IconEdit,
   },
   props: {
     jobDescription: { type: String, required: true },
   },
-  emits: ['copy-description'],
+  emits: ['copy-description', 'edit-description'],
   data() {
     return {
       isCopied: false,
     };
   },
   methods: {
+    editDescription() {
+      this.$emit('edit-description');
+    },
     copyDescription() {
       this.$emit('copy-description');
       this.isCopied = true;

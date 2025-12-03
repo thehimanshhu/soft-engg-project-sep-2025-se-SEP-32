@@ -71,10 +71,19 @@ def create_initial_data():
                      "location": "Bangalore, Karnataka",
                      "status": "Published",
                      "generated_jd": {
-                         "summary": "Frontend Developer responsible for building responsive web applications.",
-                         "responsibilities": ["Build responsive web applications", "Work with modern technologies", "Collaborate with team"],
-                         "skills": ["Vue.js", "HTML", "CSS", "JavaScript", "REST APIs", "Git"],
-                         "level": "Senior"
+                         "title": "Frontend Developer",
+                         "overview": "We are looking for a skilled Frontend Developer to join our team. You will be responsible for building responsive web applications using modern technologies.",
+                         "location": "Bangalore, Karnataka",
+                         "employment_type": "Full-time",
+                         "experience_years": "2+",
+                         "salary_range": "₹6,00,000 - ₹8,00,000",
+                         "department": "Engineering",
+                         "company_overview": "",
+                         "responsibilities": ["Build responsive web applications", "Work with modern technologies", "Collaborate with team", "Write clean code", "Participate in code reviews"],
+                         "core_qualifications": ["Vue.js", "HTML", "CSS", "JavaScript", "REST APIs", "Git"],
+                         "tech_stack": ["Vue.js", "HTML", "CSS", "JavaScript"],
+                         "benefits": ["Health Insurance", "Flexible Hours", "Learning Opportunities"],
+                         "why_join": "Join our dynamic team and grow your skills with cutting-edge technologies."
                      },
                  },
                  {
@@ -91,10 +100,19 @@ def create_initial_data():
                      "location": "Mumbai, Maharashtra",
                      "status": "Published",
                      "generated_jd": {
-                         "summary": "Backend Engineer developing scalable server-side applications.",
-                         "responsibilities": ["Design scalable APIs", "Work with databases", "Deploy to cloud services"],
-                         "skills": ["Node.js", "Express", "SQL", "NoSQL", "AWS", "REST APIs"],
-                         "level": "Senior"
+                         "title": "Backend Engineer",
+                         "overview": "Join our backend team to develop scalable server-side applications. Work with Node.js, databases, and cloud services.",
+                         "location": "Mumbai, Maharashtra",
+                         "employment_type": "Full-time",
+                         "experience_years": "3+",
+                         "salary_range": "₹7,00,000 - ₹10,00,000",
+                         "department": "Engineering",
+                         "company_overview": "",
+                         "responsibilities": ["Design scalable APIs", "Work with databases", "Deploy to cloud services", "Implement microservices", "Optimize database queries"],
+                         "core_qualifications": ["Node.js", "Express", "SQL", "NoSQL", "AWS", "REST APIs"],
+                         "tech_stack": ["Node.js", "Express", "AWS", "Docker"],
+                         "benefits": ["Health Insurance", "Learning Budget", "Remote Work"],
+                         "why_join": "Build scalable solutions and work with cutting-edge backend technologies."
                      },
                  },
                  {
@@ -111,10 +129,19 @@ def create_initial_data():
                      "location": "Pune, Maharashtra",
                      "status": "closed",
                      "generated_jd": {
-                         "summary": "Full Stack Developer working on MERN stack applications.",
-                         "responsibilities": ["Build frontend and backend", "Design databases", "Deploy applications"],
-                         "skills": ["MongoDB", "Express", "React", "Node.js", "JavaScript"],
-                         "level": "Mid"
+                         "title": "Full Stack Developer",
+                         "overview": "Seeking a versatile Full Stack Developer to work on both frontend and backend technologies. Help us build innovative web solutions.",
+                         "location": "Pune, Maharashtra",
+                         "employment_type": "Full-time",
+                         "experience_years": "2-4",
+                         "salary_range": "₹5,50,000 - ₹7,50,000",
+                         "department": "Engineering",
+                         "company_overview": "",
+                         "responsibilities": ["Build frontend and backend", "Design databases", "Deploy applications", "Optimize application performance", "Write unit tests"],
+                         "core_qualifications": ["MongoDB", "Express", "React", "Node.js", "JavaScript"],
+                         "tech_stack": ["React", "Node.js", "MongoDB", "Express"],
+                         "benefits": ["Professional Development", "Health Coverage", "Flexible Hours"],
+                         "why_join": "Work with full MERN stack and grow as a versatile developer."
                      },
                  },
                  {
@@ -131,10 +158,19 @@ def create_initial_data():
                      "location": "Noida, Uttar Pradesh",
                      "status": "Published",
                      "generated_jd": {
-                         "summary": "UI/UX Designer creating user-friendly interfaces.",
-                         "responsibilities": ["Design interfaces", "Conduct user research", "Create prototypes"],
-                         "skills": ["Figma", "Sketch", "User Research", "Prototyping", "Design Systems"],
-                         "level": "Mid"
+                         "title": "UI/UX Designer",
+                         "overview": "Create beautiful and user-friendly interfaces for our web and mobile applications. Collaborate with developers to bring designs to life.",
+                         "location": "Noida, Uttar Pradesh",
+                         "employment_type": "Full-time",
+                         "experience_years": "2-4",
+                         "salary_range": "₹4,50,000 - ₹6,50,000",
+                         "department": "Design",
+                         "company_overview": "",
+                         "responsibilities": ["Design interfaces", "Conduct user research", "Create prototypes", "Collaborate with development team", "Build design systems"],
+                         "core_qualifications": ["Figma", "Sketch", "User Research", "Prototyping", "Design Systems"],
+                         "tech_stack": ["Figma", "Adobe XD", "Sketch"],
+                         "benefits": ["Health Insurance", "Design Tools Budget", "Learning Opportunities"],
+                         "why_join": "Shape user experiences and grow your design skills with cutting-edge design tools."
                      },
                  },
                  {
@@ -151,10 +187,19 @@ def create_initial_data():
                      "location": "Hyderabad, Telangana",
                      "status": "Published",
                      "generated_jd": {
-                         "summary": "DevOps Engineer managing infrastructure and deployment pipelines.",
-                         "responsibilities": ["Manage infrastructure", "Setup CI/CD", "Monitor systems"],
-                         "skills": ["Docker", "Kubernetes", "CI/CD", "AWS", "Python", "Bash"],
-                         "level": "Senior"
+                         "title": "DevOps Engineer",
+                         "overview": "Manage our infrastructure and deployment pipelines. Ensure reliable and scalable systems for our applications.",
+                         "location": "Hyderabad, Telangana",
+                         "employment_type": "Full-time",
+                         "experience_years": "3+",
+                         "salary_range": "₹8,00,000 - ₹12,00,000",
+                         "department": "Infrastructure",
+                         "company_overview": "",
+                         "responsibilities": ["Manage infrastructure", "Setup CI/CD", "Monitor systems", "Automate deployments", "Optimize performance"],
+                         "core_qualifications": ["Docker", "Kubernetes", "CI/CD", "AWS", "Python", "Bash"],
+                         "tech_stack": ["Docker", "Kubernetes", "AWS", "Jenkins"],
+                         "benefits": ["Health Insurance", "Learning Budget", "Remote Work Options"],
+                         "why_join": "Build and maintain scalable infrastructure with cutting-edge DevOps tools."
                      },
                  },
                  {
@@ -171,10 +216,19 @@ def create_initial_data():
                      "location": "Chennai, Tamil Nadu",
                      "status": "closed",
                      "generated_jd": {
-                         "summary": "Data Analyst providing business insights.",
-                         "responsibilities": ["Analyze data", "Create visualizations", "Generate reports"],
-                         "skills": ["SQL", "Python", "Tableau", "Power BI", "Statistics"],
-                         "level": "Mid"
+                         "title": "Data Analyst",
+                         "overview": "Analyze data to provide insights for business decisions. Work with large datasets and create visualizations.",
+                         "location": "Chennai, Tamil Nadu",
+                         "employment_type": "Full-time",
+                         "experience_years": "2-3",
+                         "salary_range": "₹4,00,000 - ₹6,00,000",
+                         "department": "Analytics",
+                         "company_overview": "",
+                         "responsibilities": ["Analyze data", "Create visualizations", "Generate reports", "Develop dashboards", "Present insights"],
+                         "core_qualifications": ["SQL", "Python", "Tableau", "Power BI", "Statistics"],
+                         "tech_stack": ["SQL", "Python", "Tableau", "Power BI"],
+                         "benefits": ["Health Insurance", "Flexible Hours", "Learning Opportunities"],
+                         "why_join": "Transform data into actionable insights and grow your analytical skills."
                      },
                  },
                  {
@@ -191,10 +245,19 @@ def create_initial_data():
                      "location": "Delhi, Delhi",
                      "status": "Published",
                      "generated_jd": {
-                         "summary": "Software Engineer developing high-quality solutions.",
-                         "responsibilities": ["Write clean code", "Collaborate with teams", "Design systems"],
-                         "skills": ["Java", "Python", "Git", "Agile", "Software Design"],
-                         "level": "Senior"
+                         "title": "Software Engineer",
+                         "overview": "Develop high-quality software solutions. Collaborate with cross-functional teams to deliver scalable products.",
+                         "location": "Delhi, Delhi",
+                         "employment_type": "Full-time",
+                         "experience_years": "3+",
+                         "salary_range": "₹6,50,000 - ₹9,00,000",
+                         "department": "Engineering",
+                         "company_overview": "",
+                         "responsibilities": ["Write clean code", "Collaborate with teams", "Design systems", "Implement features", "Optimize performance"],
+                         "core_qualifications": ["Java", "Python", "Git", "Agile", "Software Design"],
+                         "tech_stack": ["Java", "Python", "Git", "Docker"],
+                         "benefits": ["Health Insurance", "Learning Budget", "Remote Work"],
+                         "why_join": "Build scalable products and grow with a talented engineering team."
                      },
                  },
                  {
@@ -211,10 +274,19 @@ def create_initial_data():
                      "location": "Kolkata, West Bengal",
                      "status": "Published",
                      "generated_jd": {
-                         "summary": "Mobile App Developer building cross-platform applications.",
-                         "responsibilities": ["Develop mobile apps", "Build UI/UX", "Deploy to app stores"],
-                         "skills": ["React Native", "Flutter", "iOS", "Android", "Mobile UI/UX"],
-                         "level": "Mid"
+                         "title": "Mobile App Developer",
+                         "overview": "Build innovative mobile applications for iOS and Android platforms. Work with React Native and Flutter.",
+                         "location": "Kolkata, West Bengal",
+                         "employment_type": "Full-time",
+                         "experience_years": "2-3",
+                         "salary_range": "₹5,00,000 - ₹7,00,000",
+                         "department": "Engineering",
+                         "company_overview": "",
+                         "responsibilities": ["Develop mobile apps", "Build UI/UX", "Deploy to app stores", "Optimize performance", "Maintain apps"],
+                         "core_qualifications": ["React Native", "Flutter", "iOS", "Android", "Mobile UI/UX"],
+                         "tech_stack": ["React Native", "Flutter", "Firebase"],
+                         "benefits": ["Health Insurance", "Learning Budget", "Remote Work"],
+                         "why_join": "Build innovative apps used by millions and grow your mobile development skills."
                      },
                  },
                  {
@@ -231,10 +303,19 @@ def create_initial_data():
                      "location": "Ahmedabad, Gujarat",
                      "status": "closed",
                      "generated_jd": {
-                         "summary": "QA Engineer ensuring software quality.",
-                         "responsibilities": ["Test applications", "Automate tests", "Report bugs"],
-                         "skills": ["Manual Testing", "Automated Testing", "Selenium", "SDLC", "Test Frameworks"],
-                         "level": "Mid"
+                         "title": "QA Engineer",
+                         "overview": "Ensure quality and reliability of our software products through comprehensive testing and automation.",
+                         "location": "Ahmedabad, Gujarat",
+                         "employment_type": "Full-time",
+                         "experience_years": "2-3",
+                         "salary_range": "₹4,00,000 - ₹6,00,000",
+                         "department": "Quality Assurance",
+                         "company_overview": "",
+                         "responsibilities": ["Test applications", "Automate tests", "Report bugs", "Maintain test suite", "Ensure quality"],
+                         "core_qualifications": ["Manual Testing", "Automated Testing", "Selenium", "SDLC", "Test Frameworks"],
+                         "tech_stack": ["Selenium", "JUnit", "TestNG"],
+                         "benefits": ["Health Insurance", "Flexible Hours", "Learning Budget"],
+                         "why_join": "Ensure product quality and grow your testing expertise."
                      },
                  },
                  {
@@ -251,10 +332,19 @@ def create_initial_data():
                      "location": "Gurgaon, Haryana",
                      "status": "Published",
                      "generated_jd": {
-                         "summary": "Product Manager leading product development.",
-                         "responsibilities": ["Define product strategy", "Lead teams", "Launch products"],
-                         "skills": ["Product Strategy", "Analytics", "Agile", "Leadership", "Communication"],
-                         "level": "Senior"
+                         "title": "Product Manager",
+                         "overview": "Lead product development from ideation to launch. Work closely with engineering, design, and business teams.",
+                         "location": "Gurgaon, Haryana",
+                         "employment_type": "Full-time",
+                         "experience_years": "5+",
+                         "salary_range": "₹10,00,000 - ₹15,00,000",
+                         "department": "Product",
+                         "company_overview": "",
+                         "responsibilities": ["Define product strategy", "Lead teams", "Launch products", "Gather requirements", "Analytics"],
+                         "core_qualifications": ["Product Strategy", "Analytics", "Agile", "Leadership", "Communication"],
+                         "tech_stack": ["Jira", "Figma", "Mixpanel"],
+                         "benefits": ["Health Insurance", "Learning Budget", "Stock Options"],
+                         "why_join": "Lead products impacting millions and drive strategic growth."
                      },
                  },
                  {
@@ -271,10 +361,19 @@ def create_initial_data():
                      "location": "Jaipur, Rajasthan",
                      "status": "Published",
                      "generated_jd": {
-                         "summary": "Cloud Architect designing cloud infrastructure.",
-                         "responsibilities": ["Design cloud solutions", "Migrate to cloud", "Optimize infrastructure"],
-                         "skills": ["AWS", "Azure", "GCP", "Infrastructure as Code", "Terraform", "Docker"],
-                         "level": "Senior"
+                         "title": "Cloud Architect",
+                         "overview": "Design and implement cloud infrastructure solutions. Lead cloud migration and optimization initiatives.",
+                         "location": "Jaipur, Rajasthan",
+                         "employment_type": "Full-time",
+                         "experience_years": "7+",
+                         "salary_range": "₹12,00,000 - ₹18,00,000",
+                         "department": "Infrastructure",
+                         "company_overview": "",
+                         "responsibilities": ["Design cloud solutions", "Migrate to cloud", "Optimize infrastructure", "Lead migrations", "Ensure security"],
+                         "core_qualifications": ["AWS", "Azure", "GCP", "Infrastructure as Code", "Terraform", "Docker"],
+                         "tech_stack": ["AWS", "Terraform", "Docker", "Kubernetes"],
+                         "benefits": ["Health Insurance", "Learning Budget", "Remote Work"],
+                         "why_join": "Design scalable cloud architectures for enterprise solutions."
                      },
                  },
                  {
@@ -291,10 +390,19 @@ def create_initial_data():
                      "location": "Indore, Madhya Pradesh",
                      "status": "closed",
                      "generated_jd": {
-                         "summary": "Machine Learning Engineer developing ML models.",
-                         "responsibilities": ["Build ML models", "Deploy models", "Optimize performance"],
-                         "skills": ["Python", "TensorFlow", "PyTorch", "Data Science", "Statistics"],
-                         "level": "Senior"
+                         "title": "Machine Learning Engineer",
+                         "overview": "Develop and deploy machine learning models. Work on AI-driven solutions and data science projects.",
+                         "location": "Indore, Madhya Pradesh",
+                         "employment_type": "Full-time",
+                         "experience_years": "3+",
+                         "salary_range": "₹8,00,000 - ₹12,00,000",
+                         "department": "AI/ML",
+                         "company_overview": "",
+                         "responsibilities": ["Build ML models", "Deploy models", "Optimize performance", "Collaborate on research", "Document solutions"],
+                         "core_qualifications": ["Python", "TensorFlow", "PyTorch", "Data Science", "Statistics"],
+                         "tech_stack": ["Python", "TensorFlow", "PyTorch", "Scikit-learn"],
+                         "benefits": ["Health Insurance", "Learning Budget", "Remote Work"],
+                         "why_join": "Work on cutting-edge AI solutions and grow your ML expertise."
                      },
                  },
                  {
@@ -311,10 +419,19 @@ def create_initial_data():
                      "location": "Chandigarh, Punjab",
                      "status": "Published",
                      "generated_jd": {
-                         "summary": "Security Engineer protecting systems and data.",
-                         "responsibilities": ["Implement security", "Conduct assessments", "Manage compliance"],
-                         "skills": ["Cybersecurity", "Network Security", "Compliance", "Penetration Testing", "Security Tools"],
-                         "level": "Senior"
+                         "title": "Security Engineer",
+                         "overview": "Protect our systems and data from security threats. Implement security best practices and conduct vulnerability assessments.",
+                         "location": "Chandigarh, Punjab",
+                         "employment_type": "Full-time",
+                         "experience_years": "3+",
+                         "salary_range": "₹7,00,000 - ₹11,00,000",
+                         "department": "Security",
+                         "company_overview": "",
+                         "responsibilities": ["Implement security", "Conduct assessments", "Manage compliance", "Audit systems", "Create policies"],
+                         "core_qualifications": ["Cybersecurity", "Network Security", "Compliance", "Penetration Testing", "Security Tools"],
+                         "tech_stack": ["AWS Security", "Vault", "Snort"],
+                         "benefits": ["Health Insurance", "Learning Budget", "Remote Work"],
+                         "why_join": "Protect critical systems and grow your cybersecurity expertise."
                      },
                  },
                  {
@@ -331,10 +448,19 @@ def create_initial_data():
                      "location": "Lucknow, Uttar Pradesh",
                      "status": "Published",
                      "generated_jd": {
-                         "summary": "Technical Writer creating documentation.",
-                         "responsibilities": ["Write documentation", "Create guides", "Document APIs"],
-                         "skills": ["Technical Writing", "Documentation Tools", "API Documentation", "Markdown", "English"],
-                         "level": "Mid"
+                         "title": "Technical Writer",
+                         "overview": "Create clear and comprehensive technical documentation. Work with engineering teams to document APIs, processes, and user guides.",
+                         "location": "Lucknow, Uttar Pradesh",
+                         "employment_type": "Full-time",
+                         "experience_years": "2-3",
+                         "salary_range": "₹3,50,000 - ₹5,50,000",
+                         "department": "Documentation",
+                         "company_overview": "",
+                         "responsibilities": ["Write documentation", "Create guides", "Document APIs", "Create tutorials", "Manage wiki"],
+                         "core_qualifications": ["Technical Writing", "Documentation Tools", "API Documentation", "Markdown", "English"],
+                         "tech_stack": ["Markdown", "Sphinx", "Confluence"],
+                         "benefits": ["Health Insurance", "Flexible Hours", "Learning Opportunities"],
+                         "why_join": "Create impactful documentation and grow your technical writing skills."
                      },
                  },
                  {
@@ -351,10 +477,19 @@ def create_initial_data():
                      "location": "Nagpur, Maharashtra",
                      "status": "closed",
                      "generated_jd": {
-                         "summary": "Database Administrator managing database systems.",
-                         "responsibilities": ["Manage databases", "Optimize performance", "Ensure security"],
-                         "skills": ["SQL", "NoSQL", "Database Management", "Performance Tuning", "Backup Recovery"],
-                         "level": "Mid"
+                         "title": "Database Administrator",
+                         "overview": "Manage and optimize database systems. Ensure data integrity, performance, and security.",
+                         "location": "Nagpur, Maharashtra",
+                         "employment_type": "Full-time",
+                         "experience_years": "2-3",
+                         "salary_range": "₹5,50,000 - ₹8,00,000",
+                         "department": "Infrastructure",
+                         "company_overview": "",
+                         "responsibilities": ["Manage databases", "Optimize performance", "Ensure security", "Backup systems", "Monitor health"],
+                         "core_qualifications": ["SQL", "NoSQL", "Database Management", "Performance Tuning", "Backup Recovery"],
+                         "tech_stack": ["PostgreSQL", "MongoDB", "Redis"],
+                         "benefits": ["Health Insurance", "Flexible Hours", "Learning Budget"],
+                         "why_join": "Manage critical databases and ensure system reliability."
                      },
                  },
                  {
@@ -371,10 +506,19 @@ def create_initial_data():
                      "location": "Bhubaneswar, Odisha",
                      "status": "Published",
                      "generated_jd": {
-                         "summary": "Blockchain Developer creating decentralized applications.",
-                         "responsibilities": ["Develop smart contracts", "Build dApps", "Ensure security"],
-                         "skills": ["Blockchain", "Smart Contracts", "Solidity", "Ethereum", "Cryptography"],
-                         "level": "Senior"
+                         "title": "Blockchain Developer",
+                         "overview": "Develop decentralized applications and smart contracts. Work with blockchain technologies like Ethereum and Hyperledger.",
+                         "location": "Bhubaneswar, Odisha",
+                         "employment_type": "Full-time",
+                         "experience_years": "2+",
+                         "salary_range": "₹9,00,000 - ₹14,00,000",
+                         "department": "Engineering",
+                         "company_overview": "",
+                         "responsibilities": ["Develop smart contracts", "Build dApps", "Ensure security", "Audit contracts", "Optimize gas"],
+                         "core_qualifications": ["Blockchain", "Smart Contracts", "Solidity", "Ethereum", "Cryptography"],
+                         "tech_stack": ["Solidity", "Ethereum", "Web3.js"],
+                         "benefits": ["Health Insurance", "Learning Budget", "Remote Work"],
+                         "why_join": "Build the future of decentralized applications."
                      },
                  },
                  {
@@ -391,10 +535,19 @@ def create_initial_data():
                      "location": "Surat, Gujarat",
                      "status": "Published",
                      "generated_jd": {
-                         "summary": "Game Developer creating gaming experiences.",
-                         "responsibilities": ["Develop games", "Create assets", "Optimize performance"],
-                         "skills": ["Unity", "Unreal Engine", "C#", "3D Modeling", "Game Design"],
-                         "level": "Mid"
+                         "title": "Game Developer",
+                         "overview": "Create engaging gaming experiences. Work with game engines like Unity and Unreal Engine.",
+                         "location": "Surat, Gujarat",
+                         "employment_type": "Full-time",
+                         "experience_years": "2-3",
+                         "salary_range": "₹4,50,000 - ₹7,00,000",
+                         "department": "Engineering",
+                         "company_overview": "",
+                         "responsibilities": ["Develop games", "Create assets", "Optimize performance", "Fix bugs", "Collaborate with designers"],
+                         "core_qualifications": ["Unity", "Unreal Engine", "C#", "3D Modeling", "Game Design"],
+                         "tech_stack": ["Unity", "Unreal Engine", "C#"],
+                         "benefits": ["Health Insurance", "Learning Budget", "Remote Work"],
+                         "why_join": "Create gaming experiences enjoyed by millions worldwide."
                      },
                  },
                  {
@@ -411,10 +564,19 @@ def create_initial_data():
                      "location": "Patna, Bihar",
                      "status": "closed",
                      "generated_jd": {
-                         "summary": "System Administrator managing IT infrastructure.",
-                         "responsibilities": ["Manage servers", "Support users", "Ensure security"],
-                         "skills": ["Linux", "Windows Server", "Networking", "IT Security", "System Management"],
-                         "level": "Mid"
+                         "title": "System Administrator",
+                         "overview": "Maintain and support IT infrastructure. Manage servers, networks, and systems administration tasks.",
+                         "location": "Patna, Bihar",
+                         "employment_type": "Full-time",
+                         "experience_years": "2-3",
+                         "salary_range": "₹4,00,000 - ₹6,50,000",
+                         "department": "Infrastructure",
+                         "company_overview": "",
+                         "responsibilities": ["Manage servers", "Support users", "Ensure security", "Monitor systems", "Deploy updates"],
+                         "core_qualifications": ["Linux", "Windows Server", "Networking", "IT Security", "System Management"],
+                         "tech_stack": ["Linux", "Windows Server", "Ansible"],
+                         "benefits": ["Health Insurance", "Flexible Hours", "Learning Budget"],
+                         "why_join": "Manage critical infrastructure and grow your system administration expertise."
                      },
                  },
                  {
@@ -431,10 +593,19 @@ def create_initial_data():
                      "location": "Ranchi, Jharkhand",
                      "status": "Published",
                      "generated_jd": {
-                         "summary": "AI Research Scientist conducting AI research.",
-                         "responsibilities": ["Conduct research", "Publish papers", "Develop solutions"],
-                         "skills": ["AI", "Machine Learning", "Deep Learning", "Research", "Python"],
-                         "level": "Senior"
+                         "title": "AI Research Scientist",
+                         "overview": "Conduct research in artificial intelligence and machine learning. Develop cutting-edge AI solutions.",
+                         "location": "Ranchi, Jharkhand",
+                         "employment_type": "Full-time",
+                         "experience_years": "5+",
+                         "salary_range": "₹15,00,000 - ₹25,00,000",
+                         "department": "Research",
+                         "company_overview": "",
+                         "responsibilities": ["Conduct research", "Publish papers", "Develop solutions", "Lead research initiatives", "Mentor junior researchers"],
+                         "core_qualifications": ["AI", "Machine Learning", "Deep Learning", "Research", "Python"],
+                         "tech_stack": ["Python", "TensorFlow", "PyTorch", "Research Tools"],
+                         "benefits": ["Health Insurance", "Learning Budget", "Remote Work"],
+                         "why_join": "Advance the frontier of artificial intelligence and shape the future of AI."
                      },
                  },
                  {
@@ -451,13 +622,22 @@ def create_initial_data():
                      "location": "Raipur, Chhattisgarh",
                      "status": "Published",
                      "generated_jd": {
-                         "summary": "Embedded Systems Engineer designing embedded systems.",
-                         "responsibilities": ["Design systems", "Develop firmware", "Optimize performance"],
-                         "skills": ["C", "C++", "Microcontrollers", "IoT", "Real-time Systems"],
-                         "level": "Senior"
+                         "title": "Embedded Systems Engineer",
+                         "overview": "Design and develop embedded systems. Work with microcontrollers, IoT devices, and real-time systems.",
+                         "location": "Raipur, Chhattisgarh",
+                         "employment_type": "Full-time",
+                         "experience_years": "3+",
+                         "salary_range": "₹6,00,000 - ₹9,00,000",
+                         "department": "Engineering",
+                         "company_overview": "",
+                         "responsibilities": ["Design systems", "Develop firmware", "Optimize performance", "Debug embedded code", "Test hardware"],
+                         "core_qualifications": ["C", "C++", "Microcontrollers", "IoT", "Real-time Systems"],
+                         "tech_stack": ["C", "C++", "ARM", "RTOS"],
+                         "benefits": ["Health Insurance", "Learning Budget", "Remote Work"],
+                         "why_join": "Build innovative embedded solutions powering IoT devices and real-time systems."
                      },
                  }
-             ]
+                 ]
 
             for j in seed_jobs:
                 job = JobPost(
