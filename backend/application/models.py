@@ -328,7 +328,7 @@ class InterviewSchedule(db.Model):
     created_at = db.Column(db.DateTime, default=db.func.current_timestamp())
     updated_at = db.Column(db.DateTime, default=db.func.current_timestamp(), onupdate=db.func.current_timestamp())
     job_post = db.relationship("JobPost")
-    application = db.relationship("Application")
+    application = db.relationship("Application" , backref="interview_schedules")
 
 
 class Profile(db.Model):

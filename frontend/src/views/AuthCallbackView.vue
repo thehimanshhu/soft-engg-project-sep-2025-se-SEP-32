@@ -67,6 +67,11 @@ export default {
       // Update auth store with Google OAuth data
       authStore.setGoogleAuthData(authData.user, authData.token);
 
+      // Fetch user's profile data
+      if (authData.user.id) {
+        await authStore.fetchProfile(authData.user.id);
+      }
+
       const role = authData.user.roles?.[0];
       const isNewUser = authData.is_new_user;
       const authType = authData.auth_type;
