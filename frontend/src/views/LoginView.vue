@@ -213,6 +213,10 @@ export default {
 
       try {
         await authStore.loginWithCredentials(this.email, this.password);
+        // Fetch user's profile data after login
+        if (authStore.user.id) {
+          await authStore.fetchProfile(authStore.user.id);
+        }
         this._handleLoginSuccess(authStore);
       } catch (error) {
         toast.error(error.message || 'Login failed. Please try again.');
