@@ -5,7 +5,7 @@ from werkzeug.utils import secure_filename
 import os
 import uuid
 from datetime import datetime, timedelta
-from .models import db, Application, JobPost, ResumeParsingData, User, Role, AiScreeningTest, CandidateTestResult , InterviewSchedule
+from .models import db, Application, JobPost, ResumeParsingData, User, Role, AiScreeningTest, CandidateTestResult
 from application.config import LocalDevelopmentConfig
 from .services.resume_parser import ResumeParserService
 from .services.jd_generator import JDGeneratorService
@@ -1088,7 +1088,7 @@ def get_candidates_for_job(job_post_id):
 
     return jsonify(candidates_list), 200
 
-
+from models import InterviewSchedule
 @app.route("/interviews/<job_id>", methods=["GET"])
 @auth_required("token")
 def get_interviews_for_job(job_id):
