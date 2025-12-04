@@ -5,7 +5,7 @@ from werkzeug.utils import secure_filename
 import os
 import uuid
 from datetime import datetime, timedelta
-from .models import db, Application, JobPost, ResumeParsingData, User, Role, AiScreeningTest, CandidateTestResult
+from .models import db, Application, JobPost, ResumeParsingData, User, Role, AiScreeningTest, CandidateTestResult , InterviewSchedule
 from application.config import LocalDevelopmentConfig
 from .services.resume_parser import ResumeParserService
 from .services.jd_generator import JDGeneratorService
@@ -1087,3 +1087,76 @@ def get_candidates_for_job(job_post_id):
         })
 
     return jsonify(candidates_list), 200
+
+
+@app.route("/interviews/<job_id>", methods=["GET"])
+@auth_required("token")
+def get_interviews_for_job(job_id):
+    """Get interviews for a specific job post scheduled by the HR manager using HR agent."""
+    try:
+        job_uuid = uuid.UUID(job_id)
+    except:
+        return jsonify({"error": "Invalid job_id"}), 400
+    job = JobPost.query.filter_by(id=job_uuid, hr_manager_id=current_user.id).first()
+    if not job:
+        return jsonify({"error": "Job not found or unauthorized"}), 404
+    interviews = InterviewSchedule.query.filter_by(job_post_id=job_uuid)\
+        .order_by(InterviewSchedule.start_time.desc())\
+        .all()
+    print(interviews)
+    result = []
+    for interview in interviews:
+
+        applicant = interview.application.applicant 
+
+        result.append({
+            "interview_id": str(interview.id),
+            "application_id": str(interview.application_id),
+            "applicant_name": applicant.name if applicant else None,
+            "applicant_email": applicant.email if applicant else None,
+            "google_event_title": interview.google_event_title,
+            "google_event_description": interview.google_event_description,
+            "start_time": interview.start_time.isoformat(),
+            "end_time": interview.end_time.isoformat(),
+            "status": interview.status,
+            "meet_link": interview.meet_link,
+            "duration_minutes": interview.duration_minutes
+        })
+
+    return jsonify(result), 200
+
+
+
+@app.route("/applicant/applications", methods=["GET"])
+@auth_required("token")
+def get_applicant_applications():
+    """Get all applications for the logged-in applicant."""
+    try:
+        applicant_id = current_user.id  
+
+        applications = (
+            Application.query
+            .filter_by(applicant_id=applicant_id)
+            .order_by(Application.application_date.desc())
+            .all()
+        )
+
+        results = []
+        for application in applications:
+            job = application.job_post
+
+            results.append({
+                "application_id": str(application.id),
+                "job_id": str(job.id) if job else None,
+                "job_title": job.title if job else None,
+                "status": application.status,
+                "applied_on": application.application_date.isoformat(),
+            })
+
+        return jsonify({
+            "count": len(results),
+            "applications": results
+        }), 200
+
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
