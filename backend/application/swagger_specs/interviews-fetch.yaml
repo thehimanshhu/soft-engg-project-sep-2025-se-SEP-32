@@ -1,0 +1,76 @@
+swagger: "2.0"
+info:
+  title: Fetch Interviews for Job
+  description: Retrieve interview schedules by HR for a job post using HR Agent.
+  version: "1.0"
+
+securityDefinitions:
+  tokenAuth:
+    type: apiKey
+    in: header
+    name: Authentication-Token
+
+paths:
+  /interviews/{job_id}:
+    get:
+      tags:
+        - HR Chat Agent
+      summary: Get interview schedules for a specific job
+      produces:
+        - application/json
+      security:
+        - tokenAuth: []
+      parameters:
+        - name: job_id
+          in: path
+          required: true
+          type: string
+          description: UUID of the job post
+      responses:
+        200:
+          description: Successful response with interview list
+          schema:
+            type: array
+            items:
+              type: object
+              properties:
+                interview_id:
+                  type: string
+                application_id:
+                  type: string
+                applicant_name:
+                  type: string
+                applicant_email:
+                  type: string
+                google_event_title:
+                  type: string
+                google_event_description:
+                  type: string
+                start_time:
+                  type: string
+                end_time:
+                  type: string
+                status:
+                  type: string
+                meet_link:
+                  type: string
+                duration_minutes:
+                  type: integer
+          examples:
+            application/json:
+              - interview_id: "5f44cee9-8841-41f3-93b2-d8c8b81021f1"
+                application_id: "4dc3e184-3da2-41dd-8935-7a1ccdb937b4"
+                applicant_name: "John Doe"
+                applicant_email: "john@mail.com"
+                google_event_title: "Interview Round 1"
+                google_event_description: "Technical discussion"
+                start_time: "2025-12-02T10:00:00"
+                end_time: "2025-12-02T11:00:00"
+                status: "Scheduled"
+                meet_link: "https://meet.google.com/abc-def"
+                duration_minutes: 60
+
+        400:
+          description: Invalid job_id
+        404:
+          description: Job not found or unauthorized
