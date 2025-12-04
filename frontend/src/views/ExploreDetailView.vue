@@ -4,8 +4,6 @@
     :class="{ 'pt-12': !authStore.isLoggedIn }"
   >
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-12">
-
-
       <!-- Error State -->
       <div v-if="error" class="flex items-center justify-center h-96">
         <div class="text-center">
@@ -157,7 +155,6 @@
 </template>
 
 <script>
-import { toast } from 'vue-sonner';
 import { useApplicationStore } from '../stores/applicationStore';
 import { useAuthStore } from '../stores/authStore';
 import { useConfirmationModalStore } from '../stores/confirmationModalStore';
@@ -294,77 +291,50 @@ export default {
         console.error('Error fetching job details:', error);
         console.error('Error response:', error.response?.data);
         this.error = error.response?.data?.error || 'Failed to load job details';
-        toast.error(this.error);
       } finally {
         loadingStore.stopLoading();
       }
     },
     async startInterview(job) {
-      const authStore = useAuthStore();
-      if (job.status === 'closed') return;
-      if (!authStore.isLoggedIn) return this.$router.push('/login');
-      if (!authStore.hasProfile)
-        return this.$router.push({
-          path: '/profile-setup',
-          query: { redirect: this.$route.fullPath },
-        });
+       const authStore = useAuthStore();
+       if (job.status === 'closed') return;
+       if (!authStore.isLoggedIn) return this.$router.push('/login');
+       if (!authStore.hasProfile)
+         return this.$router.push({
+           path: '/profile-setup',
+           query: { redirect: this.$route.fullPath },
+         });
 
-      const appStore = useApplicationStore();
-      if (appStore.isApplied(job.id)) {
-          this.$router.push(`/jobs/${job.id}`);
-          return;
-      }
+       const appStore = useApplicationStore();
+       if (appStore.isApplied(job.id)) {
+           this.$router.push('/home');
+           return;
+       }
 
-      this.isApplying = true;
-      const loadingStore = useLoadingStore();
-      loadingStore.startLoading();
+       this.isApplying = true;
 
-      try {
-        // 1. Get resume from IndexedDB
-        const resumeFile = await indexedDbService.getResume();
-        if (!resumeFile) {
-            toast.error('Resume not found. Please upload your resume in Profile Setup.');
-            // Optionally redirect to profile setup or show a modal
-             this.$router.push({
-                path: '/profile-setup',
-                query: { redirect: this.$route.fullPath },
-            });
-            return;
-        }
+       try {
+         // Analyze resume and create application
+         const analyzeResponse = await apiClient.post('/api/resumes/analyze', {
+             user_id: authStore.user.id,
+             job_id: job.id
+         });
 
-        // 2. Create Application
-        const createResponse = await apiClient.post('/api/applications', {
-            job_id: job.id,
-            applicant_id: authStore.user.id,
-            status: 'Applied'
-        });
-        const applicationId = createResponse.data.application_id;
+         const applicationId = analyzeResponse.data.application_id;
+         const aiOutput = analyzeResponse.data.ai_output_structured;
+         
+         // Add application and immediately redirect to home
+         appStore.addApplication(job);
+         this.$router.push('/home');
 
-        // 3. Upload Resume
-        const formData = new FormData();
-        formData.append('file', resumeFile);
-        await apiClient.post(`/api/applications/${applicationId}/resume`, formData, {
-            headers: { 'Content-Type': 'multipart/form-data' }
-        });
-
-        // 4. Analyze Resume
-        toast.info('Analyzing your resume...');
-        await apiClient.post(`/api/resumes/${applicationId}/analyze`);
-
-        // 5. Update store and redirect
-        appStore.addApplication(job); // You might want to fetch the full application object or update store logic
-        toast.success('Application submitted successfully!');
-        this.$router.push(`/jobs/${job.id}`);
-
-      } catch (error) {
-        console.error('Application failed:', error);
-        toast.error(error.response?.data?.error || 'Failed to apply for job');
-      } finally {
-        this.isApplying = false;
-        loadingStore.stopLoading();
-      }
-    },
-    goBack() {
+       } catch (error) {
+         console.error('Application failed:', error);
+         this.error = error.response?.data?.error || 'Failed to apply for job';
+       } finally {
+         this.isApplying = false;
+       }
+     },
+     goBack() {
       const backRoute = this.$route.path.startsWith('/explore')
         ? '/explore'
         : '/jobs';

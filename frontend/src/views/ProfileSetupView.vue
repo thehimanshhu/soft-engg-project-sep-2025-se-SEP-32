@@ -117,12 +117,12 @@
                             </label>
                             <input v-model="formData.institution" type="text" class="input" />
                         </div>
-                        <div>
+                        <!-- <div>
                             <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                                 Years of Experience
                             </label>
                             <input v-model="formData.yearsOfExperience" type="text" class="input" />
-                        </div>
+                        </div> -->
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
@@ -432,96 +432,6 @@ export default {
         async setFile(file) {
             const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10 MB
 
-<<<<<<< HEAD
-      toast.promise(promise, {
-        loading: 'Extracting profile from resume...',
-        success: 'Profile extracted successfully!',
-        error: (err) => err.message || 'Failed to extract profile from resume',
-      });
-    },
-    goToStep(step) {
-      if (step === 2 && !this.profile.name) {
-        toast.error('Please extract your profile first.');
-        return;
-      }
-      this.currentStep = step;
-    },
-    async submitProfile() {
-     this.saving = true;
-     let resumeUploadSuccess = false;
-
-     try {
-       const authStore = useAuthStore();
-       const user = authStore.user;
-
-       if (!user || !user.id) {
-         throw new Error('User not authenticated');
-       }
-
-       // Upload resume file to backend if available
-       if (this.uploadedFile) {
-         try {
-            // Save to IndexedDB for future use
-            await indexedDbService.saveResume(this.uploadedFile);
-
-           const formData = new FormData();
-           formData.append('file', this.uploadedFile);
-
-           // Fetch an existing job to use as job_id
-           const jobsResponse = await apiClient.get('/api/job-descriptions');
-           const jobs = jobsResponse.data.job_descriptions || [];
-
-           if (jobs.length === 0) {
-             console.warn('No jobs available for resume upload');
-           } else {
-             const job_id = jobs[0].id;
-
-             // Create application first (with applicant_id = current user and a valid job_id)
-             const appResponse = await apiClient.post('/api/applications', {
-               job_id: job_id,
-               applicant_id: user.id,
-             });
-
-             const application_id = appResponse.data.application_id;
-
-             // Upload resume to backend - this saves to Supabase bucket and database
-             await apiClient.post(
-               `/api/applications/${application_id}/resume`,
-               formData,
-               {
-                 headers: { 'Content-Type': 'multipart/form-data' },
-               }
-             );
-
-             resumeUploadSuccess = true;
-           }
-         } catch (resumeError) {
-           console.error('Resume upload error:', resumeError);
-           toast.warning(
-             'Profile saved but resume upload failed. Try uploading resume from applications page.'
-           );
-         }
-       }
-
-       // Save profile to auth store
-       authStore.setProfile(this.profile);
-       this.saving = false;
-
-       if (resumeUploadSuccess) {
-         toast.success('Profile and resume saved successfully!');
-       } else {
-         toast.success('Profile saved successfully!');
-       }
-
-       const redirectPath = this.$route.query.redirect || '/explore';
-       this.$router.push(redirectPath);
-     } catch (error) {
-       this.saving = false;
-       toast.error(
-         error.message || 'Failed to save profile'
-       );
-     }
-=======
             if (file.type !== 'application/pdf') {
                 toast.error('Please upload a PDF file.');
                 return;
@@ -705,7 +615,6 @@ export default {
                 toast.error(error.response?.data?.error || 'Failed to save profile');
             }
         },
->>>>>>> feature/services-final
     },
 };
 </script>

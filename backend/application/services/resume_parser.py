@@ -40,10 +40,6 @@ class ResumeParserService:
                     max_output_tokens=8192,
                 )
         except Exception as e:
-            print(f"[ERROR] Failed to initialize Gemini: {e}")
-            import traceback
-
-            print(f"[ERROR] Traceback:\n{traceback.format_exc()}")
             raise
 
     def _profile_to_resume_text(self, profile_data: Dict[str, Any]) -> str:
@@ -406,9 +402,6 @@ Do not include prose outside of the JSON object."""
             scores["overall_fit_score"] = scores["total_calculated_score"]
         
         except Exception as e:
-            print(f"[ERROR] Error calculating match scores: {e}")
-            import traceback
-            print(f"[ERROR] Traceback:\n{traceback.format_exc()}")
             # Return scores with None values if calculation fails
             pass
         
@@ -419,7 +412,16 @@ Do not include prose outside of the JSON object."""
         if not experience_list:
             return None, None, None
         
-        latest_exp = experience_list[0]
+        # Find the first valid dictionary in the experience list
+        latest_exp = None
+        for exp in experience_list:
+            if isinstance(exp, dict):
+                latest_exp = exp
+                break
+        
+        if not latest_exp:
+            return None, None, None
+        
         latest_role = latest_exp.get("title")
         latest_company = latest_exp.get("organization")
         
@@ -428,6 +430,10 @@ Do not include prose outside of the JSON object."""
             now = datetime.now()
             
             for exp in experience_list:
+                # Skip non-dictionary entries
+                if not isinstance(exp, dict):
+                    continue
+                
                 start_date = exp.get("start_date", "")
                 end_date = exp.get("end_date", "Present")
                 
@@ -670,27 +676,32 @@ Do not include prose outside of the JSON object."""
         )
 
         # 6. Persist Results to Database
+        try:
+            # Update or create ResumeParsingData
+            parsing_row: Optional[ResumeParsingData] = ResumeParsingData.query.filter_by(application_id=application.id).first()
+            if parsing_row is None:
+                parsing_row = ResumeParsingData(
+                    application_id=application.id,
+                    ai_output_structured=structured_output,
+                )
+                db.session.add(parsing_row)
+            else:
+                parsing_row.ai_output_structured = structured_output
 
-        # Update or create ResumeParsingData
-        parsing_row: Optional[ResumeParsingData] = ResumeParsingData.query.filter_by(application_id=application.id).first()
-        if parsing_row is None:
-            parsing_row = ResumeParsingData(
-                application_id=application.id,
-                ai_output_structured=structured_output,
-            )
-            db.session.add(parsing_row)
-        else:
-            parsing_row.ai_output_structured = structured_output
+            # Update Application.ai_score with the "overall_score"
+            overall_score = match_scores.get("overall_fit_score")
+            if overall_score is not None:
+                # Store the calculated overall fit score (0-100)
+                application.ai_score = float(overall_score)
+            
+            db.session.commit()
 
-        # Update Application.ai_score with the "overall_score"
-        overall_score = match_scores.get("overall_fit_score")
-        if overall_score is not None:
-            # Store the calculated overall fit score (0-100)
-            application.ai_score = float(overall_score) 
-        
-        db.session.commit()
+        except Exception as db_error:
+            db.session.rollback()
+            raise
 
         # 7. Return Response
+        
         return {
             "success": True,
             "application_id": str(application.id),
