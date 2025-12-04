@@ -1,0 +1,64 @@
+swagger: "2.0"
+info:
+  title: Fetch Applicant Applications
+  description: Get all job applications for an applicant.
+  version: "1.0"
+
+securityDefinitions:
+  tokenAuth:
+    type: apiKey
+    in: header
+    name: Authentication-Token
+
+paths:
+  /applicant/applications:
+    get:
+      tags:
+        - Applicant Portal
+      summary: Get logged-in applicant's applications
+      produces:
+        - application/json
+      security:
+        - tokenAuth: []
+      responses:
+        200:
+          description: Successful response
+          schema:
+            type: object
+            properties:
+              count:
+                type: integer
+              applications:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    application_id:
+                      type: string
+                    job_id:
+                      type: string
+                    job_title:
+                      type: string
+                    status:
+                      type: string
+                    applied_on:
+                      type: string
+          examples:
+            application/json:
+              count: 2
+              applications:
+                - application_id: "9ab73e26-d2a4-489d-a1f2-81a842c89cd8"
+                  job_id: "65e5babc-1204-44f7-9bfe-590019aab971"
+                  job_title: "Backend Developer"
+                  status: "Screening"
+                  applied_on: "2025-09-15T10:12:42"
+                - application_id: "ec97b3f7-3628-4c12-bf34-cb4ae423de92"
+                  job_id: "4504ff72-28a1-4c99-88e9-e46ccb54f80c"
+                  job_title: "Data Engineer"
+                  status: "Shortlisted"
+                  applied_on: "2025-10-03T14:02:18"
+
+        401:
+          description: Unauthorized access
+        500:
+          description: Server error
