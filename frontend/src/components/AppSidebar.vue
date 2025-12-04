@@ -18,36 +18,34 @@
         class="h-[64px] px-2 flex items-center justify-between relative group/header"
         @click.stop
       >
+        <div v-if="!collapsed" class="absolute bottom-0 left-3 right-3 border-b border-dashed border-neutral-200 dark:border-neutral-800"></div>
         <router-link
-          to="/"
-          class="flex items-center gap-3 pl-3"
-          @click.prevent="toggleCollapse"
+           to="/"
+           class="flex items-center gap-3 pl-3"
+           @click.prevent="toggleCollapse"
+         >
+           <img src="/favicon.svg" alt="GenHire" class="w-6 h-6 shrink-0" />
+           <transition name="fade">
+             <span
+               v-if="!collapsed"
+               class="text-xl font-display font-semibold leading-tight tracking-ultra-tight overflow-visible relative -top-[3px] text-transparent bg-clip-text bg-gradient-to-b from-zinc-900 via-zinc-800 to-zinc-500"
+             >
+               <span>gen</span><span>hire</span>
+             </span>
+           </transition>
+         </router-link>
+        <button
+          v-if="!collapsed"
+          @click.stop="toggleCollapse"
+          :class="[
+            'p-2 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-md transition-all duration-200 flex items-center justify-center',
+            'cursor-w-resize',
+          ]"
         >
-          <img src="/favicon.svg" alt="GenHire" class="w-6 h-6 shrink-0" />
-          <!-- <transition name="fade">
-            <span
-              v-if="!collapsed"
-              class="hidden sm:inline text-2xl font-semibold text-black/90 font-brand leading-none tracking-ultra-tight overflow-visible relative -top-[3px]"
-            >
-              <span class="font-semibold">gen</span
-              ><span class="font-normal text-black/60">hire</span>
-            </span>
-          </transition> -->
-        </router-link>
-        <transition name="fade">
-          <button
-            v-if="!collapsed"
-            @click.stop="toggleCollapse"
-            :class="[
-              'group p-2 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-md transition-all duration-200',
-              collapsed ? 'cursor-e-resize' : 'cursor-w-resize',
-            ]"
-          >
-            <IconLayoutSidebar
-              class="w-5 h-5 text-neutral-400 dark:text-neutral-400"
-            />
-          </button>
-        </transition>
+          <IconLayoutSidebar
+            class="w-5 h-5 text-neutral-400 dark:text-neutral-400"
+          />
+        </button>
       </div>
       <nav class="flex-1 overflow-y-auto pt-2 px-2">
         <ul :class="['flex flex-col gap-1.5']" @click.stop>
@@ -78,7 +76,8 @@
       </nav>
 
       <!-- Controls Section -->
-      <div class="py-2 px-2 mb-1">
+      <div class="py-2 px-2 mb-1 relative">
+        <div v-if="!collapsed" class="absolute top-0 left-3 right-3 border-t border-dashed border-neutral-200 dark:border-neutral-800"></div>
         <ul class="flex flex-col gap-1.5" @click.stop>
           <!-- Notifications -->
           <!-- <NotificationBell :collapsed="collapsed" /> -->
@@ -106,32 +105,29 @@
         </ul>
       </div>
 
-      <div class="px-2 pb-2 pointer-events-auto" @click.stop>
-        <Menu as="div" class="relative pointer-events-auto" portal>
-          <MenuButton :class="menuButtonClasses">
-            <div
-              class="bg-gray-300 text-gray-700 w-8 h-8 rounded-full flex items-center justify-center text-xs font-display shrink-0"
-            >
-              {{ authStore.userInitials.charAt(0) }}
-            </div>
-            <div
-              class="flex-1 flex flex-col text-left transition-all duration-200 overflow-hidden relative"
-              :class="
-                collapsed ? 'opacity-0 max-w-0' : 'opacity-100 max-w-[180px]'
-              "
-            >
-              <span class="text-sm font-medium font-display truncate">
-                {{ authStore.user?.name || 'User' }}
-              </span>
-              <span class="text-xs text-neutral-500">
-                {{ authStore.currentRole }}
-              </span>
-              <IconDots
-                class="w-4 h-4 text-neutral-500 absolute right-2 top-1/2 transform -translate-y-1/2"
-                stroke-width="1.5"
-              />
-            </div>
-          </MenuButton>
+      <div class="px-2 pb-2 pt-2 pointer-events-auto relative" @click.stop>
+        <div v-if="!collapsed" class="absolute top-0 left-3 right-3 border-t border-dashed border-neutral-200 dark:border-neutral-800"></div>
+         <Menu as="div" class="relative pointer-events-auto" portal>
+          <MenuButton :class="['flex items-center w-full p-2 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-lg transition-colors gap-3 justify-start']">
+             <div
+               class="bg-gray-300 text-gray-700 w-8 h-8 rounded-full flex items-center justify-center text-xs font-display shrink-0"
+             >
+               {{ authStore.userInitials.charAt(0) }}
+             </div>
+             <div
+               class="flex-1 flex flex-col text-left transition-all duration-200 overflow-hidden relative"
+               :class="
+                 collapsed ? 'opacity-0 max-w-0' : 'opacity-100 max-w-[120px]'
+               "
+             >
+               <span class="text-sm font-medium font-display truncate">
+                 {{ authStore.user?.name || 'User' }}
+               </span>
+               <span class="text-xs text-neutral-500">
+                 {{ authStore.currentRole?.toUpperCase() || 'USER' }}
+               </span>
+             </div>
+           </MenuButton>
 
           <transition
             enter-active-class="transition duration-100 ease-out"
@@ -141,8 +137,18 @@
             leave-from-class="scale-100 opacity-100"
             leave-to-class="scale-95 opacity-0"
           >
-            <MenuItems :class="menuItemsClasses">
-              <MenuItem v-slot="{ active }">
+            <MenuItems :class="[...menuItemsClasses, 'shadow-2xl']" style="box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25)">
+              <!-- User Details Section -->
+              <div class="px-3 py-2 border-b border-neutral-200 dark:border-neutral-700">
+                <div class="text-sm font-display font-medium text-neutral-900 dark:text-white">
+                  {{ authStore.user?.name || 'User' }}
+                </div>
+                <div class="text-xs text-neutral-500 dark:text-neutral-400">
+                  {{ authStore.user?.email || 'user@example.com' }}
+                </div>
+              </div>
+
+              <MenuItem v-if="!authStore.isHR" v-slot="{ active }">
                 <router-link
                   to="/profile"
                   :class="getMenuItemClasses(active, false)"
@@ -170,23 +176,27 @@
   <!-- Mobile Navigation Sheet (using reka-ui Dialog) -->
   <DialogRoot :open="sidebarOpen" @update:open="$emit('update:sidebar-open', $event)">
     <DialogPortal>
-      <DialogOverlay class="fixed inset-0 z-30 bg-black/60 md:hidden" />
+      <DialogOverlay class="fixed inset-0 z-30 bg-black/60 backdrop-blur-sm md:hidden" />
       <DialogContent
-        class="fixed inset-y-0 left-0 z-40 w-64 bg-white dark:bg-neutral-900 border-r border-neutral-200 dark:border-neutral-800 p-0 shadow-2xl"
+        class="fixed inset-y-0 left-0 z-40 w-64 bg-white dark:bg-neutral-900 border-r border-neutral-200 dark:border-neutral-800 p-0 shadow-2xl animate-slide-in-left"
         @click.stop
       >
         <div class="flex flex-col h-full justify-between">
           <!-- Header with Close Button -->
-          <div class="h-[64px] px-2 flex items-center justify-between border-b border-neutral-200 dark:border-neutral-800">
+          <div class="h-[64px] px-2 flex items-center justify-between relative">
+            <div class="absolute bottom-0 left-3 right-3 border-b border-dashed border-neutral-200 dark:border-neutral-800"></div>
             <router-link
               to="/"
               class="flex items-center gap-3 pl-3"
               @click="$emit('update:sidebar-open', false)"
             >
               <img src="/favicon.svg" alt="GenHire" class="w-6 h-6 shrink-0" />
+              <span class="text-xl font-display font-semibold leading-tight tracking-ultra-tight overflow-visible relative -top-[3px] text-transparent bg-clip-text bg-gradient-to-b from-zinc-900 via-zinc-800 to-zinc-500">
+                <span>gen</span><span>hire</span>
+              </span>
             </router-link>
             <DialogClose asChild>
-              <button class="p-2 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-md transition-colors">
+              <button class="p-2 bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700 rounded-full transition-colors">
                 <IconX class="w-5 h-5 text-neutral-800 dark:text-neutral-200" />
               </button>
             </DialogClose>
@@ -213,7 +223,8 @@
           </nav>
 
           <!-- Support Section -->
-          <div class="py-2 px-2 border-t border-neutral-200 dark:border-neutral-800">
+          <div class="py-2 px-2 relative">
+            <div class="absolute top-0 left-3 right-3 border-t border-dashed border-neutral-200 dark:border-neutral-800"></div>
             <ul class="flex flex-col gap-1.5">
               <li>
                 <router-link
@@ -229,9 +240,10 @@
           </div>
 
           <!-- User Menu -->
-          <div class="px-2 pb-2 border-t border-neutral-200 dark:border-neutral-800" @click.stop>
+          <div class="px-2 pb-2 pt-2 relative" @click.stop>
+            <div class="absolute top-0 left-3 right-3 border-t border-dashed border-neutral-200 dark:border-neutral-800"></div>
             <Menu as="div" class="relative">
-              <MenuButton :class="menuButtonClasses">
+              <MenuButton :class="['flex items-center w-full p-2 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-lg transition-colors gap-3 justify-start']">
                 <div class="bg-gray-300 text-gray-700 w-8 h-8 rounded-full flex items-center justify-center text-xs font-display shrink-0">
                   {{ authStore.userInitials.charAt(0) }}
                 </div>
@@ -240,7 +252,7 @@
                     {{ authStore.user?.name || 'User' }}
                   </span>
                   <span class="text-xs text-neutral-500">
-                    {{ authStore.currentRole }}
+                    {{ authStore.currentRole?.toUpperCase() || 'USER' }}
                   </span>
                 </div>
               </MenuButton>
@@ -253,8 +265,18 @@
                 leave-from-class="scale-100 opacity-100"
                 leave-to-class="scale-95 opacity-0"
               >
-                <MenuItems class="absolute z-[9999] bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 rounded-2xl shadow-lg p-2 w-[180px] space-y-1 bottom-full mb-2 left-0">
-                  <MenuItem v-slot="{ active }">
+                <MenuItems class="absolute z-[9999] bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 rounded-2xl shadow-2xl p-2 w-[180px] space-y-1 bottom-full mb-2 left-0" style="box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25)">
+                  <!-- User Details Section -->
+                  <div class="px-3 py-2 border-b border-neutral-200 dark:border-neutral-700">
+                    <div class="text-sm font-display font-medium text-neutral-900 dark:text-white">
+                      {{ authStore.user?.name || 'User' }}
+                    </div>
+                    <div class="text-xs text-neutral-500 dark:text-neutral-400">
+                      {{ authStore.user?.email || 'user@example.com' }}
+                    </div>
+                  </div>
+
+                  <MenuItem v-if="!authStore.isHR" v-slot="{ active }">
                     <router-link
                       to="/profile"
                       :class="getMenuItemClasses(active, false)"
@@ -497,3 +519,20 @@ export default {
   },
 };
 </script>
+
+<style scoped>
+@keyframes slide-in-left {
+  from {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.animate-slide-in-left {
+  animation: slide-in-left 0.35s cubic-bezier(0.32, 0.72, 0.3, 1);
+}
+</style>
