@@ -1,30 +1,60 @@
 import { defineStore } from 'pinia';
 import { useApplicationStore } from './applicationStore';
 import authService from '@/services/authService';
+import apiClient from '@/services/api';
+
+// Factory functions for default states
+const createDefaultUser = () => ({
+  id: null,
+  name: '',
+  email: '',
+  roles: [],
+});
+
+const createDefaultProfile = () => ({
+  personal_info: null,
+  education: null,
+  skills: null,
+  professional_experience: null,
+  projects: null,
+  achievements: null,
+  professional_summary: null,
+  resume_storage_path: null,
+});
 
 export const useAuthStore = defineStore('authStore', {
   state: () => ({
     isLoggedIn: JSON.parse(localStorage.getItem('auth_isLoggedIn')) || false,
+    user: JSON.parse(localStorage.getItem('auth_user')) || createDefaultUser(),
     hasProfile: JSON.parse(localStorage.getItem('auth_hasProfile')) || false,
-    user: JSON.parse(localStorage.getItem('auth_user')) || {
-      id: null,
-      name: '',
-      email: '',
-      phone: '',
-      experience: 0,
-      skills: '',
-      summary: '',
-      roles: [],
+    profile: JSON.parse(localStorage.getItem('auth_profile')) || createDefaultProfile(),
+
+    profileMetadata: {
+      saved: JSON.parse(localStorage.getItem('auth_hasProfile')) || false,
+      lastSyncedAt: localStorage.getItem('auth_profileSyncedAt') || null,
     },
+
+    extractedDataCache: (() => {
+      const cached = localStorage.getItem('auth_extractedDataCache');
+      if (cached) {
+        try {
+          return JSON.parse(cached);
+        } catch (e) {
+          return { formData: null, structuredData: null };
+        }
+      }
+      return { formData: null, structuredData: null };
+    })(),
+
     loading: false,
     error: null,
-    profileCache: JSON.parse(localStorage.getItem('auth_profileCache')) || {},
   }),
+
   getters: {
     userInitials: (state) => {
       if (state.user.name) {
-        return state.user.name
-          .split(' ')
+        return state.user
+          .name.split(' ')
           .map((n) => n[0])
           .join('')
           .toUpperCase();
@@ -36,7 +66,32 @@ export const useAuthStore = defineStore('authStore', {
     isHR: (state) => (state.user.roles?.[0]?.toLowerCase() || 'applicant') === 'hr',
     isApplicant: (state) => (state.user.roles?.[0]?.toLowerCase() || 'applicant') === 'applicant',
   },
+
   actions: {
+    // Helpers
+    _persistAuth(user, token) {
+      localStorage.setItem('auth_isLoggedIn', 'true');
+      localStorage.setItem('auth_user', JSON.stringify(user));
+      if (token) localStorage.setItem('auth_token', token);
+    },
+
+    _persistProfile() {
+      localStorage.setItem('auth_hasProfile', 'true');
+      localStorage.setItem('auth_profile', JSON.stringify(this.profile));
+      localStorage.setItem('auth_profileSyncedAt', this.profileMetadata.lastSyncedAt);
+    },
+
+    _clearAllData() {
+      localStorage.removeItem('auth_isLoggedIn');
+      localStorage.removeItem('auth_user');
+      localStorage.removeItem('auth_token');
+      localStorage.removeItem('auth_hasProfile');
+      localStorage.removeItem('auth_profile');
+      localStorage.removeItem('auth_profileSyncedAt');
+      localStorage.removeItem('auth_extractedDataCache');
+    },
+
+    // Auth Actions
     async loginWithCredentials(email, password) {
       this.loading = true;
       this.error = null;
@@ -44,10 +99,7 @@ export const useAuthStore = defineStore('authStore', {
         const response = await authService.login(email, password);
         this.isLoggedIn = true;
         this.user = response.user;
-        // Persist to localStorage
-        localStorage.setItem('auth_isLoggedIn', 'true');
-        localStorage.setItem('auth_user', JSON.stringify(response.user));
-        localStorage.setItem('auth_token', response.token);
+        this._persistAuth(response.user, response.token);
         return response;
       } catch (err) {
         this.error = err.message;
@@ -71,56 +123,69 @@ export const useAuthStore = defineStore('authStore', {
       }
     },
 
-    setProfile(profile) {
-      this.hasProfile = true;
-      this.user = { ...this.user, ...profile };
-      localStorage.setItem('auth_hasProfile', 'true');
-      localStorage.setItem('auth_user', JSON.stringify(this.user));
-    },
-
     setGoogleAuthData(user, token) {
       this.isLoggedIn = true;
       this.user = user;
-      localStorage.setItem('auth_isLoggedIn', 'true');
-      localStorage.setItem('auth_user', JSON.stringify(user));
-      localStorage.setItem('auth_token', token);
-    },
-
-    cacheProfile(hash, profile) {
-      this.profileCache[hash] = profile;
-      localStorage.setItem('auth_profileCache', JSON.stringify(this.profileCache));
-    },
-    getCachedProfile(hash) {
-      return this.profileCache[hash] || null;
-    },
-    clearProfileCache() {
-      this.profileCache = {};
-      localStorage.removeItem('auth_profileCache');
+      this._persistAuth(user, token);
     },
 
     logout() {
       this.isLoggedIn = false;
+      this.user = createDefaultUser();
       this.hasProfile = false;
-      this.user = {
-        id: null,
-        name: '',
-        email: '',
-        phone: '',
-        experience: 0,
-        skills: '',
-        summary: '',
-        roles: [],
-      };
+      this.profile = createDefaultProfile();
+      this.profileMetadata = { saved: false, lastSyncedAt: null };
+      this.extractedDataCache = { formData: null, structuredData: null };
       this.error = null;
-      // Clear localStorage
-      localStorage.removeItem('auth_isLoggedIn');
-      localStorage.removeItem('auth_user');
-      localStorage.removeItem('auth_token');
-      // Clear profile cache
-      this.clearProfileCache();
-      // Clear applications
+      this._clearAllData();
+
       const appStore = useApplicationStore();
       appStore.applications = [];
+    },
+
+    // Profile Actions
+    setExtractedData(formData, structuredData) {
+      this.extractedDataCache = { formData, structuredData };
+      localStorage.setItem('auth_extractedDataCache', JSON.stringify({ formData, structuredData }));
+    },
+
+    clearExtractedData() {
+      this.extractedDataCache = { formData: null, structuredData: null };
+      localStorage.removeItem('auth_extractedDataCache');
+    },
+
+    commitProfile(structuredData) {
+      this.profile = structuredData;
+      this.hasProfile = true;
+      this.profileMetadata.saved = true;
+      this.profileMetadata.lastSyncedAt = new Date().toISOString();
+      this._persistProfile();
+      this.clearExtractedData();
+    },
+
+    async fetchProfile(userId) {
+      if (!userId) return;
+
+      this.loading = true;
+      this.error = null;
+      try {
+        const response = await apiClient.get(`/api/profile/${userId}`);
+        if (response.data.profile) {
+          this.profile = response.data.profile;
+          this.hasProfile = true;
+          this.profileMetadata.saved = true;
+          this.profileMetadata.lastSyncedAt = new Date().toISOString();
+          this._persistProfile();
+        }
+      } catch (err) {
+        if (err.response?.status === 404) {
+          this.hasProfile = false;
+        } else {
+          this.error = err.message;
+        }
+      } finally {
+        this.loading = false;
+      }
     },
   },
 });

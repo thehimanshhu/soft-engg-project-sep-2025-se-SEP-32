@@ -148,7 +148,7 @@ const sidebarVisible = computed(
 
 let updateWidth;
 
-onMounted(() => {
+onMounted(async () => {
   // only play reveal if it's the first time opening the site this session
   const seen = sessionStorage.getItem('revealShown');
   if (!seen) {
@@ -160,6 +160,11 @@ onMounted(() => {
   windowWidth.value = window.innerWidth;
   updateWidth = () => (windowWidth.value = window.innerWidth);
   window.addEventListener('resize', updateWidth);
+
+  // Fetch profile if user is logged in
+  if (authStore.isLoggedIn && authStore.user.id) {
+    await authStore.fetchProfile(authStore.user.id);
+  }
 });
 
 onUnmounted(() => {
