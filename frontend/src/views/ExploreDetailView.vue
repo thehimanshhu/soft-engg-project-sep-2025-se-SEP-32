@@ -107,47 +107,47 @@
             </section>
         </template>
 
-        <!-- Sticky Action Buttons -->
-         <div class="sticky bottom-0 w-full flex justify-center pointer-events-auto py-8 bg-gradient-to-t from-background-light via-background-light/80 to-transparent dark:from-background-dark dark:via-background-dark/80 dark:to-transparent mt-10">
-          <div class="flex gap-3">
-            <button
-              v-if="!authStore.isHR"
-              @click="startInterview(job)"
-              :disabled="isInterviewed(job.id) || job.status === 'closed'"
-              class="btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {{
-                job.status === 'closed'
-                  ? 'Job Closed'
-                  : !authStore.isLoggedIn
-                  ? 'Login to apply'
-                  : !authStore.hasProfile
-                  ? 'Complete Profile to apply'
-                  : isInterviewed(job.id)
-                  ? 'Interview Completed'
-                  : isApplying
-                  ? 'Applying...'
-                  : 'Apply'
-              }}
-            </button>
+        <!-- Fixed Action Buttons Bar -->
+         <FixedActionBar>
+           <button
+             v-if="!authStore.isHR"
+             @click="applyForJob(job)"
+             :disabled="isApplied(job.id) || isInterviewed(job.id) || job.status === 'closed' || isApplying"
+             class="btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
+           >
+             {{
+               job.status === 'closed'
+                 ? 'Job Closed'
+                 : !authStore.isLoggedIn
+                 ? 'Login to apply'
+                 : !authStore.hasProfile
+                 ? 'Complete Profile to apply'
+                 : isApplied(job.id)
+                 ? 'Already Applied'
+                 : isInterviewed(job.id)
+                 ? 'Interview Completed'
+                 : isApplying
+                 ? 'Applying...'
+                 : 'Apply'
+             }}
+           </button>
 
-            <button
-              v-if="authStore.isHR"
-              @click="editJob(job)"
-              class="btn-secondary"
-            >
-              Edit Job
-            </button>
+           <button
+             v-if="authStore.isHR"
+             @click="editJob(job)"
+             class="btn-secondary"
+           >
+             Edit Job
+           </button>
 
-            <button
-              v-if="authStore.isHR"
-              @click="deleteJob(job.id)"
-              class="btn-secondary text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300"
-            >
-              Delete Job
-            </button>
-          </div>
-        </div>
+           <button
+             v-if="authStore.isHR"
+             @click="deleteJob(job.id)"
+             class="btn-secondary text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300"
+           >
+             Delete Job
+           </button>
+         </FixedActionBar>
       </div>
       </template>
     </div>
@@ -155,19 +155,22 @@
 </template>
 
 <script>
-import { useApplicationStore } from '../stores/applicationStore';
 import { useAuthStore } from '../stores/authStore';
+import { useJobStore } from '../stores/jobStore';
+import { useApplicationStore } from '../stores/applicationStore';
 import { useConfirmationModalStore } from '../stores/confirmationModalStore';
 import { formatSalary, formatDate } from '@/utils/formatters';
 import apiClient from '../services/api';
 import { useLoadingStore } from '../stores/loadingStore';
 import JobDescriptionPreview from '@/components/JobDescriptionPreview.vue';
+import FixedActionBar from '@/components/FixedActionBar.vue';
 import { indexedDbService } from '../services/indexedDbService';
 
 export default {
   name: 'JobDetailView',
   components: {
     JobDescriptionPreview,
+    FixedActionBar,
   },
   data() {
     return {
@@ -179,10 +182,14 @@ export default {
   },
   mounted() {
     this.fetchJobDetails();
+    this.fetchApplications();
   },
   computed: {
     authStore() {
       return useAuthStore();
+    },
+    applicationStore() {
+      return useApplicationStore();
     },
     confirmationModalStore() {
       return useConfirmationModalStore();
@@ -192,14 +199,12 @@ export default {
     },
     isApplied() {
       return (jobId) => {
-        const applicationStore = useApplicationStore();
-        return applicationStore.isApplied(jobId);
+        return this.applicationStore.applications.some(app => app.job.id === jobId);
       };
     },
     isInterviewed() {
       return (jobId) => {
-        const applicationStore = useApplicationStore();
-        return applicationStore.applications.some(
+        return this.applicationStore.applications.some(
           (app) =>
             app.job.id === jobId &&
             (app.status === 'Accepted' || app.status === 'Rejected')
@@ -208,15 +213,23 @@ export default {
     },
   },
   methods: {
+    async fetchApplications() {
+      const authStore = useAuthStore();
+      const applicationStore = useApplicationStore();
+      if (!authStore.isLoggedIn) {
+        return;
+      }
+      await applicationStore.fetchApplications();
+    },
     async fetchJobDetails() {
       const loadingStore = useLoadingStore();
+      const jobStore = useJobStore();
       try {
         loadingStore.startLoading();
         const jobId = this.$route.params.id;
         console.log('Fetching job details for ID:', jobId);
-        const response = await apiClient.get(`/api/job-descriptions/${jobId}`);
-        console.log('Job details response:', response.data);
-        const job = response.data.job_description;
+        const job = await jobStore.fetchJobById(jobId);
+        console.log('Job details response:', job);
 
          // Store generatedJDObj if it's a JSON object
          if (job.generated_jd && typeof job.generated_jd === 'object') {
@@ -280,9 +293,9 @@ export default {
            title: job.title,
            description: finalDescription,
            location: job.location,
-           jobType: job.employment_type,
+           jobType: job.jobType,
            status: job.status.toLowerCase(),
-           salary: job.salary_range,
+           salary: job.salary,
            postDate: job.created_at,
            responsibilities: responsibilities.length ? responsibilities : null,
            requirements: requirements.length ? requirements : null,
@@ -295,7 +308,7 @@ export default {
         loadingStore.stopLoading();
       }
     },
-    async startInterview(job) {
+    async applyForJob(job) {
        const authStore = useAuthStore();
        if (job.status === 'closed') return;
        if (!authStore.isLoggedIn) return this.$router.push('/login');
@@ -305,8 +318,7 @@ export default {
            query: { redirect: this.$route.fullPath },
          });
 
-       const appStore = useApplicationStore();
-       if (appStore.isApplied(job.id)) {
+       if (this.isApplied(job.id)) {
            this.$router.push('/home');
            return;
        }
@@ -314,23 +326,20 @@ export default {
        this.isApplying = true;
 
        try {
-         // Analyze resume and create application
-         const analyzeResponse = await apiClient.post('/api/resumes/analyze', {
+         // Start analysis in background (no await)
+         apiClient.post('/api/resumes/analyze', {
              user_id: authStore.user.id,
              job_id: job.id
+         }).catch(error => {
+           console.error('Background analysis failed:', error);
          });
 
-         const applicationId = analyzeResponse.data.application_id;
-         const aiOutput = analyzeResponse.data.ai_output_structured;
-         
-         // Add application and immediately redirect to home
-         appStore.addApplication(job);
+         // Redirect to home immediately
          this.$router.push('/home');
-
+         
        } catch (error) {
          console.error('Application failed:', error);
-         this.error = error.response?.data?.error || 'Failed to apply for job';
-       } finally {
+         this.$toast?.error(error.response?.data?.error || 'Failed to apply for job');
          this.isApplying = false;
        }
      },

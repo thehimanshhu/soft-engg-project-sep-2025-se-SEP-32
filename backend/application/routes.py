@@ -495,13 +495,13 @@ def parse_education_string(edu_string: str) -> dict:
     """Converts a flattened education string to a structured dictionary."""
     if not edu_string:
         return {}
-    
+
     parts = [p.strip() for p in edu_string.split(',')]
-    
+
     year = parts[-1] if parts else None
     institution = parts[-2].strip() if len(parts) > 1 else None
     program = ", ".join(parts[:-2]).strip() if len(parts) > 2 else parts[0]
-    
+
     return {
         "institution": institution,
         "program": program,
@@ -512,9 +512,9 @@ def parse_experience_string(exp_string: str) -> dict:
     """Converts a flattened experience string to a structured dictionary."""
     if not exp_string:
         return {}
-    
+
     parts = [p.strip() for p in exp_string.split('|', 2)]
-    
+
     header = parts[0] if len(parts) > 0 else ""
     dates = parts[1] if len(parts) > 1 else ""
     summary = parts[2] if len(parts) > 2 else ""
@@ -523,11 +523,11 @@ def parse_experience_string(exp_string: str) -> dict:
     header_parts = [p.strip() for p in header.split(',', 1)]
     title = header_parts[0] if len(header_parts) > 0 else None
     organization = header_parts[1] if len(header_parts) > 1 else None
-    
+
     # Extract dates (Format: "Start Date - End Date")
     start_date = dates.split(' - ')[0].strip() if ' - ' in dates else dates.strip()
     end_date = dates.split(' - ')[-1].strip() if ' - ' in dates and len(dates.split(' - ')) > 1 else 'Present'
-    
+
     return {
         "title": title,
         "organization": organization,
@@ -540,7 +540,7 @@ def parse_experience_string(exp_string: str) -> dict:
 @swag_from("swagger_specs/profile-save.yaml")
 def save_profile(user_id):
     """
-    Save (create or update) a user's Profile from form/structured data, 
+    Save (create or update) a user's Profile from form/structured data,
     transforming flat string lists back into structured dictionaries for persistence.
     """
     logger.info(f"[POST /api/profile] Request started | user_id={user_id}")
@@ -555,7 +555,7 @@ def save_profile(user_id):
         payload = request.get_json(silent=True) or {}
         print(f"Payload: {payload}")
         structured = payload.get("structured_data") or payload
-        
+
         raw_education = structured.get("education", [])
         if raw_education and isinstance(raw_education, list) and isinstance(raw_education[0], str):
             structured["education"] = [parse_education_string(e) for e in raw_education if e and e.strip()]
@@ -605,7 +605,7 @@ def save_profile(user_id):
                 "user_id": str(profile.user_id),
             },
         }), 200
-        
+
     except Exception as e:
         logger.error(f"[POST /api/profile] Exception occurred | user_id={user_id} | error={str(e)} | traceback={traceback.format_exc()}")
         db.session.rollback()
@@ -655,7 +655,7 @@ def analyze_resume():
             return jsonify({"error": "Job post not found"}), 404
 
         application = Application.query.filter_by(
-            applicant_id=user_uuid, 
+            applicant_id=user_uuid,
             job_id=job_post.id
         ).first()
 
@@ -779,7 +779,7 @@ def create_application():
 
         job_id = data['job_id']
         applicant_id = data['applicant_id']
-        
+
         job_post = JobPost.query.get(job_id)
         if not job_post:
             return jsonify({"error": "Job post not found"}), 404
@@ -789,7 +789,7 @@ def create_application():
             return jsonify({"error": "User not found"}), 404
 
         existing_application = Application.query.filter_by(
-            job_id=job_id, 
+            job_id=job_id,
             applicant_id=applicant_id
         ).first()
 
@@ -797,7 +797,7 @@ def create_application():
             return jsonify({
                 "error": "This applicant has already applied to this job.",
                 "application_id": str(existing_application.id)
-            }), 409 
+            }), 409
 
         # 4. Create application
         application = Application(
@@ -841,7 +841,7 @@ def generate_job_description():
             }), 400
 
         job_title = data['title']
-        
+
         existing_post = JobPost.query.filter_by(title=job_title).first()
         if existing_post:
             return jsonify({
@@ -900,7 +900,7 @@ def generate_job_description():
 
     except IntegrityError as ie:
         db.session.rollback()
-        # This catches the race condition where another process created the title 
+        # This catches the race condition where another process created the title
         # after the check but before this commit.
         return jsonify({
             'error': f"A job post with the title '{job_title}' already exists (Concurrency Conflict)."
@@ -1416,7 +1416,7 @@ def get_interviews_for_job(job_id):
     result = []
     for interview in interviews:
 
-        applicant = interview.application.applicant 
+        applicant = interview.application.applicant
 
         result.append({
             "interview_id": str(interview.id),
@@ -1441,7 +1441,7 @@ def get_interviews_for_job(job_id):
 def get_applicant_applications():
     """Get all applications for the logged-in applicant."""
     try:
-        applicant_id = current_user.id  
+        applicant_id = current_user.id
 
         applications = (
             Application.query
@@ -1458,8 +1458,10 @@ def get_applicant_applications():
                 "application_id": str(application.id),
                 "job_id": str(job.id) if job else None,
                 "job_title": job.title if job else None,
+                "job_location": job.location if job else None,
                 "status": application.status,
                 "applied_on": application.application_date.isoformat(),
+                "ai_score": application.ai_score,
             })
 
         return jsonify({

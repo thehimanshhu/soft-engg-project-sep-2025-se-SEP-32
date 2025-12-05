@@ -131,9 +131,13 @@ export default {
           salary: job.salary_range,
         }));
         
+        // Get the actual application from the store to find the real job ID
+        const actualApplication = appStore.applications.find(app => app.id === applicationId);
+        const jobId = actualApplication?.job?.id || 1;
+        
         this.application = {
           id: applicationId,
-          jobId: 1,
+          jobId: jobId,
           status: this.result,
         };
         

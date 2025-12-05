@@ -2,25 +2,25 @@
   <div
     class="bg-background-light dark:bg-background-dark min-h-screen focus-outline-none"
   >
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8">
       <TabGroup as="div">
         <TabList
-          class="flex mb-8 dark:border-border-dark/50 space-x-8 border-b-[1px] w-full"
+           class="sticky top-0 z-10 flex mb-6 sm:mb-8 dark:border-border-dark/50 space-x-3 sm:space-x-6 lg:space-x-8 border-b-[1px] w-full bg-background-light dark:bg-background-dark pt-4 overflow-x-auto min-w-max sm:min-w-0"
         >
           <Tab v-slot="{ selected }" as="template">
             <button
-              class="relative inline-flex items-center justify-center pb-4 text-md font-medium focus:outline-none"
+              class="relative inline-flex items-center justify-center pb-3 sm:pb-4 text-xs sm:text-md font-medium focus:outline-none whitespace-nowrap"
               :class="
                 selected
                   ? 'text-gray-800 dark:text-blue-400 border-b-2 border-blue-600 dark:border-blue-400'
                   : 'text-gray-500 dark:text-gray-400 border-b-2 border-transparent'
               "
             >
-              <IconBriefcase class="w-5 h-5 mr-2" :stroke-width="1.5" />
+              <IconBriefcase class="w-4 sm:w-5 h-4 sm:h-5 mr-1 sm:mr-2" :stroke-width="1.5" />
               Applications
               <span
                 v-if="applications.length > 0"
-                class="ml-1 px-1.5 py-0.5 text-xs bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded-full font-mono"
+                class="ml-0.5 sm:ml-1 px-1 sm:px-1.5 py-0.5 text-xs bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded-full font-mono"
                 >{{ applications.length }}</span
               >
             </button>
@@ -28,18 +28,18 @@
 
           <Tab v-slot="{ selected }" as="template">
             <button
-              class="relative inline-flex items-center justify-center pb-4 text-md font-medium focus:outline-none"
+              class="relative inline-flex items-center justify-center pb-3 sm:pb-4 text-xs sm:text-md font-medium focus:outline-none whitespace-nowrap"
               :class="
                 selected
                   ? 'text-gray-800 dark:text-blue-400 border-b-2 border-blue-600 dark:border-blue-400'
                   : 'text-gray-500 dark:text-gray-400 border-b-2 border-transparent'
               "
             >
-              <IconVideo class="w-5 h-5 mr-2" :stroke-width="1.5" />
+              <IconVideo class="w-4 sm:w-5 h-4 sm:h-5 mr-1 sm:mr-2" :stroke-width="1.5" />
               Interviews
               <span
                 v-if="interviews.length > 0"
-                class="ml-1 px-1.5 py-0.5 text-xs bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded-full font-mono"
+                class="ml-0.5 sm:ml-1 px-1 sm:px-1.5 py-0.5 text-xs bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded-full font-mono"
                 >{{ interviews.length }}</span
               >
             </button>
@@ -84,108 +84,53 @@
                 </p>
               </div>
             </div>
-            <div
-              v-else
-              class="bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-600 overflow-visible"
-            >
-              <table class="w-full">
-                <thead class="bg-gray-50 dark:bg-gray-700">
-                  <tr>
-                    <th
-                      class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider w-1/4"
+            <div v-else class="space-y-3">
+              <div
+                v-for="application in applications"
+                :key="application.id"
+                class="bg-white dark:bg-gray-800 rounded-lg border border-gray-100 dark:border-gray-700 p-4 hover:border-gray-200 dark:hover:border-gray-600 transition-colors cursor-pointer"
+                @click="$router.push('/explore/' + application.job.id)"
+              >
+                <div class="flex items-center justify-between gap-4">
+                  <div class="flex-1 min-w-0">
+                    <router-link
+                      :to="'/explore/' + application.job.id"
+                      class="link text-base font-medium text-gray-900 dark:text-white"
                     >
-                      Job Title
-                    </th>
-                    
-                    <th
-                      class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider w-1/5"
-                    >
-                      Status
-                    </th>
-                    <th
-                      class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider w-1/6"
-                    >
-                      Applied Date
-                    </th>
-                    <th
-                      class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider w-1/6"
-                    ></th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
-                  <tr
-                    v-for="(application, index) in applications"
-                    :key="application.id"
-                    @click="$router.push('/explore/' + application.job.id)"
-                    class="hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer"
-                  >
-                    <td
-                      class="px-6 py-4 text-sm font-medium text-gray-900 dark:text-white w-1/4"
-                    >
-                      <router-link
-                        :to="'/explore/' + application.job.id"
-                        class="link"
-                        >{{ application.job.title }}</router-link
-                      >
-                    </td>
-                  
-                    <td
-                      class="px-6 py-4 text-sm text-gray-600 dark:text-gray-400 w-1/5"
-                    >
-                      {{ application.status }}
-                    </td>
-                    <td
-                      class="px-6 py-4 text-sm text-gray-600 dark:text-gray-400 w-1/6"
-                    >
-                      {{ application.appliedDate }}
-                    </td>
-                    <td class="px-6 py-4 text-sm w-1/5" @click.stop>
-                      <Menu as="div" class="relative">
-                          <MenuButton
-                            class="inline-flex items-center justify-center w-8 h-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 text-neutral-600 dark:text-gray-400 focus:outline-none"
-                          >
-                            <svg
-                              xmlns="http://www.w3.org/2000/svg"
-                              class="h-4 w-4"
-                              viewBox="0 0 24 24"
-                              fill="currentColor"
-                            >
-                              <circle cx="12" cy="5" r="1.5" />
-                              <circle cx="12" cy="12" r="1.5" />
-                              <circle cx="12" cy="19" r="1.5" />
-                            </svg>
-                          </MenuButton>
-                          <transition
-                            enter-active-class="transition ease-out duration-100"
-                            enter-from-class="opacity-0 scale-95"
-                            enter-to-class="opacity-100 scale-100"
-                            leave-active-class="transition ease-in duration-75"
-                            leave-from-class="opacity-100 scale-100"
-                            leave-to-class="opacity-0 scale-95"
-                          >
-                            <MenuItems
-                              :class="[
-                                'absolute z-[9999] bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl p-2 w-32',
-                                index >= applications.length - 2
-                                  ? 'bottom-full right-0 mb-2'
-                                  : 'top-full right-0 -mt-2',
-                              ]"
-                            >
-                              <MenuItem>
-                                <button
-                                  @click="withdrawApplication(application.id)"
-                                  class="flex w-full items-center gap-2 text-left px-3 py-2 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-700 rounded-lg"
-                                >
-                                  <IconTrash class="w-4 h-4" /> Withdraw
-                                </button>
-                              </MenuItem>
-                            </MenuItems>
-                            </transition>
-                            </Menu>
-                            </td>
-                  </tr>
-                </tbody>
-              </table>
+                      {{ application.job.title }}
+                    </router-link>
+                    <div class="flex items-center gap-3 mt-2 text-sm text-gray-600 dark:text-gray-400">
+                      <span>{{ application.status }}</span>
+                      <span>•</span>
+                      <span>{{ application.appliedDate }}</span>
+                    </div>
+                  </div>
+
+                  <div class="flex items-center gap-3" @click.stop>
+                    <div v-if="application.match === null" class="flex items-center gap-1">
+                      <svg class="animate-spin h-4 w-4 text-blue-600 dark:text-blue-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                      </svg>
+                      <span class="text-xs text-gray-500 dark:text-gray-400">Analyzing</span>
+                    </div>
+                    <button
+                       v-else-if="application.match && application.match >= SCORE_THRESHOLD"
+                       @click="$router.push(`/interview/${application.job.id}`)"
+                       class="btn-primary"
+                     >
+                       Continue
+                     </button>
+                    <button
+                       v-else
+                       disabled
+                       class="btn-secondary opacity-50 cursor-not-allowed"
+                     >
+                       Rejected
+                     </button>
+                   </div>
+                </div>
+              </div>
             </div>
           </TabPanel>
           <TabPanel>
@@ -340,7 +285,7 @@
 </template>
 
 <script setup>
-import { computed, ref, onMounted } from 'vue';
+import { computed, ref, onMounted, onUnmounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '../stores/authStore';
 import { useApplicationStore } from '../stores/applicationStore';
@@ -368,39 +313,40 @@ const authStore = useAuthStore();
 const applicationStore = useApplicationStore();
 const confirmationModalStore = useConfirmationModalStore();
 
-const backendApplications = ref([]);
-const isLoading = ref(false);
+const pollingInterval = ref(null);
+const SCORE_THRESHOLD = 60; // Minimum score to continue to interview
 
-const fetchApplications = async () => {
-  isLoading.value = true;
-  try {
-    const response = await apiClient.get('/applicant/applications');
-    backendApplications.value = response.data.applications.map((app) => ({
-      id: app.application_id,
-      job: {
-        id: app.job_id,
-        title: app.job_title,
-        location: app.job_location,
-      },
-      status: app.status,
-      appliedDate: new Date(app.applied_on).toLocaleDateString(),
-    }));
-  } catch (error) {
-    console.error('Failed to fetch applications:', error);
-  } finally {
-    isLoading.value = false;
-  }
+const startPolling = () => {
+  // Poll every 5 seconds to check for analysis completion
+  pollingInterval.value = setInterval(async () => {
+    // Only refetch if there are applications with null/0 ai_score (still analyzing)
+    const hasAnalyzing = applicationStore.applications.some(app => app.match === null || app.match === 0);
+    if (hasAnalyzing) {
+      await applicationStore.fetchApplications(true); // Force refresh
+    } else {
+      // Stop polling when all applications have scores
+      clearInterval(pollingInterval.value);
+      pollingInterval.value = null;
+    }
+  }, 5000);
 };
 
 onMounted(() => {
-  fetchApplications();
+  // Load from cache or fetch fresh data
+  applicationStore.fetchApplications();
+  startPolling();
+});
+
+onUnmounted(() => {
+  if (pollingInterval.value) {
+    clearInterval(pollingInterval.value);
+  }
 });
 
 const startInterview = (applicationId) => {
   const application = applications.value.find(
     (app) => app.id === applicationId
   );
-  applicationStore.startInterview(applicationId);
   router.push(`/interview/${application.job.id}`);
 };
 
@@ -408,7 +354,7 @@ const completeInterview = (applicationId, result) => {
   applicationStore.completeInterview(applicationId, result);
 };
 
-const applications = computed(() => backendApplications.value);
+const applications = computed(() => applicationStore.applications);
 const interviews = computed(() =>
   applications.value
     .filter((app) => app.status === 'Under Review')
@@ -432,6 +378,11 @@ const withdrawApplication = (applicationId) => {
 
 const executeWithdraw = (applicationId) => {
   applicationStore.removeApplication(applicationId);
+};
+
+const continueApplication = (application) => {
+  // TODO: Move to next stage (create screening test, start interview, etc.)
+  console.log('Continue application:', application.id);
 };
 </script>
 

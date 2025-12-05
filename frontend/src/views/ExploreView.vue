@@ -38,51 +38,51 @@
        <div v-if="authStore.isHR" class="mb-6">
          <TabGroup as="div">
            <TabList
-             class="flex space-x-8 border-b-[1px] dark:border-border-dark/50 w-full"
+             class="sticky top-0 z-10 flex mb-6 sm:mb-8 space-x-3 sm:space-x-6 lg:space-x-8 border-b-[1px] dark:border-border-dark/50 w-full bg-background-light dark:bg-background-dark pt-4 overflow-x-auto min-w-max sm:min-w-0"
            >
              <Tab v-slot="{ selected }" as="template">
                <button
                  @click="statusFilter = 'Published'"
-                 class="relative inline-flex items-center justify-center pb-4 text-md font-medium focus:outline-none"
+                 class="relative inline-flex items-center justify-center pb-3 sm:pb-4 text-xs sm:text-md font-medium focus:outline-none whitespace-nowrap"
                  :class="
                    selected
                      ? 'text-gray-800 dark:text-blue-400 border-b-2 border-blue-600 dark:border-blue-400'
                      : 'text-gray-500 dark:text-gray-400 border-b-2 border-transparent'
                  "
                >
-                 <IconBook class="w-5 h-5 mr-2" :stroke-width="1.5" />
+                 <IconBook class="w-4 sm:w-5 h-4 sm:h-5 mr-1 sm:mr-2" :stroke-width="1.5" />
                  Published
-                 <span v-if="publishedCount > 0" class="ml-2 font-mono text-sm px-2 py-0.5 rounded-full bg-gray-100 dark:bg-gray-800/50">{{ publishedCount }}</span>
+                 <span v-if="publishedCount > 0" class="ml-0.5 sm:ml-2 font-mono text-xs sm:text-sm px-1 sm:px-2 py-0.5 rounded-full bg-gray-100 dark:bg-gray-800/50">{{ publishedCount }}</span>
                </button>
              </Tab>
              <Tab v-slot="{ selected }" as="template">
                <button
                  @click="statusFilter = 'Draft'"
-                 class="relative inline-flex items-center justify-center pb-4 text-md font-medium focus:outline-none"
+                 class="relative inline-flex items-center justify-center pb-3 sm:pb-4 text-xs sm:text-md font-medium focus:outline-none whitespace-nowrap"
                  :class="
                    selected
                      ? 'text-gray-800 dark:text-blue-400 border-b-2 border-blue-600 dark:border-blue-400'
                      : 'text-gray-500 dark:text-gray-400 border-b-2 border-transparent'
                  "
                >
-                 <IconFileText class="w-5 h-5 mr-2" :stroke-width="1.5" />
+                 <IconFileText class="w-4 sm:w-5 h-4 sm:h-5 mr-1 sm:mr-2" :stroke-width="1.5" />
                  Drafts
-                 <span v-if="draftCount > 0" class="ml-2 font-mono text-sm px-2 py-0.5 rounded-full bg-gray-100 dark:bg-gray-800/50">{{ draftCount }}</span>
+                 <span v-if="draftCount > 0" class="ml-0.5 sm:ml-2 font-mono text-xs sm:text-sm px-1 sm:px-2 py-0.5 rounded-full bg-gray-100 dark:bg-gray-800/50">{{ draftCount }}</span>
                </button>
              </Tab>
              <Tab v-slot="{ selected }" as="template">
                <button
                  @click="statusFilter = 'closed'"
-                 class="relative inline-flex items-center justify-center pb-4 text-md font-medium focus:outline-none"
+                 class="relative inline-flex items-center justify-center pb-3 sm:pb-4 text-xs sm:text-md font-medium focus:outline-none whitespace-nowrap"
                  :class="
                    selected
                      ? 'text-gray-800 dark:text-blue-400 border-b-2 border-blue-600 dark:border-blue-400'
                      : 'text-gray-500 dark:text-gray-400 border-b-2 border-transparent'
                  "
                >
-                 <IconArchive class="w-5 h-5 mr-2" :stroke-width="1.5" />
+                 <IconArchive class="w-4 sm:w-5 h-4 sm:h-5 mr-1 sm:mr-2" :stroke-width="1.5" />
                  Closed
-                 <span v-if="closedCount > 0" class="ml-2 font-mono text-sm px-2 py-0.5 rounded-full bg-gray-100 dark:bg-gray-800/50">{{ closedCount }}</span>
+                 <span v-if="closedCount > 0" class="ml-0.5 sm:ml-2 font-mono text-xs sm:text-sm px-1 sm:px-2 py-0.5 rounded-full bg-gray-100 dark:bg-gray-800/50">{{ closedCount }}</span>
                </button>
              </Tab>
              </TabList>
@@ -101,6 +101,7 @@
             v-for="job in filteredJobs"
             :key="job.id"
             :job="job"
+            :isApplied="isJobApplied(job.id)"
             @view-details="viewJobDetails"
           />
         </transition-group>
@@ -152,6 +153,7 @@ import { useApplicationStore } from '../stores/applicationStore';
 import { useAuthStore } from '../stores/authStore';
 import { useConfirmationModalStore } from '../stores/confirmationModalStore';
 import { useLoadingStore } from '../stores/loadingStore';
+import { useJobStore } from '../stores/jobStore';
 import { IconPlus, IconBook, IconFileText, IconArchive, IconChevronLeft, IconBriefcase, IconFolderOff } from '@tabler/icons-vue';
 import { TabGroup, TabList, Tab } from '@headlessui/vue';
 import apiClient from '../services/api';
@@ -184,10 +186,12 @@ export default {
       itemsPerPage: 7,
       jobs: [],
       error: null,
+      applicantApplications: [],
     };
   },
   mounted() {
     this.fetchJobs();
+    this.fetchApplications();
   },
   computed: {
     authStore() {
@@ -245,15 +249,29 @@ export default {
     },
   },
   methods: {
+    async fetchApplications() {
+      const authStore = useAuthStore();
+      if (!authStore.isLoggedIn || authStore.isHR) {
+        return;
+      }
+      try {
+        const response = await apiClient.get('/applicant/applications');
+        this.applicantApplications = response.data.applications;
+      } catch (error) {
+        console.error('Error fetching applications:', error);
+      }
+    },
+    isJobApplied(jobId) {
+      return this.applicantApplications.some(app => app.job_id === jobId);
+    },
     async fetchJobs() {
        const loadingStore = useLoadingStore();
-       const authStore = useAuthStore();
+       const jobStore = useJobStore();
        try {
          loadingStore.startLoading();
-         // HR users see their own drafts + published, applicants see public published jobs
-         const endpoint = authStore.isHR ? '/api/job-descriptions?mine=true' : '/api/job-descriptions';
-         const response = await apiClient.get(endpoint);
-         this.jobs = response.data.job_descriptions.map(job => {
+         // Use job store with caching
+         await jobStore.fetchJobs();
+         this.jobs = jobStore.jobs.map(job => {
            // Parse generatedJD - it might be a string or object
            let generatedJD = null;
            if (job.generated_jd) {
@@ -274,9 +292,9 @@ export default {
              title: generatedJD?.title || job.title || 'Job Opening',
              description: generatedJD?.overview || job.description || 'Job opening available',
              location: generatedJD?.location || job.location || 'Not specified',
-             jobType: generatedJD?.employment_type || job.employment_type || 'Full-time',
+             jobType: generatedJD?.employment_type || job.jobType || 'Full-time',
              status: job.status,
-             salary: generatedJD?.salary_range || job.salary_range || '₹0L - ₹0L',
+             salary: generatedJD?.salary_range || job.salary || '₹0L - ₹0L',
              postDate: job.created_at,
              // Store full generatedJD (or null if not available)
              generatedJD: generatedJD,
