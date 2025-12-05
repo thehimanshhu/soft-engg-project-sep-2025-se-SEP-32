@@ -117,12 +117,12 @@
                             </label>
                             <input v-model="formData.institution" type="text" class="input" />
                         </div>
-                        <div>
+                        <!-- <div>
                             <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                                 Years of Experience
                             </label>
                             <input v-model="formData.yearsOfExperience" type="text" class="input" />
-                        </div>
+                        </div> -->
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
@@ -348,6 +348,7 @@ import {
 import { toast } from 'vue-sonner';
 import { useAuthStore } from '../stores/authStore';
 import apiClient from '../services/api';
+import { indexedDbService } from '../services/indexedDbService';
 
 export default {
     name: 'ProfileSetupView',

@@ -35,25 +35,6 @@
                   : 'text-gray-500 dark:text-gray-400 border-b-2 border-transparent'
               "
             >
-              <IconHeartHandshake class="w-5 h-5 mr-2" :stroke-width="1.5" />
-              Offers
-              <span
-                v-if="offers.length > 0"
-                class="ml-1 px-1.5 py-0.5 text-xs bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded-full font-mono"
-                >{{ offers.length }}</span
-              >
-            </button>
-          </Tab>
-
-          <Tab v-slot="{ selected }" as="template">
-            <button
-              class="relative inline-flex items-center justify-center pb-4 text-md font-medium focus:outline-none"
-              :class="
-                selected
-                  ? 'text-gray-800 dark:text-blue-400 border-b-2 border-blue-600 dark:border-blue-400'
-                  : 'text-gray-500 dark:text-gray-400 border-b-2 border-transparent'
-              "
-            >
               <IconVideo class="w-5 h-5 mr-2" :stroke-width="1.5" />
               Interviews
               <span
@@ -111,27 +92,23 @@
                 <thead class="bg-gray-50 dark:bg-gray-700">
                   <tr>
                     <th
-                      class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider w-2/5"
+                      class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider w-1/4"
                     >
                       Job Title
                     </th>
-                    <th
-                      class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider w-1/5"
-                    >
-                      Location
-                    </th>
+                    
                     <th
                       class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider w-1/5"
                     >
                       Status
                     </th>
                     <th
-                      class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider w-1/5"
+                      class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider w-1/6"
                     >
                       Applied Date
                     </th>
                     <th
-                      class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider w-1/5"
+                      class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider w-1/6"
                     ></th>
                   </tr>
                 </thead>
@@ -143,7 +120,7 @@
                     class="hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer"
                   >
                     <td
-                      class="px-6 py-4 text-sm font-medium text-gray-900 dark:text-white w-2/5"
+                      class="px-6 py-4 text-sm font-medium text-gray-900 dark:text-white w-1/4"
                     >
                       <router-link
                         :to="'/explore/' + application.job.id"
@@ -151,41 +128,19 @@
                         >{{ application.job.title }}</router-link
                       >
                     </td>
-                    <td
-                      class="px-6 py-4 text-sm text-gray-600 dark:text-gray-400 w-1/5"
-                    >
-                      {{ application.job.location }}
-                    </td>
+                  
                     <td
                       class="px-6 py-4 text-sm text-gray-600 dark:text-gray-400 w-1/5"
                     >
                       {{ application.status }}
                     </td>
                     <td
-                      class="px-6 py-4 text-sm text-gray-600 dark:text-gray-400 w-1/5"
+                      class="px-6 py-4 text-sm text-gray-600 dark:text-gray-400 w-1/6"
                     >
                       {{ application.appliedDate }}
                     </td>
                     <td class="px-6 py-4 text-sm w-1/5" @click.stop>
-                      <div class="flex gap-2">
-                        <button
-                          :disabled="application.status !== 'Applied'"
-                          @click="
-                            application.status === 'Applied'
-                              ? startInterview(application.id)
-                              : null
-                          "
-                          class="btn-primary text-xs px-3 py-1 disabled:opacity-50 w-20"
-                        >
-                          {{
-                            application.status === 'Applied'
-                              ? 'Start'
-                              : application.status === 'Under Review'
-                              ? 'Ongoing'
-                              : 'Done'
-                          }}
-                        </button>
-                        <Menu as="div" class="relative">
+                      <Menu as="div" class="relative">
                           <MenuButton
                             class="inline-flex items-center justify-center w-8 h-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 text-neutral-600 dark:text-gray-400 focus:outline-none"
                           >
@@ -225,109 +180,9 @@
                                 </button>
                               </MenuItem>
                             </MenuItems>
-                          </transition>
-                        </Menu>
-                      </div>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </TabPanel>
-          <TabPanel>
-            <!-- Offers List -->
-            <div
-              v-if="offers.length === 0"
-              class="flex items-center justify-center min-h-[400px]"
-            >
-              <div class="text-center">
-                <IconHeartHandshake
-                  class="w-12 h-12 text-gray-400 mx-auto mb-4"
-                  :stroke-width="2"
-                />
-                <h3
-                  class="text-lg font-medium text-gray-900 dark:text-white mb-2"
-                >
-                  No offers yet
-                </h3>
-                <p class="text-sm text-gray-500 dark:text-gray-400">
-                  Your offers will show up here.
-                </p>
-              </div>
-            </div>
-            <div
-              v-else
-              class="bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-600 overflow-visible"
-            >
-              <table class="w-full">
-                <thead class="bg-gray-50 dark:bg-gray-700">
-                  <tr>
-                    <th
-                      class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider w-2/5"
-                    >
-                      Job Title
-                    </th>
-                    <th
-                      class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider w-1/5"
-                    >
-                      Location
-                    </th>
-                    <th
-                      class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider w-1/5"
-                    >
-                      CTC
-                    </th>
-                    <th
-                      class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider w-1/5"
-                    >
-                      Offer Date
-                    </th>
-                    <th
-                      class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider w-1/5"
-                    >
-                      Contact
-                    </th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
-                  <tr
-                    v-for="application in offers"
-                    :key="application.id"
-                    @click="$router.push('/explore/' + application.job.id)"
-                    class="hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer"
-                  >
-                    <td
-                      class="px-6 py-4 text-sm font-medium text-gray-900 dark:text-white w-2/5"
-                    >
-                      <router-link
-                        :to="'/explore/' + application.job.id"
-                        class="link"
-                        >{{ application.job.title }}</router-link
-                      >
-                    </td>
-                    <td
-                      class="px-6 py-4 text-sm text-gray-600 dark:text-gray-400 w-1/5"
-                    >
-                      {{ application.job.location }}
-                    </td>
-                    <td
-                      class="px-6 py-4 text-sm text-gray-600 dark:text-gray-400 w-1/5"
-                    >
-                      {{ application.ctc }}
-                    </td>
-                    <td
-                      class="px-6 py-4 text-sm text-gray-600 dark:text-gray-400 w-1/5"
-                    >
-                      {{ application.offerDate }}
-                    </td>
-                    <td class="px-6 py-4 text-sm w-1/5" @click.stop>
-                      <button
-                        @click="contactHR(application)"
-                        class="p-2 text-gray-600 dark:text-gray-400 hover:text-primary rounded-lg transition-colors"
-                      >
-                        <IconMail class="w-4 h-4" />
-                      </button>
-                    </td>
+                            </transition>
+                            </Menu>
+                            </td>
                   </tr>
                 </tbody>
               </table>
@@ -485,19 +340,17 @@
 </template>
 
 <script setup>
-import { computed } from 'vue';
+import { computed, ref, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '../stores/authStore';
 import { useApplicationStore } from '../stores/applicationStore';
 import { useConfirmationModalStore } from '../stores/confirmationModalStore';
-import { toast } from 'vue-sonner';
+import apiClient from '../services/api';
 import {
   IconTrash,
   IconBriefcase,
-  IconHeartHandshake,
   IconVideo,
   IconChevronRight,
-  IconMail,
 } from '@tabler/icons-vue';
 import {
   Menu,
@@ -515,8 +368,36 @@ const authStore = useAuthStore();
 const applicationStore = useApplicationStore();
 const confirmationModalStore = useConfirmationModalStore();
 
+const backendApplications = ref([]);
+const isLoading = ref(false);
+
+const fetchApplications = async () => {
+  isLoading.value = true;
+  try {
+    const response = await apiClient.get('/applicant/applications');
+    backendApplications.value = response.data.applications.map((app) => ({
+      id: app.application_id,
+      job: {
+        id: app.job_id,
+        title: app.job_title,
+        location: app.job_location,
+      },
+      status: app.status,
+      appliedDate: new Date(app.applied_on).toLocaleDateString(),
+    }));
+  } catch (error) {
+    console.error('Failed to fetch applications:', error);
+  } finally {
+    isLoading.value = false;
+  }
+};
+
+onMounted(() => {
+  fetchApplications();
+});
+
 const startInterview = (applicationId) => {
-  const application = allApplications.value.find(
+  const application = applications.value.find(
     (app) => app.id === applicationId
   );
   applicationStore.startInterview(applicationId);
@@ -527,38 +408,13 @@ const completeInterview = (applicationId, result) => {
   applicationStore.completeInterview(applicationId, result);
 };
 
-const allApplications = computed(() => applicationStore.getApplications);
-const applications = computed(() =>
-  allApplications.value.map((app) => ({
-    ...app,
-    appliedDate: new Date(
-      Date.now() - Math.random() * 30 * 24 * 60 * 60 * 1000
-    ).toLocaleDateString(),
-  }))
-);
-const offers = computed(() =>
-  applications.value
-    .filter((app) => app.status === 'Accepted')
-    .map((app) => ({
-      ...app,
-      offerDate: new Date(
-        Date.now() - Math.random() * 7 * 24 * 60 * 60 * 1000
-      ).toLocaleDateString(),
-      ctc: `₹${Math.floor(Math.random() * 4 + 8)} lakhs`,
-    }))
-);
+const applications = computed(() => backendApplications.value);
 const interviews = computed(() =>
   applications.value
     .filter((app) => app.status === 'Under Review')
     .map((app) => ({
       ...app,
-      interviewDate:
-        new Date(
-          Date.now() + Math.random() * 7 * 24 * 60 * 60 * 1000
-        ).toLocaleDateString() +
-        ' - ' +
-        Math.floor(Math.random() * 12 + 9) +
-        ':00 AM',
+      interviewDate: 'To be scheduled',
     }))
 );
 
@@ -576,12 +432,6 @@ const withdrawApplication = (applicationId) => {
 
 const executeWithdraw = (applicationId) => {
   applicationStore.removeApplication(applicationId);
-  toast.success('Application withdrawn successfully');
-};
-
-const contactHR = (application) => {
-  // Dummy contact: open mailto
-  window.location.href = `mailto:hr@company.com?subject=Regarding Offer for ${application.job.title}`;
 };
 </script>
 

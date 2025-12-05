@@ -4,8 +4,6 @@
     :class="{ 'pt-12': !authStore.isLoggedIn }"
   >
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-12">
-
-
       <!-- Error State -->
       <div v-if="error" class="flex items-center justify-center h-96">
         <div class="text-center">
@@ -127,6 +125,8 @@
                   ? 'Complete Profile to apply'
                   : isInterviewed(job.id)
                   ? 'Interview Completed'
+                  : isApplying
+                  ? 'Applying...'
                   : 'Apply'
               }}
             </button>
@@ -155,7 +155,6 @@
 </template>
 
 <script>
-import { toast } from 'vue-sonner';
 import { useApplicationStore } from '../stores/applicationStore';
 import { useAuthStore } from '../stores/authStore';
 import { useConfirmationModalStore } from '../stores/confirmationModalStore';
@@ -163,6 +162,7 @@ import { formatSalary, formatDate } from '@/utils/formatters';
 import apiClient from '../services/api';
 import { useLoadingStore } from '../stores/loadingStore';
 import JobDescriptionPreview from '@/components/JobDescriptionPreview.vue';
+import { indexedDbService } from '../services/indexedDbService';
 
 export default {
   name: 'JobDetailView',
@@ -174,6 +174,7 @@ export default {
       jobData: null,
       error: null,
       generatedJDObj: null,
+      isApplying: false,
     };
   },
   mounted() {
@@ -290,28 +291,50 @@ export default {
         console.error('Error fetching job details:', error);
         console.error('Error response:', error.response?.data);
         this.error = error.response?.data?.error || 'Failed to load job details';
-        toast.error(this.error);
       } finally {
         loadingStore.stopLoading();
       }
     },
-    startInterview(job) {
-      const authStore = useAuthStore();
-      if (job.status === 'closed') return;
-      if (!authStore.isLoggedIn) return this.$router.push('/login');
-      if (!authStore.hasProfile)
-        return this.$router.push({
-          path: '/profile-setup',
-          query: { redirect: this.$route.fullPath },
-        });
-      const appStore = useApplicationStore();
-      if (!appStore.isApplied(job.id)) {
-        appStore.addApplication(job);
-      }
-      // Redirect to job detail page after applying
-      this.$router.push(`/jobs/${job.id}`);
-    },
-    goBack() {
+    async startInterview(job) {
+       const authStore = useAuthStore();
+       if (job.status === 'closed') return;
+       if (!authStore.isLoggedIn) return this.$router.push('/login');
+       if (!authStore.hasProfile)
+         return this.$router.push({
+           path: '/profile-setup',
+           query: { redirect: this.$route.fullPath },
+         });
+
+       const appStore = useApplicationStore();
+       if (appStore.isApplied(job.id)) {
+           this.$router.push('/home');
+           return;
+       }
+
+       this.isApplying = true;
+
+       try {
+         // Analyze resume and create application
+         const analyzeResponse = await apiClient.post('/api/resumes/analyze', {
+             user_id: authStore.user.id,
+             job_id: job.id
+         });
+
+         const applicationId = analyzeResponse.data.application_id;
+         const aiOutput = analyzeResponse.data.ai_output_structured;
+         
+         // Add application and immediately redirect to home
+         appStore.addApplication(job);
+         this.$router.push('/home');
+
+       } catch (error) {
+         console.error('Application failed:', error);
+         this.error = error.response?.data?.error || 'Failed to apply for job';
+       } finally {
+         this.isApplying = false;
+       }
+     },
+     goBack() {
       const backRoute = this.$route.path.startsWith('/explore')
         ? '/explore'
         : '/jobs';
