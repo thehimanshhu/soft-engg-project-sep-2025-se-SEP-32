@@ -7,8 +7,6 @@ from typing import Dict, Any, Optional, Tuple, List
 from datetime import datetime
 
 import requests
-import pdfplumber  # currently unused but kept for potential future PDF parsing enhancements
-
 
 class AutofillFormService:
     """Service class for auto-filling application forms from PDF resumes using VA API."""
@@ -313,21 +311,9 @@ class AutofillFormService:
                 "achievements": "; ".join(achievements_list) if achievements_list else "",
             }
             
-            # Structured data suitable for saving into Profile model
-            structured_profile_data = {
-                "personal_info": personal_info,
-                "education": education_list,
-                "skills": skills_list,
-                "professional_experience": experience_list,
-                "projects": projects_list,
-                "professional_summary": professional_summary,
-                "achievements": achievements_list,
-            }
-            
             return {
                 "success": True,
                 "form_data": form_data,
-                "structured_data": structured_profile_data,
                 "error": None,
             }
             
@@ -336,7 +322,6 @@ class AutofillFormService:
                 "success": False,
                 "error": f"Failed to autofill form: {str(e)}",
                 "form_data": None,
-                "structured_data": None,
             }
 
 
@@ -358,13 +343,11 @@ class AutofillFormService:
                 end_date = exp.get("end_date", "Present")
                 
                 if start_date:
-                    # Extract a 4-digit year from the start_date string
                     start_year_match = re.search(r"(\d{4})", start_date)
                     if start_year_match:
                         start_year = int(start_year_match.group(1))
                         
                         if end_date and str(end_date).lower() != "present":
-                            # Extract a 4-digit year from the end_date string
                             end_year_match = re.search(r"(\d{4})", str(end_date))
                             if end_year_match:
                                 end_year = int(end_year_match.group(1))
