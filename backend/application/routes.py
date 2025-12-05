@@ -6,6 +6,7 @@ import os
 import uuid
 import logging
 from datetime import datetime, timedelta
+from sqlalchemy.exc import IntegrityError
 
 # Configure logging
 logger = logging.getLogger(__name__)
@@ -408,18 +409,15 @@ def autofill_form():
             return jsonify({"error": error_msg}), 500
 
         form_data = result.get("form_data") or {}
-        structured_data = result.get("structured_data") or {}
 
         # Log full extracted data
         logger.info("[autofill_form] ✓ Extraction successful")
         logger.info(f"[autofill_form] Full form_data: {form_data}")
-        logger.info(f"[autofill_form] Full structured_data: {structured_data}")
 
         # Only return data; saving to Profile happens on a separate endpoint
         return jsonify({
             "message": "Form autofilled successfully",
             "form_data": form_data,
-            "structured_data": structured_data,
         }), 200
 
     except ValueError as ve:
@@ -493,46 +491,81 @@ def get_profile(user_id):
         return jsonify({"error": f"Failed to retrieve profile: {str(e)}"}), 500
 
 
+def parse_education_string(edu_string: str) -> dict:
+    """Converts a flattened education string to a structured dictionary."""
+    if not edu_string:
+        return {}
+    
+    parts = [p.strip() for p in edu_string.split(',')]
+    
+    year = parts[-1] if parts else None
+    institution = parts[-2].strip() if len(parts) > 1 else None
+    program = ", ".join(parts[:-2]).strip() if len(parts) > 2 else parts[0]
+    
+    return {
+        "institution": institution,
+        "program": program,
+        "year": year
+    }
+
+def parse_experience_string(exp_string: str) -> dict:
+    """Converts a flattened experience string to a structured dictionary."""
+    if not exp_string:
+        return {}
+    
+    parts = [p.strip() for p in exp_string.split('|', 2)]
+    
+    header = parts[0] if len(parts) > 0 else ""
+    dates = parts[1] if len(parts) > 1 else ""
+    summary = parts[2] if len(parts) > 2 else ""
+
+    # Extract Title and Organization from header (Format: "Title, Company")
+    header_parts = [p.strip() for p in header.split(',', 1)]
+    title = header_parts[0] if len(header_parts) > 0 else None
+    organization = header_parts[1] if len(header_parts) > 1 else None
+    
+    # Extract dates (Format: "Start Date - End Date")
+    start_date = dates.split(' - ')[0].strip() if ' - ' in dates else dates.strip()
+    end_date = dates.split(' - ')[-1].strip() if ' - ' in dates and len(dates.split(' - ')) > 1 else 'Present'
+    
+    return {
+        "title": title,
+        "organization": organization,
+        "start_date": start_date,
+        "end_date": end_date,
+        "summary": summary
+    }
+
 @app.route('/api/profile/<user_id>', methods=['POST'])
 @swag_from("swagger_specs/profile-save.yaml")
 def save_profile(user_id):
     """
-    Save (create or update) a user's Profile from form/structured data.
-
-    Expected JSON body (either full payload or under `structured_data` key):
-    {
-      "structured_data": {
-        "personal_info": {...},
-        "education": [...],
-        "skills": [...],
-        "professional_experience": [...],
-        "projects": [...],
-        "achievements": [...],            # optional
-        "professional_summary": "..."     # optional
-      }
-    }
+    Save (create or update) a user's Profile from form/structured data, 
+    transforming flat string lists back into structured dictionaries for persistence.
     """
     logger.info(f"[POST /api/profile] Request started | user_id={user_id}")
 
     try:
         try:
             user_uuid = uuid.UUID(user_id)
-            logger.debug(f"[POST /api/profile] UUID conversion successful | user_uuid={user_uuid}")
         except (ValueError, TypeError) as e:
-            logger.warning(f"[POST /api/profile] Invalid UUID format | user_id={user_id} | error={str(e)}")
+            logger.warning(f"[POST /api/profile] Invalid UUID format | error={str(e)}")
             return jsonify({"error": "Invalid user_id format, must be a UUID."}), 400
 
         payload = request.get_json(silent=True) or {}
+        print(f"Payload: {payload}")
         structured = payload.get("structured_data") or payload
+        
+        raw_education = structured.get("education", [])
+        if raw_education and isinstance(raw_education, list) and isinstance(raw_education[0], str):
+            structured["education"] = [parse_education_string(e) for e in raw_education if e and e.strip()]
 
-        logger.debug(f"[POST /api/profile] Payload received | user_uuid={user_uuid} | payload_keys={list(payload.keys())}")
-        logger.debug(f"[POST /api/profile] Structured data keys | keys={list(structured.keys())}")
+        # 2. Transform Professional Experience
+        raw_experience = structured.get("professional_experience", [])
+        if raw_experience and isinstance(raw_experience, list) and isinstance(raw_experience[0], str):
+            structured["professional_experience"] = [parse_experience_string(e) for e in raw_experience if e and e.strip()]
 
-        # Log personal_info to verify no auth user data pollution
         personal_info = structured.get("personal_info", {})
-        logger.info(f"[POST /api/profile] Personal info | user_uuid={user_uuid} | name={personal_info.get('name')} | email={personal_info.get('email')} | phone={personal_info.get('phone')}")
-
-        from .models import Profile  # local import to avoid circular issues
 
         logger.debug(f"[POST /api/profile] Querying for existing profile | user_uuid={user_uuid}")
         profile = Profile.query.filter_by(user_id=user_uuid).first()
@@ -550,11 +583,8 @@ def save_profile(user_id):
                 professional_summary=structured.get("professional_summary"),
             )
             db.session.add(profile)
-            logger.debug(f"[POST /api/profile] Profile object created and added to session | profile_id={id(profile)}")
         else:
             logger.info(f"[POST /api/profile] Updating existing profile | user_uuid={user_uuid} | profile_id={profile.id}")
-            logger.debug(f"[POST /api/profile] Old personal_info | name={profile.personal_info.get('name') if profile.personal_info else None}")
-
             profile.personal_info = structured.get("personal_info")
             profile.education = structured.get("education")
             profile.skills = structured.get("skills")
@@ -565,9 +595,6 @@ def save_profile(user_id):
             if "professional_summary" in structured:
                 profile.professional_summary = structured.get("professional_summary")
 
-            logger.debug(f"[POST /api/profile] New personal_info | name={profile.personal_info.get('name') if profile.personal_info else None}")
-
-        logger.debug(f"[POST /api/profile] Committing to database | user_uuid={user_uuid}")
         db.session.commit()
         logger.info(f"[POST /api/profile] Database commit successful | user_uuid={user_uuid} | profile_id={profile.id}")
 
@@ -578,6 +605,7 @@ def save_profile(user_id):
                 "user_id": str(profile.user_id),
             },
         }), 200
+        
     except Exception as e:
         logger.error(f"[POST /api/profile] Exception occurred | user_id={user_id} | error={str(e)} | traceback={traceback.format_exc()}")
         db.session.rollback()
@@ -626,11 +654,16 @@ def analyze_resume():
         if not job_post:
             return jsonify({"error": "Job post not found"}), 404
 
-        # Create a new application for this analysis
-        application = Application(
-            applicant_id=user_uuid,
-            job_id=job_post.id,
-        )
+        application = Application.query.filter_by(
+            applicant_id=user_uuid, 
+            job_id=job_post.id
+        ).first()
+
+        if not application:
+            application = Application(
+                applicant_id=user_uuid,
+                job_id=job_post.id,
+            )
         db.session.add(application)
         db.session.commit()
 
@@ -739,7 +772,6 @@ def create_application():
     try:
         data = request.get_json() or {}
 
-        # Validate required fields
         if 'job_id' not in data:
             return jsonify({"error": "job_id is required"}), 400
         if 'applicant_id' not in data:
@@ -747,18 +779,27 @@ def create_application():
 
         job_id = data['job_id']
         applicant_id = data['applicant_id']
-
-        # Validate that job_post exists
+        
         job_post = JobPost.query.get(job_id)
         if not job_post:
             return jsonify({"error": "Job post not found"}), 404
 
-        # Validate that user exists
         user = User.query.get(applicant_id)
         if not user:
             return jsonify({"error": "User not found"}), 404
 
-        # Create application
+        existing_application = Application.query.filter_by(
+            job_id=job_id, 
+            applicant_id=applicant_id
+        ).first()
+
+        if existing_application:
+            return jsonify({
+                "error": "This applicant has already applied to this job.",
+                "application_id": str(existing_application.id)
+            }), 409 
+
+        # 4. Create application
         application = Application(
             job_id=job_id,
             applicant_id=applicant_id,
@@ -775,6 +816,10 @@ def create_application():
             "applicant_id": str(application.applicant_id),
             "status": application.status
         }), 201
+
+    except IntegrityError as e:
+        db.session.rollback()
+        return jsonify({"error": "Application already exists (Concurrency Conflict)."}), 409
 
     except Exception as e:
         db.session.rollback()
@@ -794,6 +839,15 @@ def generate_job_description():
             return jsonify({
                 'error': f"Missing required fields: {', '.join(missing)}"
             }), 400
+
+        job_title = data['title']
+        
+        existing_post = JobPost.query.filter_by(title=job_title).first()
+        if existing_post:
+            return jsonify({
+                'error': f"A job post with the title '{job_title}' already exists.",
+                'job_post_id': str(existing_post.id)
+            }), 409 # 409 Conflict
 
         # Generate JD using JDGeneratorService
         generator = JDGeneratorService()
@@ -843,6 +897,14 @@ def generate_job_description():
                 'hr_manager_id': str(job_post.hr_manager_id)
             }
         }), 201
+
+    except IntegrityError as ie:
+        db.session.rollback()
+        # This catches the race condition where another process created the title 
+        # after the check but before this commit.
+        return jsonify({
+            'error': f"A job post with the title '{job_title}' already exists (Concurrency Conflict)."
+        }), 409
 
     except ValueError as ve:
         return jsonify({'error': str(ve)}), 400
