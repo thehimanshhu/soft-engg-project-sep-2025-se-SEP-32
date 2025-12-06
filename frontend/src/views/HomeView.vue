@@ -109,7 +109,7 @@
                   <div class="flex items-center gap-3" @click.stop>
                     
                     <button
-                       v-if="application.status && application.status == ScreeningScheduled"
+                       v-if="application.status === 'ScreeningScheduled'"
                        @click="$router.push(`/interview/${application.test_details.test_result_id}`)"
                        class="btn-primary"
                      >
@@ -321,7 +321,7 @@ const startPolling = () => {
 onMounted(() => {
   // Load from cache or fetch fresh data
   applicationStore.fetchApplications();
-  startPolling();
+  //startPolling();
 });
 
 onUnmounted(() => {
