@@ -31,6 +31,7 @@ export const useApplicationStore = defineStore('applicationStore', {
               status: app.status,
               appliedDate: new Date(app.applied_on).toLocaleDateString(),
               match: app.ai_score !== null && app.ai_score !== undefined ? (Math.round(app.ai_score * 100) / 100) : null,
+              test_details: app.test_details
             }));
           },
           forceRefresh
