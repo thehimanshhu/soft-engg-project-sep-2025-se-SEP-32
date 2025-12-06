@@ -1509,35 +1509,34 @@ def get_applicant_applications():
         )
     
         results = []
-
         for application in applications:
             job = application.job_post
 
-        candidate_test_result = None
-        test_result_data = None
-        if application.status == "ScreeningScheduled":
-            candidate_test_result = CandidateTestResult.query.filter_by(
-                application_id=application.id
-            ).one_or_none()
+            candidate_test_result = None
+            test_result_data = None
+            if application.status == "ScreeningScheduled":
+                candidate_test_result = CandidateTestResult.query.filter_by(
+                    application_id=application.id
+                ).one_or_none()
 
-            if candidate_test_result:
-                test_result_data = {
-                    "test_result_id": str(candidate_test_result.id),
-                    "test_status": candidate_test_result.status,
-                    "scheduled_at": candidate_test_result.scheduled_at.isoformat() if candidate_test_result.scheduled_at else None,
-                    "expiry_date": candidate_test_result.expiry_date.isoformat() if candidate_test_result.expiry_date else None,
-                }
+                if candidate_test_result:
+                    test_result_data = {
+                        "test_result_id": str(candidate_test_result.id),
+                        "test_status": candidate_test_result.status,
+                        "scheduled_at": candidate_test_result.scheduled_at.isoformat() if candidate_test_result.scheduled_at else None,
+                        "expiry_date": candidate_test_result.expiry_date.isoformat() if candidate_test_result.expiry_date else None,
+                    }
 
-        results.append({
-            "application_id": str(application.id),
-            "job_id": str(job.id) if job else None,
-            "job_title": job.title if job else None,
-            "job_location": job.location if job else None,
-            "status": application.status,
-            "applied_on": application.application_date.isoformat(),
-            "ai_score": application.ai_score,
-            "test_details": test_result_data
-        })
+            results.append({
+                "application_id": str(application.id),
+                "job_id": str(job.id) if job else None,
+                "job_title": job.title if job else None,
+                "job_location": job.location if job else None,
+                "status": application.status,
+                "applied_on": application.application_date.isoformat(),
+                "ai_score": application.ai_score,
+                "test_details": test_result_data
+            })
 
         return jsonify({
             "count": len(results),
