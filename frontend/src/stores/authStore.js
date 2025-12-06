@@ -169,9 +169,15 @@ export const useAuthStore = defineStore('authStore', {
       this.loading = true;
       this.error = null;
       try {
-        const response = await apiClient.get(`/api/profile/${userId}`);
-        if (response.data.profile) {
-          this.profile = response.data.profile;
+        const profile = await this.cachedFetch(
+          `user-profile-${userId}`,
+          async () => {
+            const response = await apiClient.get(`/api/profile/${userId}`);
+            return response.data.profile;
+          }
+        );
+        if (profile) {
+          this.profile = profile;
           this.hasProfile = true;
           this.profileMetadata.saved = true;
           this.profileMetadata.lastSyncedAt = new Date().toISOString();

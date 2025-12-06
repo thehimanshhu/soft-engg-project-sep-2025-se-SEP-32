@@ -1,6 +1,7 @@
 <template>
   <div class="bg-background-light dark:bg-background-dark min-h-screen">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-8">
+    <LoadingSpinner v-if="loading" message="Loading dashboard..." />
+    <div v-else class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-8">
       <div class="flex justify-between items-center mb-8">
         <h1 class="heading-1">Dashboard</h1>
         <!-- <button @click="$router.push('/jobs')" class="btn-primary">
@@ -8,8 +9,13 @@
         </button> -->
       </div>
 
+      <!-- Error Message -->
+      <div v-if="error" class="bg-red-50 dark:bg-red-900 border border-red-200 dark:border-red-700 rounded-lg p-4 mb-8">
+        <p class="text-red-800 dark:text-red-200">{{ error }}</p>
+      </div>
+
       <!-- Statistics Section -->
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-8 mt-8 mb-8">
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-8 mt-8 mb-8">
         <div
           class="card flex flex-col justify-between rounded-3xl px-8 pt-10 pb-6"
         >
@@ -42,23 +48,10 @@
           <p
             class="text-6xl sm:text-7xl font-semibold tracking-[-0.03em] text-gray-700 dark:text-white leading-none font-display"
           >
-            {{ stats.pendingReviews }}
+            {{ stats.uniqueApplicants }}
           </p>
           <p class="mt-4 text-sm text-gray-500 dark:text-gray-400">
-            pending reviews
-          </p>
-        </div>
-
-        <div
-          class="card flex flex-col justify-between rounded-3xl px-8 pt-10 pb-6"
-        >
-          <p
-            class="text-6xl sm:text-7xl font-semibold tracking-[-0.03em] text-gray-700 dark:text-white leading-none font-display"
-          >
-            {{ stats.activeCandidates }}
-          </p>
-          <p class="mt-4 text-sm text-gray-500 dark:text-gray-400">
-            active candidates
+            unique applicants
           </p>
         </div>
       </div>
@@ -153,20 +146,34 @@
 </template>
 
 <script>
-import recentApplications from '@/assets/recentApplications.json';
+import { useDashboardStore } from '@/stores/dashboardStore';
+import LoadingSpinner from '@/components/LoadingSpinner.vue';
 
 export default {
   name: 'HRDashboardView',
-  data() {
-    return {
-      stats: {
-        totalJobs: 6,
-        totalApplications: 24,
-        pendingReviews: 8,
-        activeCandidates: 15,
-      },
-      recentApplications,
-    };
+  components: {
+    LoadingSpinner,
+  },
+  setup() {
+    const dashboardStore = useDashboardStore();
+    return { dashboardStore };
+  },
+  computed: {
+    stats() {
+      return this.dashboardStore.stats;
+    },
+    recentApplications() {
+      return this.dashboardStore.recentApplications;
+    },
+    loading() {
+      return this.dashboardStore.loading;
+    },
+    error() {
+      return this.dashboardStore.error;
+    },
+  },
+  mounted() {
+    this.dashboardStore.fetchDashboardData();
   },
   methods: {
     formatDate(dateString) {

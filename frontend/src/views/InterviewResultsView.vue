@@ -65,14 +65,14 @@
         </div>
       </section>
 
-      <!-- Actions (UNCHANGED) -->
+      <!-- Actions -->
       <div class="flex gap-3 mt-10">
-        <button
-          @click="goBack"
-          class="border border-gray-300 hover:bg-gray-50 px-5 py-2.5 btn-secondary"
+        <router-link
+          to="/explore"
+          class="border border-gray-300 hover:bg-gray-50 px-5 py-2.5 btn-secondary inline-flex items-center justify-center"
         >
           Browse More Jobs
-        </button>
+        </router-link>
         <button
           @click="goToProfile"
           class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 btn-primary"
@@ -131,9 +131,13 @@ export default {
           salary: job.salary_range,
         }));
         
+        // Get the actual application from the store to find the real job ID
+        const actualApplication = appStore.applications.find(app => app.id === applicationId);
+        const jobId = actualApplication?.job?.id || 1;
+        
         this.application = {
           id: applicationId,
-          jobId: 1,
+          jobId: jobId,
           status: this.result,
         };
         

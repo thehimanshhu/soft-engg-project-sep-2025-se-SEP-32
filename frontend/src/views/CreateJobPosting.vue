@@ -25,6 +25,7 @@ import { useRouter, useRoute } from 'vue-router';
 import { TabGroup, TabList, Tab, TabPanels, TabPanel } from '@headlessui/vue';
 import { NumberFieldRoot, NumberFieldInput } from 'reka-ui';
 import ListboxSelector from '../components/ListboxSelector.vue';
+import FixedActionBar from '../components/FixedActionBar.vue';
 import apiClient from '../services/api';
 
 const router = useRouter();
@@ -455,31 +456,31 @@ const onPublish = async () => {
         <div v-else class="space-y-6">
           <TabGroup>
             <TabList
-              class="flex space-x-8 border-b-[1px] dark:border-border-dark/50 w-full mb-6"
-            >
+               class="sticky top-0 z-10 flex mb-6 sm:mb-8 space-x-3 sm:space-x-6 lg:space-x-8 border-b-[1px] dark:border-border-dark/50 w-full bg-background-light dark:bg-background-dark pt-4 overflow-x-auto min-w-max sm:min-w-0"
+             >
               <Tab v-slot="{ selected }" as="template">
                 <button
-                  class="relative inline-flex items-center justify-center pb-4 text-md font-medium focus:outline-none"
+                  class="relative inline-flex items-center justify-center pb-3 sm:pb-4 text-xs sm:text-md font-medium focus:outline-none whitespace-nowrap"
                   :class="
                     selected
                       ? 'text-gray-800 dark:text-blue-400 border-b-2 border-blue-600 dark:border-blue-400'
                       : 'text-gray-500 dark:text-gray-400 border-b-2 border-transparent'
                   "
                 >
-                  <IconEdit class="w-5 h-5 mr-2" :stroke-width="1.5" />
+                  <IconEdit class="w-4 sm:w-5 h-4 sm:h-5 mr-1 sm:mr-2" :stroke-width="1.5" />
                   Edit
                 </button>
               </Tab>
               <Tab v-slot="{ selected }" as="template">
                 <button
-                  class="relative inline-flex items-center justify-center pb-4 text-md font-medium focus:outline-none"
+                  class="relative inline-flex items-center justify-center pb-3 sm:pb-4 text-xs sm:text-md font-medium focus:outline-none whitespace-nowrap"
                   :class="
                     selected
                       ? 'text-gray-800 dark:text-blue-400 border-b-2 border-blue-600 dark:border-blue-400'
                       : 'text-gray-500 dark:text-gray-400 border-b-2 border-transparent'
                   "
                 >
-                  <IconEye class="w-5 h-5 mr-2" :stroke-width="1.5" />
+                  <IconEye class="w-4 sm:w-5 h-4 sm:h-5 mr-1 sm:mr-2" :stroke-width="1.5" />
                   Preview
                 </button>
               </Tab>
@@ -798,11 +799,8 @@ const onPublish = async () => {
       </div>
     </div>
 
-    <!-- Sticky Bottom Floating Action Buttons -->
-    <div
-      v-if="!isLoading && currentStep === 0"
-      class="sticky bottom-0 w-full flex justify-center pointer-events-auto py-8 bg-gradient-to-t from-background-light via-background-light/80 to-transparent dark:from-background-dark dark:via-background-dark/80 dark:to-transparent"
-    >
+    <!-- Fixed Bottom Action Buttons - Step 0 -->
+    <FixedActionBar v-if="!isLoading && currentStep === 0">
       <form @submit.prevent="continueToStep2">
         <button
           type="submit"
@@ -812,59 +810,55 @@ const onPublish = async () => {
           <IconArrowRight class="w-5 h-5" :stroke-width="1.5" />
         </button>
       </form>
-    </div>
+    </FixedActionBar>
 
-    <div
-      v-if="!isLoading && currentStep === 1 && !isGenerating"
-      class="sticky bottom-0 w-full flex justify-center pointer-events-auto py-8 bg-gradient-to-t from-background-light via-background-light/80 to-transparent dark:from-background-dark dark:via-background-dark/80 dark:to-transparent"
-    >
-      <div class="flex gap-4">
-        <button @click="currentStep = 0" class="btn-secondary">Back</button>
-        <button
-          @click="generateJobDescription"
-          :disabled="isGenerating"
-          class="btn-secondary flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+    <!-- Fixed Bottom Action Buttons - Step 1 -->
+    <FixedActionBar v-if="!isLoading && currentStep === 1 && !isGenerating">
+      <button @click="currentStep = 0" class="btn-secondary">Back</button>
+      <button
+        @click="generateJobDescription"
+        :disabled="isGenerating"
+        class="btn-secondary flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        <IconRefresh
+          class="w-5 h-5"
+          :stroke-width="1.5"
+          :class="{ 'animate-spin': isGenerating }"
+        />
+        Regenerate
+      </button>
+      <button
+        @click="onPublish"
+        :disabled="isPublishing"
+        class="btn-primary flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed shadow-xl hover:shadow-2xl transition-shadow"
+      >
+        <svg
+          v-if="isPublishing"
+          class="animate-spin h-5 w-5 text-white"
+          xmlns="http://www.w3.org/2000/svg"
+          fill="none"
+          viewBox="0 0 24 24"
         >
-          <IconRefresh
-            class="w-5 h-5"
-            :stroke-width="1.5"
-            :class="{ 'animate-spin': isGenerating }"
-          />
-          Regenerate
-        </button>
-        <button
-          @click="onPublish"
-          :disabled="isPublishing"
-          class="btn-primary flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed shadow-xl hover:shadow-2xl transition-shadow"
-        >
-          <svg
-            v-if="isPublishing"
-            class="animate-spin h-5 w-5 text-white"
-            xmlns="http://www.w3.org/2000/svg"
-            fill="none"
-            viewBox="0 0 24 24"
-          >
-            <circle
-              class="opacity-25"
-              cx="12"
-              cy="12"
-              r="10"
-              stroke="currentColor"
-              stroke-width="4"
-            ></circle>
-            <path
-              class="opacity-75"
-              fill="currentColor"
-              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-            ></path>
-          </svg>
-          <IconCheck v-else class="w-5 h-5" />
-          <span>{{
-            isPublishing ? 'Publishing...' : 'Publish Job Posting'
-          }}</span>
-        </button>
-      </div>
-    </div>
+          <circle
+            class="opacity-25"
+            cx="12"
+            cy="12"
+            r="10"
+            stroke="currentColor"
+            stroke-width="4"
+          ></circle>
+          <path
+            class="opacity-75"
+            fill="currentColor"
+            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+          ></path>
+        </svg>
+        <IconCheck v-else class="w-5 h-5" />
+        <span>{{
+          isPublishing ? 'Publishing...' : 'Publish Job Posting'
+        }}</span>
+      </button>
+    </FixedActionBar>
   </div>
 </template>
 

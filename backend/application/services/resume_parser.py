@@ -8,6 +8,11 @@ from dotenv import load_dotenv
 from langchain_google_genai import ChatGoogleGenerativeAI
 
 from ..models import db, Application, JobPost, ResumeParsingData, Profile
+from sentence_transformers import SentenceTransformer, util
+import json
+import re
+
+semantic_model = SentenceTransformer("all-MiniLM-L6-v2")
 
 load_dotenv()
 
@@ -109,9 +114,18 @@ class ResumeParserService:
         if project_lines:
             sections.append("Projects:\n" + "\n".join(project_lines))
 
+
         skills = profile_data.get("skills") or []
         if skills:
-            sections.append("Skills:\n" + ", ".join(skills))
+            # Ensure all elements are converted to strings before joining
+            skill_strings = []
+            for skill in skills:
+                if isinstance(skill, dict):
+                    skill_strings.extend([str(v) for v in skill.values() if v])
+                elif skill:
+                    skill_strings.append(str(skill))    
+            if skill_strings:
+                sections.append("Skills:\n" + ", ".join(skill_strings))
 
         achievements = profile_data.get("achievements") or []
         if achievements:
@@ -143,12 +157,21 @@ class ResumeParserService:
         Returns:
             Dictionary with analysis and decision
         """
-        if not job_description or not job_description.strip():
+
+        if isinstance(job_description, dict):
+        # Convert dict to formatted string
+            jd_text = self._format_job_description_dict(job_description)
+        else:
+            jd_text = job_description
+        
+        if not jd_text or not jd_text.strip():
             return {
                 "analysis": {"error": "Job description is empty or missing"},
                 "decision": "Error in Analysis",
                 "success": False
             }
+
+
         if not resume_text or not resume_text.strip():
             return {
                 "analysis": {"error": "Resume text is empty or missing"},
@@ -156,12 +179,12 @@ class ResumeParserService:
                 "success": False
             }
         
+        
         prompt = f"""You are an expert HR analyst. Review the structured resume information and the job description, then decide if the candidate qualifies for Level 1 screening.
 
 --- Decision Criteria ---
-1. Skills Match should be above roughly 60%.
-2. Candidate should show relevant project or internship experience.
-3. Educational background should align with the role.
+1. Candidate should show relevant project or internship experience.
+2. Educational background should align with the role.
 
 --- Job Description ---
 {job_description}
@@ -171,14 +194,15 @@ class ResumeParserService:
 
 --- Output Instructions ---
 Respond ONLY with a single valid JSON object containing:
-- "Skills Match": number 0-100 (percent overlap).
-- "Experience Match": short summary of relevant experience.
+- "Experience Match": short summary of relevant professional experience.
+- "Project Match": A score 0-100 (relevance of projects to the job) OR a short summary if score is not feasible.
 - "Education Match": short summary of educational alignment.
 - "Overall Impression": concise summary of strengths/weaknesses.
 - "Red Flags": array of concerning items (use [] if none).
 - "Decision": either "Eligible for Level 1 Screening" or "Not Eligible".
 
 Do not include prose outside of the JSON object."""
+        
 
         response = None
         try:
@@ -188,7 +212,7 @@ Do not include prose outside of the JSON object."""
             if not hasattr(response, 'content') or not response.content:
                 raise ValueError("Gemini response is empty or invalid")
             
-            content = response.content.replace("```json", "").replace("```", "").strip()
+            content = response.content.replace("```json", "").replace("```", "").replace("```JSON", "").replace("```", "").strip()
             if not content:
                 raise ValueError("Response content is empty after cleaning")
             
@@ -219,207 +243,246 @@ Do not include prose outside of the JSON object."""
                 "decision": "Error in Analysis",
                 "success": False
             }
-    
+
+    def _format_job_description_dict(self, jd_dict: Dict[str, Any]) -> str:
+        """
+        Convert job description dictionary to a formatted string.
+        """
+        formatted = []
+        
+        if jd_dict.get('title'):
+            formatted.append(f"Title: {jd_dict['title']}")
+        
+        if jd_dict.get('overview'):
+            formatted.append(f"\nOverview:\n{jd_dict['overview']}")
+        
+        if jd_dict.get('location'):
+            formatted.append(f"\nLocation: {jd_dict['location']}")
+        
+        if jd_dict.get('employment_type'):
+            formatted.append(f"Employment Type: {jd_dict['employment_type']}")
+        
+        if jd_dict.get('salary_range'):
+            formatted.append(f"Salary Range: {jd_dict['salary_range']}")
+        
+        if jd_dict.get('responsibilities'):
+            formatted.append("\nResponsibilities:")
+            for resp in jd_dict['responsibilities']:
+                formatted.append(f"- {resp}")
+        
+        if jd_dict.get('core_qualifications'):
+            formatted.append("\nCore Qualifications:")
+            for qual in jd_dict['core_qualifications']:
+                formatted.append(f"- {qual}")
+        
+        if jd_dict.get('tech_stack'):
+            formatted.append(f"\nTech Stack: {', '.join(jd_dict['tech_stack'])}")
+        
+        if jd_dict.get('benefits'):
+            formatted.append("\nBenefits:")
+            for benefit in jd_dict['benefits']:
+                formatted.append(f"- {benefit}")
+        
+        return "\n".join(formatted)
+
     def _calculate_match_scores(
         self,
         job_post: Any,
         resume_skills: list,
         resume_education: list,
-        resume_experience_years: Optional[float]
+        resume_experience_years: Optional[float],
+        ai_project_match_raw: Any,
+        projects_list_is_empty: bool
     ) -> Dict[str, Optional[int]]:
-        """
-        Calculate match scores by comparing resume data with job description requirements.
-        
-        Returns:
-            Dictionary with scores: skills_overlap_score, education_level_score,
-            experience_relevance_score, total_calculated_score, overall_fit_score
-        """
+
         scores = {
             "skills_overlap_score": None,
             "education_level_score": None,
             "experience_relevance_score": None,
+            "projects_relevance_score": None,
             "total_calculated_score": None,
             "overall_fit_score": None
         }
-        
+
+        def normalize_ai_score(raw_value, default=0):
+            if isinstance(raw_value, (int, float)):
+                return min(100, max(0, int(raw_value)))
+            if isinstance(raw_value, str):
+                match = re.search(r'(\d+)', raw_value)
+                if match:
+                    return min(100, max(0, int(match.group(1))))
+                # If it's a descriptive summary, assume a moderate base score if projects exist
+                if len(raw_value.strip()) > 5:
+                    return 70
+            return default
+
+
         try:
-            # 1. Calculate Skills Overlap Score
             if resume_skills:
-                # Extract required skills from JD
-                jd_skills_text = job_post.required_skills or ""
-                jd_description = job_post.description or ""
                 
-                # Parse skills from required_skills field (could be comma-separated, newline-separated, etc.)
-                jd_skills = []
-                if jd_skills_text:
-                    # Split by common delimiters
-                    jd_skills = [
-                        skill.strip().lower()
-                        for skill in re.split(r'[,;\n\r|]', jd_skills_text)
-                        if skill.strip()
-                    ]
-                
-                # Also extract skills from description if needed (look for common patterns)
-                if jd_description and not jd_skills:
-                    # Try to find skills mentioned in description
-                    skill_patterns = re.findall(r'\b([A-Z][a-z]+(?:\s+[A-Z][a-z]+)*)\b', jd_description)
-                    jd_skills.extend([s.lower() for s in skill_patterns if len(s) > 2])
-                
-                # Normalize resume skills
-                resume_skills_normalized = [str(skill).strip().lower() for skill in resume_skills if skill]
-                
-                # Calculate overlap with fuzzy matching
-                if jd_skills:
-                    matched_skills = set()
-                    jd_skills_set = set(jd_skills)
-                    
-                    # Exact matches
-                    matched_skills.update(set(resume_skills_normalized) & jd_skills_set)
-                    
-                    # Partial/substring matching for similar skills
-                    for jd_skill in jd_skills:
-                        for resume_skill in resume_skills_normalized:
-                            # Check if one contains the other (case-insensitive)
-                            if jd_skill in resume_skill or resume_skill in jd_skill:
-                                matched_skills.add(jd_skill)
-                                matched_skills.add(resume_skill)
-                            # Check for word-level matches (e.g., "Python" matches "Python Programming")
-                            jd_words = set(jd_skill.split())
-                            resume_words = set(resume_skill.split())
-                            if jd_words and resume_words and (jd_words & resume_words):
-                                matched_skills.add(jd_skill)
-                                matched_skills.add(resume_skill)
-                    
-                    # Calculate overlap ratio
-                    unique_jd_skills = len(jd_skills_set)
-                    if unique_jd_skills > 0:
-                        # Count how many JD skills were matched
-                        matched_jd_skills = len([s for s in jd_skills_set if s in matched_skills])
-                        overlap_ratio = matched_jd_skills / unique_jd_skills
-                        scores["skills_overlap_score"] = min(100, int(overlap_ratio * 100))
-                    else:
-                        scores["skills_overlap_score"] = 50
+                raw_jd = job_post.generated_jd
+                if isinstance(raw_jd, dict):
+                    jd_text = " ".join([
+                        raw_jd.get("title", ""),
+                        raw_jd.get("overview", ""),
+                        " ".join(raw_jd.get("responsibilities", [])),
+                        " ".join(raw_jd.get("core_qualifications", [])),
+                        " ".join(raw_jd.get("tech_stack", []))
+                    ])
+                elif isinstance(raw_jd, list):
+                    jd_text = " ".join(raw_jd)
                 else:
-                    # If no JD skills specified, give a neutral score
-                    scores["skills_overlap_score"] = 50
+                    jd_text = str(raw_jd)
+
+                jd_skills_extracted = re.findall(
+                    r'\b([A-Za-z][A-Za-z0-9+.\- ]{1,30})\b', jd_text
+                )
+
+                jd_skills = list({
+                    s.strip().lower() for s in jd_skills_extracted
+                    if 2 < len(s.strip()) < 40
+                })
+
+                if not jd_skills:
+                    scores["skills_overlap_score"] = 0
+                else:
+                    resume_skills_clean = [
+                        (skill.strip().lower()
+                        if isinstance(skill, str)
+                        else (json.dumps(skill).lower() if isinstance(skill, dict) else str(skill).lower())
+                        )
+                        for skill in resume_skills
+                    ]
+
+                    # semantic embedding
+                    jd_emb = semantic_model.encode(jd_skills, convert_to_tensor=True)
+                    res_emb = semantic_model.encode(resume_skills_clean, convert_to_tensor=True)
+
+                    sim_matrix = util.cos_sim(jd_emb, res_emb)
+
+                    total_score = 0
+                    for i in range(len(jd_skills)):
+                        best_sim = sim_matrix[i].max().item()
+
+                        if best_sim >= 0.75:
+                            score = 100
+                        elif best_sim >= 0.50:
+                            score = 70
+                        elif best_sim >= 0.30:
+                            score = 40
+                        else:
+                            score = 0
+                        total_score += score
+
+                    final_skill_score = round(total_score / len(jd_skills))
+                    scores["skills_overlap_score"] = final_skill_score
+            else:
+                scores["skills_overlap_score"] = 0
+
             
-            # 2. Calculate Education Level Score
             if resume_education:
                 jd_education = (job_post.education_level or "").lower()
-                
+
                 if jd_education:
-                    # Education hierarchy (higher is better)
                     education_hierarchy = {
-                        "phd": 5, "doctorate": 5, "ph.d": 5, "ph.d.": 5,
-                        "master": 4, "masters": 4, "ms": 4, "m.sc": 4, "mba": 4, "m.a": 4, "m.a.": 4,
-                        "bachelor": 3, "bachelors": 3, "bs": 3, "b.sc": 3, "ba": 3, "b.a": 3, "b.a.": 3,
-                        "associate": 2, "diploma": 2, "certificate": 1, "high school": 1
+                        "phd": 5, "doctorate": 5, "ph.d": 5,
+                        "master": 4, "ms": 4, "mba": 4,
+                        "bachelor": 3, "bs": 3,
+                        "associate": 2, "diploma": 2,
+                        "certificate": 1, "high school": 1
                     }
-                    
-                    # Find highest education level in resume
+
                     resume_education_text = " ".join([
                         (edu.get("degree") or "") + " " + (edu.get("field_of_study") or "")
-                        for edu in resume_education
-                        if edu and isinstance(edu, dict)
+                        for edu in resume_education if edu and isinstance(edu, dict)
                     ]).lower()
-                    
-                    resume_level = 0
-                    for edu_key, level in education_hierarchy.items():
-                        if edu_key in resume_education_text:
-                            resume_level = max(resume_level, level)
-                    
-                    # Find required education level
-                    jd_level = 0
-                    for edu_key, level in education_hierarchy.items():
-                        if edu_key in jd_education:
-                            jd_level = max(jd_level, level)
-                    
+
+                    resume_level = max(
+                        (level for key, level in education_hierarchy.items() if key in resume_education_text),
+                        default=0
+                    )
+
+                    jd_level = max(
+                        (level for key, level in education_hierarchy.items() if key in jd_education),
+                        default=0
+                    )
+
                     if jd_level > 0:
                         if resume_level >= jd_level:
-                            # Candidate meets or exceeds requirement
                             scores["education_level_score"] = 100
                         else:
-                            # Partial credit based on how close they are
-                            scores["education_level_score"] = max(0, int((resume_level / jd_level) * 100))
+                            scores["education_level_score"] = int((resume_level / jd_level) * 100)
                     else:
-                        scores["education_level_score"] = 50  # Neutral if JD doesn't specify
+                        scores["education_level_score"] = 50
                 else:
-                    scores["education_level_score"] = 50  # Neutral if JD doesn't specify
-            
-            # 3. Calculate Experience Relevance Score
+                    scores["education_level_score"] = 50
+            else:
+                scores["education_level_score"] = 0 # No education listed
+
+           
             if resume_experience_years is not None:
                 jd_experience = job_post.experience_years or ""
-                
-                if jd_experience:
-                    # Extract years from JD (e.g., "3-5 years", "5+ years", "3 years minimum", "3 to 5 years")
-                    # Try to find a range first (e.g., "3-5" or "3 to 5")
-                    range_match = re.search(r'(\d+(?:\.\d+)?)\s*[-–—to]+\s*(\d+(?:\.\d+)?)', jd_experience, re.IGNORECASE)
-                    if range_match:
-                        # Use the minimum requirement from the range
-                        jd_years = float(range_match.group(1))
-                        jd_years_max = float(range_match.group(2))
-                    else:
-                        # Try to find a single number
-                        jd_years_match = re.search(r'(\d+(?:\.\d+)?)', jd_experience)
-                        if jd_years_match:
-                            jd_years = float(jd_years_match.group(1))
-                            jd_years_max = jd_years
-                        else:
-                            jd_years = None
-                    
-                    if jd_years is not None:
-                        if resume_experience_years >= jd_years_max:
-                            # Candidate exceeds maximum requirement
-                            scores["experience_relevance_score"] = 100
-                        elif resume_experience_years >= jd_years:
-                            # Candidate meets minimum requirement
-                            # Score between 80-100 based on how close to max
-                            if jd_years_max > jd_years:
-                                progress = (resume_experience_years - jd_years) / (jd_years_max - jd_years)
-                                scores["experience_relevance_score"] = 80 + int(progress * 20)
-                            else:
-                                scores["experience_relevance_score"] = 100
-                        else:
-                            # Partial credit based on how close they are to minimum
-                            ratio = resume_experience_years / jd_years
-                            scores["experience_relevance_score"] = max(0, min(79, int(ratio * 80)))
-                    else:
-                        # Couldn't parse JD experience, give neutral score
-                        scores["experience_relevance_score"] = 50
+
+                range_match = re.search(r'(\d+(?:\.\d+)?)\s*[-–—to]+\s*(\d+(?:\.\d+)?)', jd_experience, re.IGNORECASE)
+                if range_match:
+                    jd_min = float(range_match.group(1))
+                    jd_max = float(range_match.group(2))
                 else:
-                    scores["experience_relevance_score"] = 50  # Neutral if JD doesn't specify
-            
-            # 4. Calculate Total Calculated Score (average of the three scores)
-            score_values = [
-                scores["skills_overlap_score"],
-                scores["education_level_score"],
-                scores["experience_relevance_score"]
-            ]
-            valid_scores = [s for s in score_values if s is not None]
-            
-            if valid_scores:
-                scores["total_calculated_score"] = int(sum(valid_scores) / len(valid_scores))
+                    yr = re.search(r'(\d+(?:\.\d+)?)', jd_experience)
+                    if yr:
+                        jd_min = jd_max = float(yr.group(1))
+                    else:
+                        jd_min = None
+
+                if jd_min is not None:
+                    if resume_experience_years >= jd_max:
+                        scores["experience_relevance_score"] = 100
+                    elif resume_experience_years >= jd_min:
+                        progress = (resume_experience_years - jd_min) / (jd_max - jd_min) if jd_max > jd_min else 1
+                        scores["experience_relevance_score"] = 80 + int(progress * 20)
+                    else:
+                        ratio = resume_experience_years / jd_min
+                        scores["experience_relevance_score"] = int(ratio * 80)
+                else:
+                    scores["experience_relevance_score"] = 50
             else:
-                scores["total_calculated_score"] = None
+                scores["experience_relevance_score"] = 0
+
+           
+            if not projects_list_is_empty:
+                scores["projects_relevance_score"] = normalize_ai_score(
+                    ai_project_match_raw,
+                    default=0 
+                )
+            else:
+                scores["projects_relevance_score"] = None
             
-            # 5. Overall Fit Score (same as total calculated score, or could be weighted differently)
+            
+            valid_scores = [
+                s for s in [
+                    scores["skills_overlap_score"],
+                    scores["education_level_score"],
+                    scores["experience_relevance_score"],
+                    scores["projects_relevance_score"], 
+                ]
+                if s is not None
+            ]
+
+            scores["total_calculated_score"] = int(sum(valid_scores) / len(valid_scores)) if valid_scores else None
             scores["overall_fit_score"] = scores["total_calculated_score"]
-        
+
         except Exception as e:
-            print(f"[ERROR] Error calculating match scores: {e}")
-            import traceback
-            print(f"[ERROR] Traceback:\n{traceback.format_exc()}")
-            # Return scores with None values if calculation fails
-            pass
-        
+            print(f"[ERROR] Score calculation failed: {e}")
+
         return scores
+
 
     def _calculate_experience(self, experience_list: list) -> Tuple[Optional[float], Optional[str], Optional[str]]:
         """Calculate total experience years and extract latest role/company."""
         if not experience_list:
             return None, None, None
-        
-        latest_exp = experience_list[0]
+
+        latest_exp = next((exp for exp in experience_list if isinstance(exp, dict)), {})
         latest_role = latest_exp.get("title")
         latest_company = latest_exp.get("organization")
         
@@ -428,21 +491,23 @@ Do not include prose outside of the JSON object."""
             now = datetime.now()
             
             for exp in experience_list:
+                if not isinstance(exp, dict): continue
                 start_date = exp.get("start_date", "")
                 end_date = exp.get("end_date", "Present")
                 
                 if start_date:
                     start_year_match = re.search(r'(\d{4})', start_date)
+                    
                     if start_year_match:
                         start_year = int(start_year_match.group(1))
                         
+                        current_end_year = now.year
                         if end_date and end_date.lower() != "present":
                             end_year_match = re.search(r'(\d{4})', end_date)
                             if end_year_match:
-                                end_year = int(end_year_match.group(1))
-                                total_months += (end_year - start_year) * 12
-                        else:
-                            total_months += (now.year - start_year) * 12 + now.month
+                                current_end_year = int(end_year_match.group(1))
+                        
+                        total_months += (current_end_year - start_year) * 12
             
             total_years = round(total_months / 12, 1) if total_months > 0 else None
             return total_years, latest_role, latest_company
@@ -481,7 +546,7 @@ Do not include prose outside of the JSON object."""
         processing_time_ms: int,
         finished_at: datetime,
     ) -> Dict[str, Any]:
-        """Build the structured output dictionary."""
+        """Build the structured output dictionary, using calculated match scores for the breakdown."""
         now_iso = finished_at.replace(microsecond=0).isoformat().replace("+00:00", "Z")
         
         ai_assessment_summary = None
@@ -493,7 +558,6 @@ Do not include prose outside of the JSON object."""
         else:
             ai_assessment_summary = str(analysis_result.get("analysis"))
 
-        # Map education and experience to expected format
         education_history = [
             {
                 "degree": edu.get("program") or edu.get("degree") or "",
@@ -568,11 +632,11 @@ Do not include prose outside of the JSON object."""
                 "ai_summary": ai_assessment_summary,
                 "overall_fit_score": match_scores.get("overall_fit_score"),
                 "match_breakdown": {
-                    "personal_info_score": bool(personal_info),
-                    "education_score": len(education_list),
-                    "skills_score": len(skills_list),
-                    "experience_score": len(experience_list),
-                    "projects_score": len(projects_list),
+                    "skills_overlap_score": match_scores.get("skills_overlap_score"),
+                    "education_level_score": match_scores.get("education_level_score"),
+                    "experience_relevance_score": match_scores.get("experience_relevance_score"),
+                    "projects_relevance_score": match_scores.get("projects_relevance_score"),
+                    "total_calculated_score": match_scores.get("total_calculated_score"),
                 },
             },
         }
@@ -605,6 +669,9 @@ Do not include prose outside of the JSON object."""
         achievements_list = self._ensure_list(profile.achievements)
         professional_summary = profile.professional_summary or ""
 
+        # Determine if projects exist
+        projects_list_is_empty = not bool(projects_list) 
+
         structured_profile = {
             "personal_info": personal_info,
             "education": education_list,
@@ -615,24 +682,25 @@ Do not include prose outside of the JSON object."""
             "professional_summary": professional_summary,
         }
 
-        # Convert structured profile into a text payload for Gemini
         resume_text = self._profile_to_resume_text(structured_profile)
         resume_payload = f"Structured Resume JSON:\n{json.dumps(structured_profile, ensure_ascii=False)}\n\nReadable Resume:\n{resume_text}"
 
         if not resume_text.strip():
             return {"success": False, "error": "Profile data is insufficient to analyze.", "status": 400}
 
-        # 3. AI Analysis and Timing
+        # 3. AI Analysis
         started_at = datetime.now(timezone.utc)
-        # Pass the detailed resume payload and the job description (generated JD) to Gemini
-        analysis_result = self._analyze_resume_with_gemini(resume_payload, job_post.description or "")
+        analysis_result = self._analyze_resume_with_gemini(resume_payload, job_post.generated_jd or "")
         finished_at = datetime.now(timezone.utc)
         processing_time_ms = int((finished_at - started_at).total_seconds() * 1000)
+        
+        # Extract the AI's raw project match score/summary for quantitative calculation
+        ai_project_match_raw = analysis_result.get("analysis", {}).get("Project Match") 
 
-        # 4. Calculate Derived Metrics (Experience and Match Scores)
         total_experience_years, latest_role, latest_company = self._calculate_experience(experience_list)
 
-        education_history = [
+        # 4. Prepare Education for Score Calculation
+        education_for_scoring = [
             {
                 "degree": edu.get("degree") or edu.get("program") or "",
                 "institution": edu.get("institution") or edu.get("school") or "",
@@ -644,14 +712,17 @@ Do not include prose outside of the JSON object."""
             if edu and isinstance(edu, dict)
         ]
 
+        # 5. Calculate Quantitative Scores
         match_scores = self._calculate_match_scores(
             job_post=job_post,
             resume_skills=skills_list,
-            resume_education=education_history,
+            resume_education=education_for_scoring, 
             resume_experience_years=total_experience_years,
+            ai_project_match_raw=ai_project_match_raw, 
+            projects_list_is_empty=projects_list_is_empty, 
         )
 
-        # 5. Build Final Structured Output
+        # 6. Build Final Structured Output
         structured_output = self._build_structured_output(
             analysis_result,
             personal_info,
@@ -669,7 +740,7 @@ Do not include prose outside of the JSON object."""
             finished_at,
         )
 
-        # 6. Persist Results to Database
+        # 7. Persist Results to Database
 
         # Update or create ResumeParsingData
         parsing_row: Optional[ResumeParsingData] = ResumeParsingData.query.filter_by(application_id=application.id).first()
@@ -690,7 +761,7 @@ Do not include prose outside of the JSON object."""
         
         db.session.commit()
 
-        # 7. Return Response
+        # 8. Return Response
         return {
             "success": True,
             "application_id": str(application.id),

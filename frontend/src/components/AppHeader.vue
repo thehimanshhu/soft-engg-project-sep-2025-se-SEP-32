@@ -6,22 +6,13 @@
       class="flex items-center justify-between h-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 select-none subpixel-antialiased"
     >
       <div class="flex items-center gap-2">
-         <button
-           @click="$emit('toggle-sidebar')"
-           class="md:hidden flex items-center justify-center w-8 h-8 hover:bg-white dark:hover:bg-gray-800 rounded-full transition-all duration-200"
-         >
-           <IconMenu2
-             class="w-5 h-5 text-gray-400 hover:text-gray-700 transition-colors duration-200"
-           />
-         </button>
          <router-link to="/" class="flex items-center">
             <img src="/favicon.svg" alt="Logo" class="w-6 h-6 mr-2" />
            <span
-             class="opacity-0 sm:opacity-100 text-2xl font-display font-semibold leading-tight tracking-ultra-tight overflow-visible relative -top-[3px] transition-opacity duration-300 text-transparent bg-clip-text bg-gradient-to-b from-zinc-900 via-zinc-800 to-zinc-500"
-            ><span>gen</span
-            ><span>hire</span></span
+             class="text-xl font-display font-semibold leading-tight tracking-ultra-tight overflow-visible relative -top-[3px] text-transparent bg-clip-text bg-gradient-to-b from-zinc-900 via-zinc-800 to-zinc-500"
+            ><span>gen</span><span>hire</span></span
           >
-        </router-link>
+         </router-link>
       </div>
       <div v-if="!authStore.isLoggedIn" class="flex items-center gap-2">
         <router-link
@@ -111,7 +102,6 @@ import {
   IconUser,
   IconLogout,
   IconChevronDown,
-  IconMenu2,
 } from '@tabler/icons-vue';
 
 export default {
@@ -124,9 +114,7 @@ export default {
     IconUser,
     IconLogout,
     IconChevronDown,
-    IconMenu2,
   },
-  emits: ['toggle-sidebar'],
 
   computed: {
     authStore() {
