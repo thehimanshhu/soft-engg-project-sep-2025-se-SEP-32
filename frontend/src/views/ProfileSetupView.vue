@@ -117,12 +117,12 @@
                             </label>
                             <input v-model="formData.institution" type="text" class="input" />
                         </div>
-                        <div>
+                        <!-- <div>
                             <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                                 Years of Experience
                             </label>
                             <input v-model="formData.yearsOfExperience" type="text" class="input" />
-                        </div>
+                        </div> -->
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
@@ -295,43 +295,33 @@
         </div>
     </div>
 
-    <!-- Sticky Bottom Navigation - Step 2 -->
-    <div
-      v-if="currentStep === 2"
-      class="sticky bottom-0 w-full flex justify-center pointer-events-auto py-8 bg-gradient-to-t from-background-light via-background-light/80 to-transparent dark:from-background-dark dark:via-background-dark/80 dark:to-transparent"
-    >
-      <div class="flex gap-4 max-w-4xl">
-        <button type="button" @click="goToStep(1)" class="px-6 py-2 bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm text-gray-900 dark:text-white font-medium rounded-full border border-gray-200 dark:border-gray-700 hover:bg-white dark:hover:bg-gray-700 transition-colors flex items-center gap-2">
-          <IconArrowLeft class="w-4 h-4" :stroke-width="2" />
-          Back
-        </button>
-        <button type="button" @click="goToStep(3)" class="btn-primary flex items-center gap-2">
-          Continue
-          <IconArrowRight class="w-4 h-4" :stroke-width="2" />
-        </button>
-      </div>
-    </div>
+    <!-- Fixed Bottom Navigation - Step 2 -->
+    <FixedActionBar v-if="currentStep === 2">
+      <button type="button" @click="goToStep(1)" class="px-6 py-2 bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm text-gray-900 dark:text-white font-medium rounded-full border border-gray-200 dark:border-gray-700 hover:bg-white dark:hover:bg-gray-700 transition-colors flex items-center gap-2">
+        <IconArrowLeft class="w-4 h-4" :stroke-width="2" />
+        Back
+      </button>
+      <button type="button" @click="goToStep(3)" class="btn-primary flex items-center gap-2">
+        Continue
+        <IconArrowRight class="w-4 h-4" :stroke-width="2" />
+      </button>
+    </FixedActionBar>
 
-    <!-- Sticky Bottom Navigation - Step 3 -->
-    <div
-      v-if="currentStep === 3"
-      class="sticky bottom-0 w-full flex justify-center pointer-events-auto py-8 bg-gradient-to-t from-background-light via-background-light/80 to-transparent dark:from-background-dark dark:via-background-dark/80 dark:to-transparent"
-    >
-      <div class="flex gap-4 max-w-4xl">
-        <button type="button" @click="goToStep(2)" class="px-6 py-2 bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm text-gray-900 dark:text-white font-medium rounded-full border border-gray-200 dark:border-gray-700 hover:bg-white dark:hover:bg-gray-700 transition-colors flex items-center gap-2">
-          <IconArrowLeft class="w-4 h-4" :stroke-width="2" />
-          Back
-        </button>
-        <button @click="submitProfile" :disabled="saving"
-          class="btn-primary disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2">
-          <span v-if="saving" class="flex items-center gap-2">
-            <IconLoader2 class="w-5 h-5 animate-spin" />
-            Saving...
-          </span>
-          <span v-else>Complete</span>
-        </button>
-      </div>
-    </div>
+    <!-- Fixed Bottom Navigation - Step 3 -->
+    <FixedActionBar v-if="currentStep === 3">
+      <button type="button" @click="goToStep(2)" class="px-6 py-2 bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm text-gray-900 dark:text-white font-medium rounded-full border border-gray-200 dark:border-gray-700 hover:bg-white dark:hover:bg-gray-700 transition-colors flex items-center gap-2">
+        <IconArrowLeft class="w-4 h-4" :stroke-width="2" />
+        Back
+      </button>
+      <button @click="submitProfile" :disabled="saving"
+        class="btn-primary disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2">
+        <span v-if="saving" class="flex items-center gap-2">
+          <IconLoader2 class="w-5 h-5 animate-spin" />
+          Saving...
+        </span>
+        <span v-else>Complete</span>
+      </button>
+    </FixedActionBar>
 </template>
 
 <script>
@@ -348,10 +338,13 @@ import {
 import { toast } from 'vue-sonner';
 import { useAuthStore } from '../stores/authStore';
 import apiClient from '../services/api';
+import FixedActionBar from '../components/FixedActionBar.vue';
+import { indexedDbService } from '../services/indexedDbService';
 
 export default {
     name: 'ProfileSetupView',
     components: {
+        FixedActionBar,
         IconUpload,
         IconCircleCheck,
         IconInfoCircle,

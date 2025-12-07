@@ -254,7 +254,7 @@
 
       <button
         @click="startInterviewProcess"
-        class="bg-blue-600 text-white py-2 px-4 rounded-full font-medium hover:bg-blue-700 transition-colors flex items-center justify-center gap-2"
+        class="btn-primary flex items-center justify-center gap-2"
       >
         <span>Start Interview</span>
         <ArrowRightIcon class="w-4 h-4" />
@@ -319,8 +319,8 @@ export default {
   },
   methods: {
    async fetchJobData() {
-     const loadingStore = useLoadingStore();
-     const jobId = parseInt(this.$route.params.jobId);
+      const loadingStore = useLoadingStore();
+      const jobId = this.$route.params.jobId;
      try {
        loadingStore.startLoading();
        const response = await apiClient.get('/api/job-descriptions');

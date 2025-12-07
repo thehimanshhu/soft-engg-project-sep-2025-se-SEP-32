@@ -28,6 +28,8 @@ import traceback
 from .services.question_generator import generate_screening_questions
 from .services.answer_scoring import score_answer
 from .services.final_result import save_final_screening_result
+from .services.generate_followup_question import generate_followup_question
+from .services.generate_initial_question import generate_initial_question
 
 oauth = OAuth(app)
 oauth_callback_store = {}
@@ -76,11 +78,17 @@ def start_session():
         if not job:
             return jsonify({"error": "Job post not found"}), 404
 
-        questions = generate_screening_questions(
-            job_data=job.generated_jd,
-            resume_data=resume_data,
-            count=3
-        )
+    
+        questions = []
+        try:
+            first_q = generate_initial_question(
+                job_data=job.generated_jd,
+                resume_data=resume_data
+            )
+            if first_q:
+                questions.append(first_q)
+        except Exception:
+            questions.append("Tell me about your most recent role and responsibilities.")
 
         session_id = str(uuid.uuid4())
         sessions[session_id] = {
@@ -88,7 +96,8 @@ def start_session():
             "questions": questions,
             "conversation": [],
             "job": job,
-            "test_result_id": test_result_id
+            "test_result_id": test_result_id,
+            "resume_data": resume_data
         }
 
         test_result.status = "Started"
@@ -111,23 +120,26 @@ def get_question(session_id):
     if session_id not in sessions:
         return jsonify({"error": "Invalid or expired session"}), 404
     session = sessions[session_id]
-    welcome = request.args.get("welcome", default=0, type=int)
-    QUESTIONS = session["questions"]
-    if welcome == 1:
-        question_text = WELCOME_MSG
-    else:
-        q_index = session["q_index"]
-        if q_index >= len(QUESTIONS):
-            return jsonify({
-                    "message": "Interview completed",
-                    "done": True
-                }), 200
-        question_text = QUESTIONS[q_index]
+
+    # get current index and questions
+    QUESTIONS = session.get("questions", [])
+    q_index = session.get("q_index", 0)
+
+    # if out of range → interview finished
+    if q_index >= len(QUESTIONS):
+        return jsonify({
+            "message": "Interview completed",
+            "done": True
+        }), 200
+
+    question_text = QUESTIONS[q_index]
     try:
         audio_file = tts.generate_tts(question_text)
     except Exception as e:
-        print("TTS ERROR:", e)
+        app.logger.exception("TTS ERROR")
         return jsonify({"error": "Failed to generate audio"}), 500
+
+    # return audio file for current question
     return send_file(audio_file, mimetype="audio/mpeg")
 
 @app.route("/submit_audio/<session_id>", methods=["POST"])
@@ -135,73 +147,116 @@ def get_question(session_id):
 @roles_required("applicant")
 @swag_from("swagger_specs/submit_audio.yaml")
 def submit_audio(session_id):
-    if session_id not in sessions:
-        return jsonify({"error": "Invalid or expired session"}), 404
-
-    session = sessions[session_id]
-    QUESTIONS = session["questions"]
-    file = request.files.get("file")
-    if not file:
-        return jsonify({"error": "No audio file uploaded"}), 400
-
-    if file.filename == "":
-        return jsonify({"error": "Invalid file name"}), 400
-
-    webm_path = f"{DATA_DIR}/{uuid.uuid4()}.webm"
-    file.save(webm_path)
-
-    if os.path.getsize(webm_path) == 0:
-        return jsonify({"error": "Uploaded file is empty"}), 400
-
     try:
-        candidate_text = speech_to_text.transcribe_audio(webm_path)
+        if session_id not in sessions:
+            return jsonify({"error": "Invalid or expired session"}), 404
+
+        session = sessions[session_id]
+
+        file = request.files.get("file")
+        if not file:
+            return jsonify({"error": "No audio file uploaded"}), 400
+        if file.filename == "":
+            return jsonify({"error": "Invalid file name"}), 400
+
+        webm_path = f"{DATA_DIR}/{uuid.uuid4()}.webm"
+        file.save(webm_path)
+
+        if os.path.getsize(webm_path) == 0:
+            os.remove(webm_path)
+            return jsonify({"error": "Uploaded file is empty"}), 400
+
+        try:
+            candidate_text = speech_to_text.transcribe_audio(webm_path)
+        except Exception:
+            try:
+                os.remove(webm_path)
+            except:
+                pass
+            return jsonify({"error": "Failed to transcribe audio"}), 500
+        finally:
+            try:
+                os.remove(webm_path)
+            except:
+                pass
+
+        QUESTIONS = session.get("questions", [])
+        q_index = session.get("q_index", 0)
+
+        if q_index >= len(QUESTIONS):
+            return jsonify({"error": "No active question to score"}), 400
+
+        question_text = QUESTIONS[q_index]
+
+        test_result = CandidateTestResult.query.get(session["test_result_id"])
+        application = Application.query.get(test_result.application_id)
+        job = JobPost.query.get(application.job_id)
+
+        scoring = score_answer(
+            answer=candidate_text,
+            job_data=job.generated_jd,
+            resume_data=application.resumeparsingdata.ai_output_structured
+        )
+
+        total_score = (
+            scoring.get("skill", 0)
+            + scoring.get("experience", 0)
+            + scoring.get("communication", 0)
+            + scoring.get("attitude", 0)
+        )
+
+        session["conversation"].append({
+            "question_index": q_index,
+            "question": question_text,
+            "candidate_text": candidate_text,
+            "timestamp": datetime.utcnow().isoformat(),
+            "score": total_score,
+            "breakdown": scoring,
+        })
+
+        session["job_data"] = job.generated_jd,
+        session["resume_data"] = application.resumeparsingdata.ai_output_structured
+        db.session.commit()
+
+        session["q_index"] = q_index + 1
+
+        ai_test = AiScreeningTest.query.get(test_result.test_id)
+        if ai_test:
+            calc = round(ai_test.duration_minutes / 2)
+            max_questions = min(max(calc, 3), 6)
+        else:
+            max_questions = 6
+
+        next_question = False
+
+        if len(session.get("questions", [])) < max_questions:
+            try:
+                next_q = generate_followup_question(
+                    job_data=job.generated_jd,
+                    resume_data=application.resumeparsingdata.ai_output_structured,
+                    previous_question=question_text,
+                    previous_answer=candidate_text,
+                    scoring=scoring
+                )
+                if next_q and next_q.strip():
+                    session["questions"].append(next_q.strip())
+                    next_question = True
+            except Exception:
+                next_question = False
+
+        if not next_question:
+            save_final_screening_result(session)
+
+        return jsonify({
+            "message": "Answer processed successfully",
+            "transcription": candidate_text,
+            "next_question": next_question
+        }), 200
+
     except Exception as e:
-        print("TRANSCRIBE ERROR:", e)
-        error_message = traceback.format_exc()
-        print("Error details:")
-        print(error_message)
-        return jsonify({"error": "Failed to transcribe audio"}), 500
+        print("SUBMIT_AUDIO ERROR:", e)
+        return jsonify({"error": "Internal server error"}), 500
 
-    q_index = session["q_index"]
-    question_text = QUESTIONS[q_index]
-    test_result = CandidateTestResult.query.get(session["test_result_id"])
-    application = Application.query.get(test_result.application_id)
-    job = JobPost.query.get(application.job_id)
-
-    scoring = score_answer(
-        answer=candidate_text,
-        job_data=job.generated_jd,
-        resume_data=application.resumeparsingdata.ai_output_structured
-    )
-
-    total_score = scoring["skill"]+scoring["experience"]+scoring["communication"]+scoring["attitude"]
-
-    session["conversation"].append({
-        "question": question_text,
-        "candidate_text": candidate_text,
-        "timestamp": datetime.utcnow().isoformat(),
-        "score": total_score,
-        "breakdown": scoring
-    })
-
-    session["job_data"] = job.generated_jd,
-    session["resume_data"] = application.resumeparsingdata.ai_output_structured
-
-    # Move to next question
-    session["q_index"] += 1
-    next_question = session["q_index"] < len(QUESTIONS)
-
-    job = session["job"]
-    questions = session["questions"]
-
-    if not next_question:
-        result = save_final_screening_result(session)
-
-    return jsonify({
-        "message": "Answer processed successfully",
-        "transcription": candidate_text,
-        "next_question": next_question
-    }), 200
 
 
 @app.route('/ping')
@@ -495,13 +550,13 @@ def parse_education_string(edu_string: str) -> dict:
     """Converts a flattened education string to a structured dictionary."""
     if not edu_string:
         return {}
-    
+
     parts = [p.strip() for p in edu_string.split(',')]
-    
+
     year = parts[-1] if parts else None
     institution = parts[-2].strip() if len(parts) > 1 else None
     program = ", ".join(parts[:-2]).strip() if len(parts) > 2 else parts[0]
-    
+
     return {
         "institution": institution,
         "program": program,
@@ -512,9 +567,9 @@ def parse_experience_string(exp_string: str) -> dict:
     """Converts a flattened experience string to a structured dictionary."""
     if not exp_string:
         return {}
-    
+
     parts = [p.strip() for p in exp_string.split('|', 2)]
-    
+
     header = parts[0] if len(parts) > 0 else ""
     dates = parts[1] if len(parts) > 1 else ""
     summary = parts[2] if len(parts) > 2 else ""
@@ -523,11 +578,11 @@ def parse_experience_string(exp_string: str) -> dict:
     header_parts = [p.strip() for p in header.split(',', 1)]
     title = header_parts[0] if len(header_parts) > 0 else None
     organization = header_parts[1] if len(header_parts) > 1 else None
-    
+
     # Extract dates (Format: "Start Date - End Date")
     start_date = dates.split(' - ')[0].strip() if ' - ' in dates else dates.strip()
     end_date = dates.split(' - ')[-1].strip() if ' - ' in dates and len(dates.split(' - ')) > 1 else 'Present'
-    
+
     return {
         "title": title,
         "organization": organization,
@@ -540,7 +595,7 @@ def parse_experience_string(exp_string: str) -> dict:
 @swag_from("swagger_specs/profile-save.yaml")
 def save_profile(user_id):
     """
-    Save (create or update) a user's Profile from form/structured data, 
+    Save (create or update) a user's Profile from form/structured data,
     transforming flat string lists back into structured dictionaries for persistence.
     """
     logger.info(f"[POST /api/profile] Request started | user_id={user_id}")
@@ -555,7 +610,7 @@ def save_profile(user_id):
         payload = request.get_json(silent=True) or {}
         print(f"Payload: {payload}")
         structured = payload.get("structured_data") or payload
-        
+
         raw_education = structured.get("education", [])
         if raw_education and isinstance(raw_education, list) and isinstance(raw_education[0], str):
             structured["education"] = [parse_education_string(e) for e in raw_education if e and e.strip()]
@@ -605,7 +660,7 @@ def save_profile(user_id):
                 "user_id": str(profile.user_id),
             },
         }), 200
-        
+
     except Exception as e:
         logger.error(f"[POST /api/profile] Exception occurred | user_id={user_id} | error={str(e)} | traceback={traceback.format_exc()}")
         db.session.rollback()
@@ -655,7 +710,7 @@ def analyze_resume():
             return jsonify({"error": "Job post not found"}), 404
 
         application = Application.query.filter_by(
-            applicant_id=user_uuid, 
+            applicant_id=user_uuid,
             job_id=job_post.id
         ).first()
 
@@ -779,7 +834,7 @@ def create_application():
 
         job_id = data['job_id']
         applicant_id = data['applicant_id']
-        
+
         job_post = JobPost.query.get(job_id)
         if not job_post:
             return jsonify({"error": "Job post not found"}), 404
@@ -789,7 +844,7 @@ def create_application():
             return jsonify({"error": "User not found"}), 404
 
         existing_application = Application.query.filter_by(
-            job_id=job_id, 
+            job_id=job_id,
             applicant_id=applicant_id
         ).first()
 
@@ -797,7 +852,7 @@ def create_application():
             return jsonify({
                 "error": "This applicant has already applied to this job.",
                 "application_id": str(existing_application.id)
-            }), 409 
+            }), 409
 
         # 4. Create application
         application = Application(
@@ -841,7 +896,7 @@ def generate_job_description():
             }), 400
 
         job_title = data['title']
-        
+
         existing_post = JobPost.query.filter_by(title=job_title).first()
         if existing_post:
             return jsonify({
@@ -900,7 +955,7 @@ def generate_job_description():
 
     except IntegrityError as ie:
         db.session.rollback()
-        # This catches the race condition where another process created the title 
+        # This catches the race condition where another process created the title
         # after the check but before this commit.
         return jsonify({
             'error': f"A job post with the title '{job_title}' already exists (Concurrency Conflict)."
@@ -1143,7 +1198,7 @@ def create_ai_screening_test():
             ai_test_obj = AiScreeningTest(
                 name=f"AI Screening for {job_post.title}",
                 description=f"Automated AI interview for the role of {job_post.title}",
-                duration_minutes=20,
+                duration_minutes=5,
                 job_post_id=job_post.id
             )
             db.session.add(ai_test_obj)
@@ -1271,11 +1326,11 @@ def bulk_create_ai_screening_tests(job_id):
 
         try:
             scheduled_datetime = datetime.strptime(
-                f"{date_str} {time_str}",
-                "%d-%m-%Y %H:%M"
+            f"{date_str} {time_str}",
+            "%Y-%m-%d %H:%M"
             )
         except ValueError:
-            return jsonify({"error": "Invalid date or time format. Use dd-mm-yyyy and HH:MM"}), 400
+            return jsonify({"error": "Invalid date or time format. Use yyyy-mm-dd and HH:MM"}), 400
 
         job_post = JobPost.query.get(job_id)
         if not job_post:
@@ -1288,7 +1343,7 @@ def bulk_create_ai_screening_tests(job_id):
                 id=uuid.uuid4(),
                 name=f"AI Screening for {job_post.title}",
                 description=f"AI interview for {job_post.title}",
-                duration_minutes=20,
+                duration_minutes=5,
                 job_post_id=job_id
             )
             db.session.add(ai_test)
@@ -1301,6 +1356,7 @@ def bulk_create_ai_screening_tests(job_id):
 
             resume_data = application.resumeparsingdata
             if not resume_data:
+                application.status = "Rejected"
                 continue
 
             ai_struct = resume_data.ai_output_structured or {}
@@ -1308,12 +1364,14 @@ def bulk_create_ai_screening_tests(job_id):
             resume_score = assessment.get("overall_fit_score")
 
             if resume_score is None or resume_score < min_score:
+                application.status = "Rejected"
                 continue
 
             existing = CandidateTestResult.query.filter_by(
                 application_id=application.id
             ).first()
             if existing:
+                application.status = "ScreeningScheduled"
                 continue
 
 
@@ -1327,9 +1385,9 @@ def bulk_create_ai_screening_tests(job_id):
                 scheduled_at=scheduled_datetime,
                 expiry_date=expiry
             )
-
+        
             db.session.add(test_result)
-
+            application.status = "ScreeningScheduled"
             assigned_candidates.append({
                 "application_id": str(application.id),
                 "candidate_name": application.applicant.name,
@@ -1416,7 +1474,7 @@ def get_interviews_for_job(job_id):
     result = []
     for interview in interviews:
 
-        applicant = interview.application.applicant 
+        applicant = interview.application.applicant
 
         result.append({
             "interview_id": str(interview.id),
@@ -1441,7 +1499,7 @@ def get_interviews_for_job(job_id):
 def get_applicant_applications():
     """Get all applications for the logged-in applicant."""
     try:
-        applicant_id = current_user.id  
+        applicant_id = current_user.id
 
         applications = (
             Application.query
@@ -1449,23 +1507,42 @@ def get_applicant_applications():
             .order_by(Application.application_date.desc())
             .all()
         )
-
+    
         results = []
         for application in applications:
             job = application.job_post
+
+            candidate_test_result = None
+            test_result_data = None
+            if application.status == "ScreeningScheduled":
+                candidate_test_result = CandidateTestResult.query.filter_by(
+                    application_id=application.id
+                ).one_or_none()
+
+                if candidate_test_result:
+                    test_result_data = {
+                        "test_result_id": str(candidate_test_result.id),
+                        "test_status": candidate_test_result.status,
+                        "scheduled_at": candidate_test_result.scheduled_at.isoformat() if candidate_test_result.scheduled_at else None,
+                        "expiry_date": candidate_test_result.expiry_date.isoformat() if candidate_test_result.expiry_date else None,
+                    }
 
             results.append({
                 "application_id": str(application.id),
                 "job_id": str(job.id) if job else None,
                 "job_title": job.title if job else None,
+                "job_location": job.location if job else None,
                 "status": application.status,
                 "applied_on": application.application_date.isoformat(),
+                "ai_score": application.ai_score,
+                "test_details": test_result_data
             })
 
         return jsonify({
             "count": len(results),
             "applications": results
         }), 200
+
 
     except Exception as e:
         return jsonify({"error": str(e)}), 500
