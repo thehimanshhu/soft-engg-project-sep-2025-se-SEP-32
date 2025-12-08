@@ -24,11 +24,12 @@ class JDGeneratorService:
                 "GEMINI_API_KEY or GOOGLE_API_KEY not found in environment variables. "
                 "Please set your Gemini API key in the .env file."
             )
-
+        # print(api_key)
         self.llm = ChatGoogleGenerativeAI(
-            model="gemini-2.5-pro", 
+            model="gemini-2.0-flash", 
             temperature=0.3,
             max_tokens=2000, 
+            google_api_key=api_key
         )
 
         self.prompt = ChatPromptTemplate.from_messages([

@@ -16,22 +16,9 @@
       <template v-else-if="authStore.isHR">
         <!-- Back Button -->
         <div class="mb-6 flex items-center gap-2">
-          <button
-            @click="goBack"
-            class="btn-secondary flex items-center text-sm"
-          >
-            <svg
-              class="w-4 h-4 mr-2"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M15 19l-7-7 7-7"
-              ></path>
+          <button @click="goBack" class="btn-secondary flex items-center text-sm">
+            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
             </svg>
             Back to Jobs
           </button>
@@ -40,41 +27,33 @@
         <!-- Job Header -->
         <div class="mb-8">
           <div class="mb-4">
-             <h1 class="text-3xl font-bold text-gray-900 dark:text-white heading-1">
-               {{ job.title }}
-             </h1>
-           </div>
+            <h1 class="text-3xl font-bold text-gray-900 dark:text-white heading-1">
+              {{ job.title }}
+            </h1>
+          </div>
           <div class="flex flex-wrap gap-2 text-sm">
-            <span
-              class="px-3 py-1 rounded-full bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300"
-            >
+            <span class="px-3 py-1 rounded-full bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300">
               Level: {{ job.level || 'Senior' }}
             </span>
-            <span
-              v-for="skill in job.requiredSkills"
-              :key="skill"
-              class="px-3 py-1 rounded-full bg-primary/10 text-primary dark:bg-primary/20"
-            >
+            <span v-for="skill in job.requiredSkills" :key="skill"
+              class="px-3 py-1 rounded-full bg-primary/10 text-primary dark:bg-primary/20">
               {{ skill }}
             </span>
           </div>
         </div>
 
         <!-- TABS -->
-        <TabGroup as="div">
+        <TabGroup as="div" @change="handleTabChange">
           <TabList
-             class="sticky top-0 z-10 relative flex mb-6 sm:mb-8 dark:border-border-dark/50 space-x-3 sm:space-x-6 lg:space-x-8 border-b-[1px] w-full bg-background-light dark:bg-background-dark overflow-x-auto pt-4 min-w-max sm:min-w-0"
-           >
+            class=" top-0 z-10 relative flex mb-6 sm:mb-8 dark:border-border-dark/50 space-x-3 sm:space-x-6 lg:space-x-8 border-b-[1px] w-full bg-background-light dark:bg-background-dark overflow-x-auto pt-4 min-w-max sm:min-w-0">
             <!-- JD TAB -->
             <Tab v-slot="{ selected }" as="template">
               <button
                 class="relative inline-flex items-center justify-center pb-3 sm:pb-4 text-xs sm:text-md font-medium focus:outline-none whitespace-nowrap"
-                :class="
-                  selected
+                :class="selected
                     ? 'text-gray-800 dark:text-blue-400 border-b-2 border-blue-600 dark:border-blue-400'
                     : 'text-gray-500 dark:text-gray-400 border-b-2 border-transparent'
-                "
-              >
+                  ">
                 <IconFileText class="w-4 sm:w-5 h-4 sm:h-5 mr-1 sm:mr-2" :stroke-width="1.5" />
                 <span class="hidden sm:inline">JD</span>
                 <span class="sm:hidden">JD</span>
@@ -85,19 +64,15 @@
             <Tab v-slot="{ selected }" as="template">
               <button
                 class="relative inline-flex items-center justify-center pb-3 sm:pb-4 text-xs sm:text-md font-medium focus:outline-none whitespace-nowrap"
-                :class="
-                  selected
+                :class="selected
                     ? 'text-gray-800 dark:text-blue-400 border-b-2 border-blue-600 dark:border-blue-400'
                     : 'text-gray-500 dark:text-gray-400 border-b-2 border-transparent'
-                "
-              >
+                  ">
                 <IconUsers class="w-4 sm:w-5 h-4 sm:h-5 mr-1 sm:mr-2" :stroke-width="1.5" />
                 Candidates
-                <span
-                  v-if="candidates.length > 0"
-                  class="ml-0.5 sm:ml-1 px-1 sm:px-1.5 py-0.5 text-xs bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded-full font-mono"
-                  >{{ candidates.length }}</span
-                >
+                <span v-if="candidates.length > 0"
+                  class="ml-0.5 sm:ml-1 px-1 sm:px-1.5 py-0.5 text-xs bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded-full font-mono">{{
+                  candidates.length }}</span>
               </button>
             </Tab>
 
@@ -105,12 +80,10 @@
             <Tab v-slot="{ selected }" as="template">
               <button
                 class="relative inline-flex items-center justify-center pb-3 sm:pb-4 text-xs sm:text-md font-medium focus:outline-none whitespace-nowrap"
-                :class="
-                  selected
+                :class="selected
                     ? 'text-gray-800 dark:text-blue-400 border-b-2 border-blue-600 dark:border-blue-400'
                     : 'text-gray-500 dark:text-gray-400 border-b-2 border-transparent'
-                "
-              >
+                  ">
                 <IconBrain class="w-4 sm:w-5 h-4 sm:h-5 mr-1 sm:mr-2" :stroke-width="1.5" />
                 <span class="hidden sm:inline">AI Screening</span>
                 <span class="sm:hidden">AI</span>
@@ -121,19 +94,15 @@
             <Tab v-slot="{ selected }" as="template">
               <button
                 class="relative inline-flex items-center justify-center pb-3 sm:pb-4 text-xs sm:text-md font-medium focus:outline-none whitespace-nowrap"
-                :class="
-                  selected
+                :class="selected
                     ? 'text-gray-800 dark:text-blue-400 border-b-2 border-blue-600 dark:border-blue-400'
                     : 'text-gray-500 dark:text-gray-400 border-b-2 border-transparent'
-                "
-              >
+                  ">
                 <IconVideo class="w-4 sm:w-5 h-4 sm:h-5 mr-1 sm:mr-2" :stroke-width="1.5" />
                 Interviews
-                <span
-                  v-if="interviews.length > 0"
-                  class="ml-0.5 sm:ml-1 px-1 sm:px-1.5 py-0.5 text-xs bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded-full font-mono"
-                  >{{ interviews.length }}</span
-                >
+                <span v-if="interviews.length > 0"
+                  class="ml-0.5 sm:ml-1 px-1 sm:px-1.5 py-0.5 text-xs bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded-full font-mono">{{
+                  interviews.length }}</span>
               </button>
             </Tab>
           </TabList>
@@ -142,115 +111,60 @@
             <!-- JD PANEL -->
             <TabPanel>
               <div v-if="isEditing" class="space-y-4">
-                <textarea
-                  v-model="editingDescription"
-                  rows="20"
+                <textarea v-model="editingDescription" rows="20"
                   class="input w-full resize-none py-3 px-4 h-auto rounded-xl font-mono text-sm"
-                  placeholder="Edit job description..."
-                ></textarea>
+                  placeholder="Edit job description..."></textarea>
                 <p class="text-xs text-gray-500 dark:text-gray-400">
                   Edit above. Click Cancel to preview or Save to publish changes.
                 </p>
               </div>
-              <JobDescriptionPreview
-                v-else-if="isGeneratedJDObject"
-                :jd="job.generatedJD"
-              />
-              <JobDescriptionPanel
-                v-else
-                :job-description="jobDescription"
-                @copy-description="copyDescription"
-                @edit-description="isEditing = true"
-              />
+              <JobDescriptionPreview v-else-if="isGeneratedJDObject" :jd="job.generatedJD" />
+              <JobDescriptionPanel v-else :job-description="jobDescription" @copy-description="copyDescription"
+                @edit-description="isEditing = true" />
             </TabPanel>
 
             <!-- CANDIDATES PANEL -->
             <TabPanel>
-              <CandidatesTable
-                :candidates="candidates"
-                @view-candidate="openCandidateModal"
-              />
+              <CandidatesTable :candidates="candidates" @view-candidate="openCandidateModal" />
             </TabPanel>
 
             <!-- AI SCREENING PANEL -->
             <TabPanel>
-              <AIScreeningPanel
-                :ai-summaries="aiSummaries"
-                :ai-filter="aiFilter"
-                @view-ai-summary="openAISummaryModal"
-                @schedule-ai-interview="scheduleAIInterview"
-                @update-ai-filter="aiFilter = $event"
-              />
+              <AIScreeningPanel :ai-summaries="aiSummaries" :ai-filter="aiFilter" @view-ai-summary="openAISummaryModal"
+                @schedule-ai-interview="scheduleAIInterview" @update-ai-filter="aiFilter = $event" />
             </TabPanel>
 
             <!-- INTERVIEWS PANEL -->
             <TabPanel>
-              <InterviewsPanel
-                :interviews="interviews"
-                @view-interview="openInterviewModal"
-              />
+              <InterviewsPanel :interviews="interviews" @view-interview="openInterviewModal" />
             </TabPanel>
           </TabPanels>
         </TabGroup>
 
         <!-- MODALS -->
-        <CandidateAIModal
-           v-if="showCandidateModal"
-           :candidate="selectedCandidate"
-           :candidate-info="selectedCandidateInfo"
-           @close="closeCandidateModal"
-         />
+        <CandidateAIModal v-if="showCandidateModal" :candidate="selectedCandidate"
+          :candidate-info="selectedCandidateInfo" @close="closeCandidateModal" />
 
-        <AISummaryModal
-          v-if="showAISummaryModal"
-          :summary="selectedSummary"
-          @close="closeAISummaryModal"
-        />
+        <AISummaryModal v-if="showAISummaryModal" :summary="selectedSummary" @close="closeAISummaryModal" />
 
-        <InterviewModal
-          v-if="showInterviewModal"
-          :interview="selectedInterview"
-          :candidate-info="
-            selectedInterview ? selectedInterview.candidateInfo : {}
-          "
-          @close="closeInterviewModal"
-        />
+        <InterviewModal v-if="showInterviewModal" :interview="selectedInterview" :candidate-info="selectedInterview ? selectedInterview.candidateInfo : {}
+          " @close="closeInterviewModal" />
       </template>
     </div>
 
     <!-- Fixed Bottom Edit Buttons -->
     <FixedActionBar v-if="isEditing">
-      <button
-        @click="cancelEdit"
-        class="btn-secondary"
-      >
+      <button @click="cancelEdit" class="btn-secondary">
         Cancel
       </button>
-      <button
-        @click="saveChanges"
-        :disabled="isSaving"
-        class="btn-primary flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed shadow-xl hover:shadow-2xl transition-shadow"
-      >
-        <svg
-          v-if="isSaving"
-          class="animate-spin h-5 w-5 text-white"
-          xmlns="http://www.w3.org/2000/svg"
-          fill="none"
-          viewBox="0 0 24 24"
-        >
-          <circle
-            class="opacity-25"
-            cx="12"
-            cy="12"
-            r="10"
-            stroke="currentColor"
-            stroke-width="4"
-          ></circle>
-          <path
-            class="opacity-75"
-            fill="currentColor"
-            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-          ></path>
+      <button @click="saveChanges" :disabled="isSaving"
+        class="btn-primary flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed shadow-xl hover:shadow-2xl transition-shadow">
+        <svg v-if="isSaving" class="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none"
+          viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+          <path class="opacity-75" fill="currentColor"
+            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
+          </path>
         </svg>
         <span>{{ isSaving ? 'Saving...' : 'Save' }}</span>
       </button>
@@ -263,7 +177,7 @@ import { useAuthStore } from '../stores/authStore';
 import { useLoadingStore } from '../stores/loadingStore';
 import apiClient from '../services/api';
 import aiSummaries from '@/assets/aiSummaries.json';
-import interviews from '@/assets/interviews.json';
+// import interviews from '@/assets/interviews.json';
 import { toast } from 'vue-sonner';
 import { TabGroup, TabList, Tab, TabPanels, TabPanel } from '@headlessui/vue';
 import {
@@ -308,7 +222,7 @@ export default {
     return {
       candidates: [],
       aiSummaries: [],
-      interviews,
+      interviews: [],
       aiFilter: { score: 85, date: '', time: '' },
       showCandidateModal: false,
       selectedCandidate: null,
@@ -340,6 +254,37 @@ export default {
     },
   },
   methods: {
+    handleTabChange(index) {
+      // Assuming AI Screening is the 3rd tab (index 2)
+      if (index === 2) {
+        console.log("Fetching AI Summary...");
+        this.fetchAISummary();
+      }
+      if (index === 1) {
+        this.fetchCandidates();
+      }
+      if (index === 3) {
+        this.fetchInterviews();
+      }
+    },
+    async fetchInterviews() {
+      const jobId = this.$route.params.id;
+      if (!this.isValidUUID(jobId)) {
+        this.$router.replace({ name: 'NotFound' });
+        return;
+      }
+
+      try {
+        const response = await apiClient.get(`/interviews/${jobId}`);
+        const interviews = response.data;
+        this.interviews = interviews;
+      } catch (error) {
+        console.error('Error fetching interviews:', error);
+        this.interviews = [];
+      } finally {
+
+      }
+    },
     isValidUUID(uuid) {
       const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
       return uuidRegex.test(uuid);
@@ -423,7 +368,7 @@ export default {
         const response = await apiClient.get(`/interview-summary/${jobId}`);
         const aiSummaries = response.data;
         this.aiSummaries = aiSummaries;
-        
+
       } catch (error) {
         console.error('Error fetching ai summaries:', error);
         this.$router.replace({ name: 'NotFound' });
@@ -439,24 +384,24 @@ export default {
       const jobId = this.$route.params.id;
       console.log(jobId);
       const payload = {
-      min_score: this.aiFilter.score,
-      date: this.aiFilter.date,
-      time: this.aiFilter.time 
+        min_score: this.aiFilter.score,
+        date: this.aiFilter.date,
+        time: this.aiFilter.time
       };
       try {
         const response = apiClient.post(
-        `/job/${jobId}/create-ai-screening-tests`,
-        payload
-      );
+          `/job/${jobId}/create-ai-screening-tests`,
+          payload
+        );
         const aiSummaries = response.data;
         this.aiSummaries = aiSummaries;
-        
+
       } catch (error) {
         console.error('Error in Inteview Scheduling:', error);
       } finally {
       }
       toast.success('AI Inteview schedule successfully done!');
-     },
+    },
 
     // MODAL: Candidate Details
     openCandidateModal(candidate) {

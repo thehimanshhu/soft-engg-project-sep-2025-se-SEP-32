@@ -1,27 +1,25 @@
-import edge_tts
+from gtts import gTTS
 import uuid
-import asyncio
 import os
 
 DATA_DIR = "data"
 os.makedirs(DATA_DIR, exist_ok=True)
 
-loop = asyncio.new_event_loop()
-asyncio.set_event_loop(loop)
+def generate_tts(text, voice=None, rate=None):
+    """
+    Fallback TTS using Google Translate API (gTTS).
+    This is slower and more robotic but VERY reliable.
+    """
+    try:
+        filename = f"{uuid.uuid4()}.mp3"
+        file_path = os.path.join(DATA_DIR, filename)
+        
+        # gTTS arguments are simple: text and language
+        tts = gTTS(text=text, lang='en', tld='co.in') # 'co.in' gives an Indian accent
+        tts.save(file_path)
+        
+        return file_path
+    except Exception as e:
+        print(f"gTTS Failed: {e}")
+        raise e
 
-async def _gen(text, voice="en-IN-NeerjaNeural", rate="+0%"):
-    rate = 4
-    pitch = -13
-    
-    rate  = int(rate)
-    pitch = int(pitch)
-    file_path = f"{DATA_DIR}/{uuid.uuid4()}.mp3"
-    rate_str = f"{rate:+d}%"
-    pitch_str = f"{pitch:+d}Hz"
-    communicate = edge_tts.Communicate(text, voice=voice, rate=rate_str, pitch=pitch_str)
-
-    await communicate.save(file_path)
-    return file_path
-
-def generate_tts(text, voice="en-IN-NeerjaNeural", rate="+0%"):
-    return loop.run_until_complete(_gen(text, voice, rate))

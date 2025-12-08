@@ -55,3 +55,18 @@ This guide ensures you correctly set up the necessary cloud resources for your b
     - Replace **[YOUR-PASSWORD]** with the project password that you saved at the time of creating the project.
 
 
+# 3. Bucket Setup 
+
+## 3.1 Create Buckets
+* In the Supabase dashboard, navigate to **Storage** in the left sidebar.  
+* Click **"Create a new bucket"**.  
+* Name and configure the following buckets:
+    - Bucket name `resumes` 
+    - Public Bucket: Keep it **unchecked** for security.
+    - Restrict MIME types : Check this box and add MIME types 
+        ```
+        application/pdf, application/msword, 
+        application/vnd.openxmlformats-officedocument.wordprocessingml.document 
+        ```
+        for resumes.
+    - Click **"Create"** to finalize the bucket.

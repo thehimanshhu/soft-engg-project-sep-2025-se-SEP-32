@@ -1,6 +1,6 @@
 <template>
     <div class="bg-background-light dark:bg-background-dark min-h-screen">
-        <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-12">
+        <div class="  px-4 sm:px-6 lg:px-8 pt-6 pb-12">
             <div class="flex justify-between items-center mb-8">
                 <h1 class="heading-1">Support Tickets</h1>
 

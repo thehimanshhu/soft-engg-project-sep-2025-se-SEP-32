@@ -320,7 +320,7 @@ const startPolling = () => {
 
 onMounted(() => {
   // Load from cache or fetch fresh data
-  applicationStore.fetchApplications();
+  applicationStore.fetchApplications(true);
   //startPolling();
 });
 

@@ -89,7 +89,7 @@ def start_session():
                 questions.append(first_q)
         except Exception:
             questions.append("Tell me about your most recent role and responsibilities.")
-
+        print(questions)
         session_id = str(uuid.uuid4())
         sessions[session_id] = {
             "q_index": 0,
@@ -103,7 +103,7 @@ def start_session():
         test_result.status = "Started"
         test_result.started_at = datetime.utcnow()
         db.session.commit()
-
+        print(session_id)
         return jsonify({
                 "message": "Interview session created",
                 "session_id": session_id
@@ -124,7 +124,7 @@ def get_question(session_id):
     # get current index and questions
     QUESTIONS = session.get("questions", [])
     q_index = session.get("q_index", 0)
-
+    print("getquestions" , QUESTIONS)
     # if out of range → interview finished
     if q_index >= len(QUESTIONS):
         return jsonify({
@@ -1414,8 +1414,7 @@ def bulk_create_ai_screening_tests(job_id):
 
 
 @app.route("/api/job-posts/<job_post_id>/candidates", methods=["GET"])
-#@auth_required("token")
-#@roles_required("hr")
+@auth_required("token")
 def get_candidates_for_job(job_post_id):
     applications = (
     Application.query

@@ -99,6 +99,7 @@
         @click="isChatOpen = false"
       ></div>
       <Chatbot
+      :key="route.params.id"
         v-if="authStore.isLoggedIn && route.name === 'JobDetail'"
         :isOpen="isChatOpen"
         :messages="chatMessages"
@@ -113,7 +114,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onUnmounted } from 'vue';
+import { ref, computed, onMounted, onUnmounted , watch} from 'vue';
 import { useRoute } from 'vue-router';
 import { Toaster } from 'vue-sonner';
 import 'vue-sonner/style.css';
@@ -137,6 +138,19 @@ const confirmationModalStore = useConfirmationModalStore();
 const loadingStore = useLoadingStore();
 const isChatOpen = ref(false);
 const chatMessages = ref([]);
+
+watch(
+  () => route.params.id,
+  (newId, oldId) => {
+    if (newId !== oldId) {
+      // 1. Clear the chat history array
+      chatMessages.value = []; 
+      
+      // 2. Optional: Close the chat window when navigating to a new job
+      isChatOpen.value = false; 
+    }
+  }
+);
 
 const addChatMessage = (message) => {
   chatMessages.value.push(message);
