@@ -48,7 +48,7 @@
 
         <div v-if="!authStore.hasProfile" class="card mb-8 rounded-2xl">
           <button
-            @click="$router.push('/profile-setup')"
+            @click="router.push('/profile-setup')"
             class="w-full text-left focus:outline-none p-4"
           >
             <div class="flex items-center justify-between">
@@ -85,30 +85,30 @@
                </div>
              </div>
              <div
-               v-else
-               class="bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-600 overflow-visible"
+              v-else
+              class="bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-600 overflow-hidden"
              >
                <table class="w-full">
                  <thead class="bg-gray-50 dark:bg-gray-700">
                    <tr>
                      <th
-                       class="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider"
+                       class="px-4 sm:px-6 py-3 text-left text-xs font-medium font-mono text-gray-500 dark:text-gray-300 uppercase tracking-wider"
                      >
                        Job Title
                      </th>
                      <th
-                       class="hidden sm:table-cell px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider"
+                       class="hidden sm:table-cell px-4 sm:px-6 py-3 text-left text-xs font-medium font-mono text-gray-500 dark:text-gray-300 uppercase tracking-wider"
                      >
                        Location
                      </th>
 
                      <th
-                       class="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider"
+                       class="px-4 sm:px-6 py-3 text-left text-xs font-medium font-mono text-gray-500 dark:text-gray-300 uppercase tracking-wider"
                      >
                        Applied
                      </th>
                      <th
-                       class="px-4 sm:px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider"
+                       class="px-4 sm:px-6 py-3 text-right text-xs font-medium font-mono text-gray-500 dark:text-gray-300 uppercase tracking-wider"
                      >
                        Action
                      </th>
@@ -116,7 +116,7 @@
                  </thead>
                  <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
                    <tr
-                     v-for="(application, index) in applications"
+                     v-for="application in applications"
                      :key="application.id"
                      @click="$router.push('/explore/' + application.job.id)"
                      class="hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer transition-colors"
@@ -137,7 +137,7 @@
                      </td>
 
                      <td
-                       class="px-4 sm:px-6 py-4 text-sm text-gray-600 dark:text-gray-400"
+                       class="px-4 sm:px-6 py-4 text-sm font-mono text-gray-600 dark:text-gray-400"
                      >
                        <div class="flex flex-col gap-1">
                          <span>{{ application.appliedDate }}</span>
@@ -157,7 +157,7 @@
                          disabled
                          class="btn-secondary text-sm py-2 px-3 whitespace-nowrap opacity-50 cursor-not-allowed"
                        >
-                         Under Review
+                         Pending
                        </button>
                      </td>
                    </tr>
@@ -188,39 +188,39 @@
             </div>
             <div
               v-else
-              class="bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-600 overflow-visible"
+              class="bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-600 overflow-hidden"
             >
               <table class="w-full">
                 <thead class="bg-gray-50 dark:bg-gray-700">
                   <tr>
                     <th
-                      class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider w-2/5"
+                      class="px-6 py-3 text-left text-xs font-medium font-mono text-gray-500 dark:text-gray-300 uppercase tracking-wider w-2/5"
                     >
                       Job Title
                     </th>
                     <th
-                      class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider w-1/5"
+                      class="px-6 py-3 text-left text-xs font-medium font-mono text-gray-500 dark:text-gray-300 uppercase tracking-wider w-1/5"
                     >
                       Location
                     </th>
                     <th
-                      class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider w-1/5"
+                      class="px-6 py-3 text-left text-xs font-medium font-mono text-gray-500 dark:text-gray-300 uppercase tracking-wider w-1/5"
                     >
                       Status
                     </th>
                     <th
-                      class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider w-1/5"
+                      class="px-6 py-3 text-left text-xs font-medium font-mono text-gray-500 dark:text-gray-300 uppercase tracking-wider w-1/5"
                     >
                       Interview Date
                     </th>
                     <th
-                      class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider w-1/5"
+                      class="px-6 py-3 text-left text-xs font-medium font-mono text-gray-500 dark:text-gray-300 uppercase tracking-wider w-1/5"
                     ></th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
                   <tr
-                    v-for="(application, index) in interviews"
+                    v-for="application in interviews"
                     :key="application.id"
                     @click="$router.push('/explore/' + application.job.id)"
                     class="hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer"
@@ -245,7 +245,7 @@
                       Under Review
                     </td>
                     <td
-                      class="px-6 py-4 text-sm text-gray-600 dark:text-gray-400"
+                      class="px-6 py-4 text-sm font-mono text-gray-600 dark:text-gray-400"
                     >
                       {{ application.interviewDate }}
                     </td>
@@ -322,9 +322,7 @@ import { useRouter } from 'vue-router';
 import { useAuthStore } from '../stores/authStore';
 import { useApplicationStore } from '../stores/applicationStore';
 import { useConfirmationModalStore } from '../stores/confirmationModalStore';
-import apiClient from '../services/api';
 import {
-  IconTrash,
   IconBriefcase,
   IconVideo,
   IconChevronRight,
@@ -346,7 +344,6 @@ const applicationStore = useApplicationStore();
 const confirmationModalStore = useConfirmationModalStore();
 
 const pollingInterval = ref(null);
-const SCORE_THRESHOLD = 60; // Minimum score to continue to interview
 
 const startPolling = () => {
   // Poll every 5 seconds to check for analysis completion
@@ -375,12 +372,6 @@ onUnmounted(() => {
   }
 });
 
-const startInterview = (testResultId) => {
-  // ###TODO set testResultId 
-  testResultId =  testResultId || '09946f07-d145-43bd-a434-bf1649e67cb7';
-  router.push(`/interview/${testResultId}`);
-};
-
 const completeInterview = (applicationId, result) => {
   applicationStore.completeInterview(applicationId, result);
 };
@@ -394,27 +385,6 @@ const interviews = computed(() =>
       interviewDate: 'To be scheduled',
     }))
 );
-
-const withdrawApplication = (applicationId) => {
-  const application = allApplications.value.find((app) => app.id === applicationId);
-  confirmationModalStore.open({
-    title: 'Withdraw application?',
-    description: `You will withdraw your application for "${application.job.title}". This action cannot be undone.`,
-    confirmLabel: 'Withdraw',
-    cancelLabel: 'Cancel',
-    isDestructive: true,
-    onConfirm: () => executeWithdraw(applicationId),
-  });
-};
-
-const executeWithdraw = (applicationId) => {
-  applicationStore.removeApplication(applicationId);
-};
-
-const continueApplication = (application) => {
-  // TODO: Move to next stage (create screening test, start interview, etc.)
-  console.log('Continue application:', application.id);
-};
 </script>
 
 <style scoped>
