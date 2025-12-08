@@ -6,8 +6,8 @@
         !authStore.isLoggedIn ? 'pt-16' : 'pt-5',
       ]"
     >
-      <!-- Back Button -->
-      <button @click="goBack" class="btn-secondary mb-6 flex items-center">
+      <!-- Back Button (Applicants only) -->
+      <button v-if="!authStore.isHR" @click="goBack" class="btn-secondary mb-6 flex items-center">
         <IconChevronLeft class="w-4 h-4 mr-2" :stroke-width="2" />
         Back
       </button>

@@ -165,6 +165,7 @@ import { useLoadingStore } from '../stores/loadingStore';
 import JobDescriptionPreview from '@/components/JobDescriptionPreview.vue';
 import FixedActionBar from '@/components/FixedActionBar.vue';
 import { indexedDbService } from '../services/indexedDbService';
+import { toast } from 'vue-sonner';
 
 export default {
   name: 'JobDetailView',
@@ -310,6 +311,8 @@ export default {
     },
     async applyForJob(job) {
        const authStore = useAuthStore();
+       const applicationStore = useApplicationStore();
+       
        if (job.status === 'closed') return;
        if (!authStore.isLoggedIn) return this.$router.push('/login');
        if (!authStore.hasProfile)
@@ -326,7 +329,16 @@ export default {
        this.isApplying = true;
 
        try {
-         // Start analysis in background (no await)
+         // Step 1: Create application (fast, no analysis)
+         await apiClient.post('/api/applications', {
+             applicant_id: authStore.user.id,
+             job_id: job.id
+         });
+
+         // Step 2: Fetch applications immediately (shows in UI right away) - force refresh to bypass cache
+         await applicationStore.fetchApplications(true);
+
+         // Step 3: Start analysis in background (no await - let backend process)
          apiClient.post('/api/resumes/analyze', {
              user_id: authStore.user.id,
              job_id: job.id
@@ -334,7 +346,7 @@ export default {
            console.error('Background analysis failed:', error);
          });
 
-         // Redirect to home immediately
+         // Step 4: Redirect to home
          this.$router.push('/home');
          
        } catch (error) {

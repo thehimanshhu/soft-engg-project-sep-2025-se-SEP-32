@@ -87,7 +87,6 @@
           leave-active-class="transition-all duration-100 ease-in"
           leave-from-class="opacity-100 translate-y-0"
           leave-to-class="opacity-0 -translate-y-4"
-          mode="out-in"
         >
           <component :is="Component" />
         </Transition>
@@ -103,7 +102,7 @@
         :isOpen="isChatOpen"
         :messages="chatMessages"
         :userRole="authStore.isHR ? 'hr' : 'applicant'"
-        :jobId="route.params.id" 
+        :jobId="route.params.id"
         @toggle-chat="isChatOpen = !isChatOpen"
         @close-chat="isChatOpen = false"
         @add-message="addChatMessage"

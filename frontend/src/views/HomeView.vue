@@ -48,7 +48,7 @@
 
         <div v-if="!authStore.hasProfile" class="card mb-8 rounded-2xl">
           <button
-            @click="$router.push('/profile-setup')"
+            @click="router.push('/profile-setup')"
             class="w-full text-left focus:outline-none p-4"
           >
             <div class="flex items-center justify-between">
@@ -64,62 +64,88 @@
 
         <TabPanels>
           <TabPanel>
-            <!-- Applications List -->
-            <div
-              v-if="applications.length === 0"
-              class="flex items-center justify-center min-h-[400px]"
-            >
-              <div class="text-center">
-                <IconBriefcase
-                  class="w-12 h-12 text-gray-400 mx-auto mb-4"
-                  :stroke-width="2"
-                />
-                <h3
-                  class="text-lg font-medium text-gray-900 dark:text-white mb-2"
-                >
-                  No applications yet
-                </h3>
-                <p class="text-sm text-gray-500 dark:text-gray-400">
-                  Start by applying to some jobs.
-                </p>
-              </div>
-            </div>
-            <div v-else class="space-y-3">
-              <div
-                v-for="application in applications"
-                :key="application.id"
-                class="bg-white dark:bg-gray-800 rounded-lg border border-gray-100 dark:border-gray-700 p-4 hover:border-gray-200 dark:hover:border-gray-600 transition-colors cursor-pointer"
-                @click="$router.push('/explore/' + application.job.id)"
-              >
-                <div class="flex items-center justify-between gap-4">
-                  <div class="flex-1 min-w-0">
-                    <router-link
-                      :to="'/explore/' + application.job.id"
-                      class="link text-base font-medium text-gray-900 dark:text-white"
-                    >
-                      {{ application.job.title }}
-                    </router-link>
-                    <div class="flex items-center gap-3 mt-2 text-sm text-gray-600 dark:text-gray-400">
-                      <span>{{ application.status }}</span>
-                      <span>•</span>
-                      <span>{{ application.appliedDate }}</span>
-                    </div>
-                  </div>
-
-                  <div class="flex items-center gap-3" @click.stop>
-                    
-                    <button
-                       v-if="application.status === 'ScreeningScheduled'"
-                       @click="$router.push(`/interview/${application.test_details.test_result_id}`)"
-                       class="btn-primary"
+             <!-- Applications List -->
+             <div
+               v-if="applications.length === 0"
+               class="flex items-center justify-center min-h-[400px]"
+             >
+               <div class="text-center">
+                 <IconBriefcase
+                   class="w-12 h-12 text-gray-400 mx-auto mb-4"
+                   :stroke-width="2"
+                 />
+                 <h3
+                   class="text-lg font-medium text-gray-900 dark:text-white mb-2"
+                 >
+                   No applications yet
+                 </h3>
+                 <p class="text-sm text-gray-500 dark:text-gray-400">
+                   Start by applying to some jobs.
+                 </p>
+               </div>
+             </div>
+             <div
+              v-else
+              class="bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-600 overflow-hidden"
+             >
+               <table class="w-full">
+                 <thead class="bg-gray-50 dark:bg-gray-700">
+                   <tr>
+                     <th
+                       class="px-4 sm:px-6 py-3 text-left text-xs font-medium font-mono text-gray-500 dark:text-gray-300 uppercase tracking-wider"
                      >
-                       Continue
-                     </button>
-                   </div>
-                </div>
-              </div>
-            </div>
-          </TabPanel>
+                       Job Title
+                     </th>
+                     <th
+                       class="hidden sm:table-cell px-4 sm:px-6 py-3 text-left text-xs font-medium font-mono text-gray-500 dark:text-gray-300 uppercase tracking-wider"
+                     >
+                       Location
+                     </th>
+
+                     <th
+                       class="px-4 sm:px-6 py-3 text-left text-xs font-medium font-mono text-gray-500 dark:text-gray-300 uppercase tracking-wider"
+                     >
+                       Applied
+                     </th>
+
+                   </tr>
+                 </thead>
+                 <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+                   <tr
+                     v-for="application in applications"
+                     :key="application.id"
+                     @click="$router.push('/explore/' + application.job.id)"
+                     class="hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer transition-colors"
+                   >
+                     <td
+                       class="px-4 sm:px-6 py-4 text-sm font-medium text-gray-900 dark:text-white"
+                     >
+                       <router-link
+                         :to="'/explore/' + application.job.id"
+                         class="link hover:underline"
+                         >{{ application.job.title }}</router-link
+                       >
+                     </td>
+                     <td
+                       class="hidden sm:table-cell px-4 sm:px-6 py-4 text-sm text-gray-600 dark:text-gray-400"
+                     >
+                       {{ application.job.location }}
+                     </td>
+
+                     <td
+                       class="px-4 sm:px-6 py-4 text-sm font-mono text-gray-600 dark:text-gray-400"
+                     >
+                       <div class="flex flex-col gap-1">
+                         <span>{{ application.appliedDate }}</span>
+                         <span class="text-xs text-gray-500 dark:text-gray-500" v-if="application.appliedTime">{{ application.appliedTime }}</span>
+                       </div>
+                     </td>
+
+                   </tr>
+                 </tbody>
+               </table>
+             </div>
+           </TabPanel>
           <TabPanel>
             <!-- Interviews List -->
             <div
@@ -143,39 +169,39 @@
             </div>
             <div
               v-else
-              class="bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-600 overflow-visible"
+              class="bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-600 overflow-hidden"
             >
               <table class="w-full">
                 <thead class="bg-gray-50 dark:bg-gray-700">
                   <tr>
                     <th
-                      class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider w-2/5"
+                      class="px-6 py-3 text-left text-xs font-medium font-mono text-gray-500 dark:text-gray-300 uppercase tracking-wider w-2/5"
                     >
                       Job Title
                     </th>
                     <th
-                      class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider w-1/5"
+                      class="px-6 py-3 text-left text-xs font-medium font-mono text-gray-500 dark:text-gray-300 uppercase tracking-wider w-1/5"
                     >
                       Location
                     </th>
                     <th
-                      class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider w-1/5"
+                      class="px-6 py-3 text-left text-xs font-medium font-mono text-gray-500 dark:text-gray-300 uppercase tracking-wider w-1/5"
                     >
                       Status
                     </th>
                     <th
-                      class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider w-1/5"
+                      class="px-6 py-3 text-left text-xs font-medium font-mono text-gray-500 dark:text-gray-300 uppercase tracking-wider w-1/5"
                     >
                       Interview Date
                     </th>
                     <th
-                      class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider w-1/5"
+                      class="px-6 py-3 text-left text-xs font-medium font-mono text-gray-500 dark:text-gray-300 uppercase tracking-wider w-1/5"
                     ></th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
                   <tr
-                    v-for="(application, index) in interviews"
+                    v-for="application in interviews"
                     :key="application.id"
                     @click="$router.push('/explore/' + application.job.id)"
                     class="hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer"
@@ -200,65 +226,17 @@
                       Under Review
                     </td>
                     <td
-                      class="px-6 py-4 text-sm text-gray-600 dark:text-gray-400"
+                      class="px-6 py-4 text-sm font-mono text-gray-600 dark:text-gray-400"
                     >
                       {{ application.interviewDate }}
                     </td>
                     <td class="px-6 py-4 text-sm" @click.stop>
-                      <Menu as="div" class="relative">
-                        <MenuButton
-                          class="inline-flex items-center justify-center w-8 h-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 text-neutral-600 dark:text-gray-400 focus:outline-none"
-                        >
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            class="h-4 w-4"
-                            viewBox="0 0 24 24"
-                            fill="currentColor"
-                          >
-                            <circle cx="12" cy="5" r="1.5" />
-                            <circle cx="12" cy="12" r="1.5" />
-                            <circle cx="12" cy="19" r="1.5" />
-                          </svg>
-                        </MenuButton>
-                        <transition
-                          enter-active-class="transition ease-out duration-100"
-                          enter-from-class="opacity-0 scale-95"
-                          enter-to-class="opacity-100 scale-100"
-                          leave-active-class="transition ease-in duration-75"
-                          leave-from-class="opacity-100 scale-100"
-                          leave-to-class="opacity-0 scale-95"
-                        >
-                          <MenuItems
-                            :class="[
-                              'absolute z-[100] bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl p-2 w-40',
-                              index >= interviews.length - 2
-                                ? 'bottom-full right-0 mb-2'
-                                : 'top-full right-0 -mt-2',
-                            ]"
-                          >
-                            <MenuItem>
-                              <button
-                                @click="
-                                  completeInterview(application.id, 'Accepted')
-                                "
-                                class="flex w-full items-center gap-2 text-left px-3 py-2 text-sm text-green-600 dark:text-green-400 hover:bg-green-50 dark:hover:bg-green-700 rounded-lg"
-                              >
-                                Accept
-                              </button>
-                            </MenuItem>
-                            <MenuItem>
-                              <button
-                                @click="
-                                  completeInterview(application.id, 'Rejected')
-                                "
-                                class="flex w-full items-center gap-2 text-left px-3 py-2 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-700 rounded-lg"
-                              >
-                                Reject
-                              </button>
-                            </MenuItem>
-                          </MenuItems>
-                        </transition>
-                      </Menu>
+                      <button
+                        @click="$router.push(`/interview/${application.test_details.test_result_id}`)"
+                        class="btn-primary text-sm py-2 px-3 whitespace-nowrap"
+                      >
+                        Continue
+                      </button>
                     </td>
                   </tr>
                 </tbody>
@@ -277,9 +255,7 @@ import { useRouter } from 'vue-router';
 import { useAuthStore } from '../stores/authStore';
 import { useApplicationStore } from '../stores/applicationStore';
 import { useConfirmationModalStore } from '../stores/confirmationModalStore';
-import apiClient from '../services/api';
 import {
-  IconTrash,
   IconBriefcase,
   IconVideo,
   IconChevronRight,
@@ -301,7 +277,6 @@ const applicationStore = useApplicationStore();
 const confirmationModalStore = useConfirmationModalStore();
 
 const pollingInterval = ref(null);
-const SCORE_THRESHOLD = 60; // Minimum score to continue to interview
 
 const startPolling = () => {
   // Poll every 5 seconds to check for analysis completion
@@ -318,10 +293,10 @@ const startPolling = () => {
   }, 5000);
 };
 
-onMounted(() => {
-  // Load from cache or fetch fresh data
-  applicationStore.fetchApplications();
-  //startPolling();
+onMounted(async () => {
+  // Fetch applications (uses cache unless empty)
+  await applicationStore.fetchApplications();
+  startPolling();
 });
 
 onUnmounted(() => {
@@ -330,46 +305,21 @@ onUnmounted(() => {
   }
 });
 
-const startInterview = (testResultId) => {
-  // ###TODO set testResultId 
-  testResultId =  testResultId || '09946f07-d145-43bd-a434-bf1649e67cb7';
-  router.push(`/interview/${testResultId}`);
-};
-
 const completeInterview = (applicationId, result) => {
   applicationStore.completeInterview(applicationId, result);
 };
 
-const applications = computed(() => applicationStore.applications);
+const applications = computed(() =>
+  applicationStore.applications.filter((app) => app.status !== 'ScreeningScheduled')
+);
 const interviews = computed(() =>
-  applications.value
-    .filter((app) => app.status === 'Under Review')
+  applicationStore.applications
+    .filter((app) => app.status === 'ScreeningScheduled')
     .map((app) => ({
       ...app,
-      interviewDate: 'To be scheduled',
+      interviewDate: app.test_details?.scheduled_date || 'To be scheduled',
     }))
 );
-
-const withdrawApplication = (applicationId) => {
-  const application = allApplications.value.find((app) => app.id === applicationId);
-  confirmationModalStore.open({
-    title: 'Withdraw application?',
-    description: `You will withdraw your application for "${application.job.title}". This action cannot be undone.`,
-    confirmLabel: 'Withdraw',
-    cancelLabel: 'Cancel',
-    isDestructive: true,
-    onConfirm: () => executeWithdraw(applicationId),
-  });
-};
-
-const executeWithdraw = (applicationId) => {
-  applicationStore.removeApplication(applicationId);
-};
-
-const continueApplication = (application) => {
-  // TODO: Move to next stage (create screening test, start interview, etc.)
-  console.log('Continue application:', application.id);
-};
 </script>
 
 <style scoped>
