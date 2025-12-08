@@ -120,10 +120,17 @@ def _safe_applicant_payload(application_row: Application) -> dict:
 
 
 class FindApplicantsByScoreTool(BaseTool):
-    name :str = "find_applicants_by_score"
-    description : str = "Return applicants for a job whose AI-fit score is below the given threshold"
+    name: str = "find_applicants_by_score"
+    description: str = """
+            Retrieve applicants for a job based on their AI-fit score relative to a specified threshold.
+            
+            Parameters:
+                threshold (float): The score threshold to filter applicants.
+                query_type (str): The comparison type — either 'greater' to return applicants with scores above the threshold,
+                                or 'below' to return those with scores below the threshold.
+        """
 
-    def _run(self, threshold: float,runtime : ToolRuntime[ContextSchema]  ) -> List[Dict]:
+    def _run(self, threshold: float,query_type:str, runtime : ToolRuntime[ContextSchema]  ) -> List[Dict]:
         try:
             # runtime = kwargs.get("runtime")
             # job_post_id = runtime.state.get("job_id")
@@ -153,9 +160,12 @@ class FindApplicantsByScoreTool(BaseTool):
                         continue
                 except Exception:
                     continue
-
-                if score < float(threshold):
-                    out.append(_safe_applicant_payload(a))
+                if query_type=='greater':
+                    if score > float(threshold):
+                        out.append(_safe_applicant_payload(a))
+                else:
+                    if score < float(threshold):
+                        out.append(_safe_applicant_payload(a))
 
             return out
         except Exception as e:
@@ -451,8 +461,8 @@ class Agent:
                 ### 🛠️ Available Tools
 
                 1. **find_applicants_by_score**  
-                - Return applicants whose AI-fit score is below a given threshold.
-
+                - Retrieves applicants whose AI-fit score is either above or below a specified threshold, based on the query type provided.
+                
                 2. **find_applicants_by_name**  
                 - Search for applicants whose name contains a substring.
 
