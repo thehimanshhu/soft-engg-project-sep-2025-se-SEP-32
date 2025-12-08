@@ -438,26 +438,34 @@ export default {
       }
     },
     async fetchInterviews() {
-      const loadingStore = useLoadingStore();
-      const jobId = this.$route.params.id;
+       const loadingStore = useLoadingStore();
+       const jobId = this.$route.params.id;
 
-      // Validate UUID format before API call
-      if (!this.isValidUUID(jobId)) {
-        this.$router.replace({ name: 'NotFound' });
-        return;
-      }
+       // Validate UUID format before API call
+       if (!this.isValidUUID(jobId)) {
+         this.$router.replace({ name: 'NotFound' });
+         return;
+       }
 
-      try {
-        loadingStore.startLoading();
-        const response = await apiClient.get(`/api/job-posts/${jobId}/interviews`);
-        this.interviews = response.data || [];
-      } catch (error) {
-        console.error('Error fetching interviews:', error);
-        this.interviews = [];
-      } finally {
-        loadingStore.stopLoading();
-      }
-    },
+       try {
+         loadingStore.startLoading();
+         const response = await apiClient.get(`/interviews/${jobId}`);
+         // Transform backend response to match InterviewsPanel format
+         this.interviews = (response.data || []).map(interview => ({
+           id: interview.interview_id,
+           name: interview.applicant_name,
+           date: interview.start_time,
+           time: interview.start_time ? new Date(interview.start_time).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false }) : '',
+           status: interview.status,
+           ...interview // Include all original fields for reference
+         }));
+       } catch (error) {
+         console.error('Error fetching interviews:', error);
+         this.interviews = [];
+       } finally {
+         loadingStore.stopLoading();
+       }
+     },
     goBack() {
       const from = this.$route.path.includes('/explore') ? '/explore' : '/jobs';
       this.$router.push(from);
