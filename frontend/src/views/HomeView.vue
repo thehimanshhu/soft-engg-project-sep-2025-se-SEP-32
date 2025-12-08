@@ -107,11 +107,7 @@
                      >
                        Applied
                      </th>
-                     <th
-                       class="px-4 sm:px-6 py-3 text-right text-xs font-medium font-mono text-gray-500 dark:text-gray-300 uppercase tracking-wider"
-                     >
-                       Action
-                     </th>
+
                    </tr>
                  </thead>
                  <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
@@ -144,22 +140,7 @@
                          <span class="text-xs text-gray-500 dark:text-gray-500" v-if="application.appliedTime">{{ application.appliedTime }}</span>
                        </div>
                      </td>
-                     <td class="px-4 sm:px-6 py-4 text-sm text-right" @click.stop>
-                       <button
-                         v-if="application.status === 'ScreeningScheduled'"
-                         @click="$router.push(`/interview/${application.test_details.test_result_id}`)"
-                         class="btn-primary text-sm py-2 px-3 whitespace-nowrap"
-                       >
-                         Continue
-                       </button>
-                       <button
-                         v-else
-                         disabled
-                         class="btn-secondary text-sm py-2 px-3 whitespace-nowrap opacity-50 cursor-not-allowed"
-                       >
-                         Pending
-                       </button>
-                     </td>
+
                    </tr>
                  </tbody>
                </table>
@@ -250,60 +231,12 @@
                       {{ application.interviewDate }}
                     </td>
                     <td class="px-6 py-4 text-sm" @click.stop>
-                      <Menu as="div" class="relative">
-                        <MenuButton
-                          class="inline-flex items-center justify-center w-8 h-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 text-neutral-600 dark:text-gray-400 focus:outline-none"
-                        >
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            class="h-4 w-4"
-                            viewBox="0 0 24 24"
-                            fill="currentColor"
-                          >
-                            <circle cx="12" cy="5" r="1.5" />
-                            <circle cx="12" cy="12" r="1.5" />
-                            <circle cx="12" cy="19" r="1.5" />
-                          </svg>
-                        </MenuButton>
-                        <transition
-                          enter-active-class="transition ease-out duration-100"
-                          enter-from-class="opacity-0 scale-95"
-                          enter-to-class="opacity-100 scale-100"
-                          leave-active-class="transition ease-in duration-75"
-                          leave-from-class="opacity-100 scale-100"
-                          leave-to-class="opacity-0 scale-95"
-                        >
-                          <MenuItems
-                            :class="[
-                              'absolute z-[100] bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl p-2 w-40',
-                              index >= interviews.length - 2
-                                ? 'bottom-full right-0 mb-2'
-                                : 'top-full right-0 -mt-2',
-                            ]"
-                          >
-                            <MenuItem>
-                              <button
-                                @click="
-                                  completeInterview(application.id, 'Accepted')
-                                "
-                                class="flex w-full items-center gap-2 text-left px-3 py-2 text-sm text-green-600 dark:text-green-400 hover:bg-green-50 dark:hover:bg-green-700 rounded-lg"
-                              >
-                                Accept
-                              </button>
-                            </MenuItem>
-                            <MenuItem>
-                              <button
-                                @click="
-                                  completeInterview(application.id, 'Rejected')
-                                "
-                                class="flex w-full items-center gap-2 text-left px-3 py-2 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-700 rounded-lg"
-                              >
-                                Reject
-                              </button>
-                            </MenuItem>
-                          </MenuItems>
-                        </transition>
-                      </Menu>
+                      <button
+                        @click="$router.push(`/interview/${application.test_details.test_result_id}`)"
+                        class="btn-primary text-sm py-2 px-3 whitespace-nowrap"
+                      >
+                        Continue
+                      </button>
                     </td>
                   </tr>
                 </tbody>
@@ -376,13 +309,15 @@ const completeInterview = (applicationId, result) => {
   applicationStore.completeInterview(applicationId, result);
 };
 
-const applications = computed(() => applicationStore.applications);
+const applications = computed(() =>
+  applicationStore.applications.filter((app) => app.status !== 'ScreeningScheduled')
+);
 const interviews = computed(() =>
-  applications.value
-    .filter((app) => app.status === 'Under Review')
+  applicationStore.applications
+    .filter((app) => app.status === 'ScreeningScheduled')
     .map((app) => ({
       ...app,
-      interviewDate: 'To be scheduled',
+      interviewDate: app.test_details?.scheduled_date || 'To be scheduled',
     }))
 );
 </script>
