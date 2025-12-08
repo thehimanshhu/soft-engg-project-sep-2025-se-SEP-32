@@ -438,8 +438,8 @@ You have successfully configured and launched the application system.
    - Password : himanshusaini0825@123
 
 2 Support : 
-   - Email : support1@gmail.com
-   - Password : support1@gmail.com
+   - Email : support1@example.com
+   - Password : support1@123
 
 
 **Team 32 | SE Project | SEP 2025**
