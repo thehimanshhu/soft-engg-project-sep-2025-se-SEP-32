@@ -146,6 +146,7 @@ class FindApplicantsByScoreTool(BaseTool):
             for a in apps:
                 resume = getattr(a, "resumeparsingdata", None)
                 parsed = resume.ai_output_structured if resume else None
+                print(parsed)
                 overall_fit = None
                 if isinstance(parsed, dict):
                     ai_assessment = parsed.get("ai_assessment")

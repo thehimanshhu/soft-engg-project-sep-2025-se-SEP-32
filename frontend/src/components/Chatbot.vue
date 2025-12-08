@@ -143,6 +143,7 @@ export default {
       userInput: '',
       internalTyping: false,
       aiTyping: false,
+      sessionId: null,
     };
   },
   computed: {
@@ -165,6 +166,20 @@ export default {
     isOpen(val) {
       if (val && this.jobId) {
         this.initSession();
+      }
+    },
+    isOpen(val) {
+      if (val && this.jobId) {
+        this.initSession();
+      }
+    },
+    jobId(newVal, oldVal) {
+      if (newVal !== oldVal) {
+        this.sessionId = null; // Forget the old session
+        // The parent App.vue is responsible for clearing the visual messages array
+        if (this.isOpen) {
+          this.initSession();
+        }
       }
     }
 

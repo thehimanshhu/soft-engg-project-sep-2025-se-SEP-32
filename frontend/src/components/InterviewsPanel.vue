@@ -22,9 +22,9 @@
       <p class="text-xs sm:text-sm text-gray-600 dark:text-gray-400">
         Date: {{ formatDate(interview.start_time) }}
       </p>
-      <p class="text-xs sm:text-sm text-gray-600 dark:text-gray-400">
+      <!-- <p class="text-xs sm:text-sm text-gray-600 dark:text-gray-400">
         Time: {{ formatTime(interview.start_time) }}
-      </p>
+      </p> -->
       <p
         class="text-xs sm:text-sm font-medium mt-2"
         :class="

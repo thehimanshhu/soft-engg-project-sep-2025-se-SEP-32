@@ -4,6 +4,188 @@ Software Engineering Project - SEP 2025, Team 32
 
 ---
 
+# Project Structure
+
+```
+├── README.md                      # instruction file  
+├── backend
+│   ├── README.md
+│   ├── app.py
+│   ├── application
+│   │   ├── ai
+│   │   │   ├── speech_to_text.py
+│   │   │   └── tts.py
+│   │   ├── chatagent
+│   │   │   ├── agent.py
+│   │   │   ├── routes.py
+│   │   ├── config.py
+│   │   ├── create_initial_data.py
+│   │   ├── extensions.py
+│   │   ├── models.py
+│   │   ├── routes.py
+│   │   ├── seed_data.py
+│   │   ├── services
+│   │   │   ├── __init__.py
+│   │   │   ├── answer_scoring.py
+│   │   │   ├── autofillForm.py
+│   │   │   ├── final_result.py
+│   │   │   ├── generate_followup_question.py
+│   │   │   ├── generate_initial_question.py
+│   │   │   ├── generate_strengths_and_feedback.py
+│   │   │   ├── jd_generator.py
+│   │   │   ├── question_generator.py
+│   │   │   └── resume_parser.py
+│   │   ├── storage.py
+│   │   ├── support
+│   │   │   ├── routes.py
+│   │   │   └── support.yaml
+│   ├── data
+│   ├── migrations
+│   │   ├── README.txt
+│   │   ├── alembic.ini
+│   │   ├── env.py
+│   │   ├── script.py.mako
+│   │   └── versions
+│   │       ├── 588ca36b1962_added_required_database_tables.py
+│   │       ├── 7a25d591fca2_initial_migration_with_user_role_and_.py
+│   │       ├── 7f1c3920278c_added_more_column_to_jobpost.py
+│   │       ├── 8435a341f5b0_add_profile_table.py
+│   │       ├── 9e27b10efbc9_add_supportchatsession_.py
+│   │       ├── cabfffe16c28_update_application_table_and_profile_.py
+│   │       └── d6de0145450d_feat_db_add_hr_assistant_chat_agent_.py
+│   ├── requirements.txt
+│   ├── sample.pdf
+│   ├── setup-instruction
+│   │   ├── GEMINI_API_KEY_SETUP.md
+│   │   ├── GOOGLE_AUTH_CREDENTIALS.md
+│   │   ├── HUGGINGFACE_API_KEY_SETUP.md
+│   │   ├── SUPABASE_PROJECT_SETUP.md
+│   │   ├── VA_API_KEY_SETUP.md
+│   │   └── auth_configuration
+│   │       ├── image1.png
+│   │       ├── image2.png
+│   │       ├── image3.png
+│   │       ├── image4.png
+│   │       ├── image5.png
+│   │       └── image6.png
+│   ├── team_32_genHire.yaml
+│   └── tests
+│       ├── __init__.py
+│       ├── conftest.py
+│       ├── test_autofill.py
+│       ├── test_jd_generator.py
+│       ├── test_login_api.py
+│       └── test_resume_parser.py
+└── frontend
+    ├── README.md
+    ├── index.html
+    ├── jsconfig.json
+    ├── package-lock.json
+    ├── package.json
+    ├── postcss.config.js
+    ├── public
+    │   ├── favicon.ico
+    │   └── favicon.svg
+    ├── src
+    │   ├── App.vue
+    │   ├── assets
+    │   │   ├── Screenshots
+    │   │   │   ├── 1.jpeg
+    │   │   │   ├── 2.png
+    │   │   │   ├── 3.png
+    │   │   │   └── Applicant
+    │   │   │       ├── 10.png
+    │   │   │       ├── 4.png
+    │   │   │       ├── 5.png
+    │   │   │       ├── 6.png
+    │   │   │       ├── 7.png
+    │   │   │       ├── 8.png
+    │   │   │       └── 9.png
+    │   │   ├── aiSummaries.json
+    │   │   ├── chatbotData.json
+    │   │   ├── interviews.json
+    │   │   ├── main.css
+    │   │   ├── notifications.json
+    │   │   └── ticketsData.json
+    │   ├── components
+    │   │   ├── AIScreeningPanel.vue
+    │   │   ├── AISummaryModal.vue
+    │   │   ├── AppHeader.vue
+    │   │   ├── AppSidebar.vue
+    │   │   ├── AppTooltip.vue
+    │   │   ├── ApplicationCard.vue
+    │   │   ├── CandidateAIModal.vue
+    │   │   ├── CandidateProfileModal.vue
+    │   │   ├── CandidatesTable.vue
+    │   │   ├── Chatbot.vue
+    │   │   ├── ConfirmationModal.vue
+    │   │   ├── FixedActionBar.vue
+    │   │   ├── InterviewModal.vue
+    │   │   ├── InterviewsPanel.vue
+    │   │   ├── JobCard.vue
+    │   │   ├── JobDescriptionPanel.vue
+    │   │   ├── JobDescriptionPreview.vue
+    │   │   ├── JobSearchFilter.vue
+    │   │   ├── JobTable.vue
+    │   │   ├── ListboxSelector.vue
+    │   │   ├── LoadingSpinner.vue
+    │   │   ├── NotificationBell.vue
+    │   │   └── RoleSelector.vue
+    │   ├── main.js
+    │   ├── pages
+    │   │   ├── NotificationsPage.vue
+    │   │   └── SupportTicketPage.vue
+    │   ├── router
+    │   │   └── index.js
+    │   ├── services
+    │   │   ├── api.js
+    │   │   ├── authService.js
+    │   │   └── indexedDbService.js
+    │   ├── stores
+    │   │   ├── applicationStore.js
+    │   │   ├── authStore.js
+    │   │   ├── confirmationModalStore.js
+    │   │   ├── dashboardStore.js
+    │   │   ├── index.js
+    │   │   ├── jobStore.js
+    │   │   ├── loadingStore.js
+    │   │   ├── notificationStore.js
+    │   │   ├── plugins
+    │   │   │   └── cachePlugin.js
+    │   │   ├── sidebarStore.js
+    │   │   └── ticketStore.js
+    │   ├── utils
+    │   │   ├── formatters.js
+    │   │   ├── performance.js
+    │   │   └── storage.js
+    │   └── views
+    │       ├── AIInterviewView.vue
+    │       ├── AuthCallbackView.vue
+    │       ├── CreateJobPosting.vue
+    │       ├── DashboardView.vue
+    │       ├── ExploreDetailView.vue
+    │       ├── ExploreView.vue
+    │       ├── HRDashboardView.vue
+    │       ├── HomeView.vue
+    │       ├── InterviewResultsView.vue
+    │       ├── InterviewView.vue
+    │       ├── JobDescriptionView.vue
+    │       ├── JobDetailView.vue
+    │       ├── LandingView.vue
+    │       ├── LoginView.vue
+    │       ├── NotFoundView.vue
+    │       ├── ProfileSetupView.vue
+    │       ├── ProfileView.vue
+    │       ├── RegisterView.vue
+    │       ├── SupportDashboardView.vue
+    │       ├── TicketDetailView.vue
+    │       └── TicketListView.vue
+    ├── tailwind.config.js
+    └── vite.config.js
+
+```
+
+
 # Instructions to Run the Application
 
 This guide combines setup steps for the backend, frontend, Supabase configuration, and Google Cloud integration.
