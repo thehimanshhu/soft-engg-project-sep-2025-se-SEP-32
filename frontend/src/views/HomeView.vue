@@ -64,62 +64,107 @@
 
         <TabPanels>
           <TabPanel>
-            <!-- Applications List -->
-            <div
-              v-if="applications.length === 0"
-              class="flex items-center justify-center min-h-[400px]"
-            >
-              <div class="text-center">
-                <IconBriefcase
-                  class="w-12 h-12 text-gray-400 mx-auto mb-4"
-                  :stroke-width="2"
-                />
-                <h3
-                  class="text-lg font-medium text-gray-900 dark:text-white mb-2"
-                >
-                  No applications yet
-                </h3>
-                <p class="text-sm text-gray-500 dark:text-gray-400">
-                  Start by applying to some jobs.
-                </p>
-              </div>
-            </div>
-            <div v-else class="space-y-3">
-              <div
-                v-for="application in applications"
-                :key="application.id"
-                class="bg-white dark:bg-gray-800 rounded-lg border border-gray-100 dark:border-gray-700 p-4 hover:border-gray-200 dark:hover:border-gray-600 transition-colors cursor-pointer"
-                @click="$router.push('/explore/' + application.job.id)"
-              >
-                <div class="flex items-center justify-between gap-4">
-                  <div class="flex-1 min-w-0">
-                    <router-link
-                      :to="'/explore/' + application.job.id"
-                      class="link text-base font-medium text-gray-900 dark:text-white"
-                    >
-                      {{ application.job.title }}
-                    </router-link>
-                    <div class="flex items-center gap-3 mt-2 text-sm text-gray-600 dark:text-gray-400">
-                      <span>{{ application.status }}</span>
-                      <span>•</span>
-                      <span>{{ application.appliedDate }}</span>
-                    </div>
-                  </div>
-
-                  <div class="flex items-center gap-3" @click.stop>
-                    
-                    <button
-                       v-if="application.status === 'ScreeningScheduled'"
-                       @click="$router.push(`/interview/${application.test_details.test_result_id}`)"
-                       class="btn-primary"
+             <!-- Applications List -->
+             <div
+               v-if="applications.length === 0"
+               class="flex items-center justify-center min-h-[400px]"
+             >
+               <div class="text-center">
+                 <IconBriefcase
+                   class="w-12 h-12 text-gray-400 mx-auto mb-4"
+                   :stroke-width="2"
+                 />
+                 <h3
+                   class="text-lg font-medium text-gray-900 dark:text-white mb-2"
+                 >
+                   No applications yet
+                 </h3>
+                 <p class="text-sm text-gray-500 dark:text-gray-400">
+                   Start by applying to some jobs.
+                 </p>
+               </div>
+             </div>
+             <div
+               v-else
+               class="bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-600 overflow-visible"
+             >
+               <table class="w-full">
+                 <thead class="bg-gray-50 dark:bg-gray-700">
+                   <tr>
+                     <th
+                       class="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider"
                      >
-                       Continue
-                     </button>
-                   </div>
-                </div>
-              </div>
-            </div>
-          </TabPanel>
+                       Job Title
+                     </th>
+                     <th
+                       class="hidden sm:table-cell px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider"
+                     >
+                       Location
+                     </th>
+
+                     <th
+                       class="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider"
+                     >
+                       Applied
+                     </th>
+                     <th
+                       class="px-4 sm:px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider"
+                     >
+                       Action
+                     </th>
+                   </tr>
+                 </thead>
+                 <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+                   <tr
+                     v-for="(application, index) in applications"
+                     :key="application.id"
+                     @click="$router.push('/explore/' + application.job.id)"
+                     class="hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer transition-colors"
+                   >
+                     <td
+                       class="px-4 sm:px-6 py-4 text-sm font-medium text-gray-900 dark:text-white"
+                     >
+                       <router-link
+                         :to="'/explore/' + application.job.id"
+                         class="link hover:underline"
+                         >{{ application.job.title }}</router-link
+                       >
+                     </td>
+                     <td
+                       class="hidden sm:table-cell px-4 sm:px-6 py-4 text-sm text-gray-600 dark:text-gray-400"
+                     >
+                       {{ application.job.location }}
+                     </td>
+
+                     <td
+                       class="px-4 sm:px-6 py-4 text-sm text-gray-600 dark:text-gray-400"
+                     >
+                       <div class="flex flex-col gap-1">
+                         <span>{{ application.appliedDate }}</span>
+                         <span class="text-xs text-gray-500 dark:text-gray-500" v-if="application.appliedTime">{{ application.appliedTime }}</span>
+                       </div>
+                     </td>
+                     <td class="px-4 sm:px-6 py-4 text-sm text-right" @click.stop>
+                       <button
+                         v-if="application.status === 'ScreeningScheduled'"
+                         @click="$router.push(`/interview/${application.test_details.test_result_id}`)"
+                         class="btn-primary text-sm py-2 px-3 whitespace-nowrap"
+                       >
+                         Continue
+                       </button>
+                       <button
+                         v-else
+                         disabled
+                         class="btn-secondary text-sm py-2 px-3 whitespace-nowrap opacity-50 cursor-not-allowed"
+                       >
+                         Under Review
+                       </button>
+                     </td>
+                   </tr>
+                 </tbody>
+               </table>
+             </div>
+           </TabPanel>
           <TabPanel>
             <!-- Interviews List -->
             <div
@@ -318,10 +363,10 @@ const startPolling = () => {
   }, 5000);
 };
 
-onMounted(() => {
-  // Load from cache or fetch fresh data
-  applicationStore.fetchApplications();
-  //startPolling();
+onMounted(async () => {
+  // Fetch applications (uses cache unless empty)
+  await applicationStore.fetchApplications();
+  startPolling();
 });
 
 onUnmounted(() => {
