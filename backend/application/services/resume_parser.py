@@ -8,11 +8,9 @@ from dotenv import load_dotenv
 from langchain_google_genai import ChatGoogleGenerativeAI
 
 from ..models import db, Application, JobPost, ResumeParsingData, Profile
-from sentence_transformers import SentenceTransformer, util
-import json
-import re
 
-semantic_model = SentenceTransformer("all-MiniLM-L6-v2")
+# REMOVED: sentence_transformers imports
+# from sentence_transformers import SentenceTransformer, util
 
 load_dotenv()
 
@@ -21,6 +19,7 @@ class ResumeParserService:
     """Service class for AI-powered resume analysis using Gemini and stored profile data."""
 
     def __init__(self):
+        # REMOVED: semantic_model initialization
         self.api_key = os.environ.get("GOOGLE_API_KEY")
         if not self.api_key:
             raise ValueError("GOOGLE_API_KEY not found in environment variables.")
@@ -149,13 +148,7 @@ class ResumeParserService:
     def _analyze_resume_with_gemini(self, resume_text: str, job_description: str) -> Dict[str, Any]:
         """
         Analyze the resume and make a screening decision using Gemini.
-        
-        Args:
-            resume_text: Extracted resume text
-            job_description: Job description text
-            
-        Returns:
-            Dictionary with analysis and decision
+        Now also asks Gemini to calculate Skill and Project relevance scores.
         """
 
         if isinstance(job_description, dict):
@@ -179,7 +172,7 @@ class ResumeParserService:
                 "success": False
             }
         
-        
+        # UPDATED PROMPT: Added instruction for "Skills Match" score
         prompt = f"""You are an expert HR analyst. Review the structured resume information and the job description, then decide if the candidate qualifies for Level 1 screening.
 
 --- Decision Criteria ---
@@ -187,7 +180,7 @@ class ResumeParserService:
 2. Educational background should align with the role.
 
 --- Job Description ---
-{job_description}
+{jd_text}
 
 --- Candidate Resume (Structured JSON + narrative) ---
 {resume_text}
@@ -195,7 +188,8 @@ class ResumeParserService:
 --- Output Instructions ---
 Respond ONLY with a single valid JSON object containing:
 - "Experience Match": short summary of relevant professional experience.
-- "Project Match": A score 0-100 (relevance of projects to the job) OR a short summary if score is not feasible.
+- "Project Match": A score 0-100 (relevance of projects to the job). If no projects, return 0.
+- "Skills Match": A score 0-100 based on semantic overlap of technical skills found in resume vs job description (100=Strong Match, 70=Good Match, 40=Partial Match, 0=No Match).
 - "Education Match": short summary of educational alignment.
 - "Overall Impression": concise summary of strengths/weaknesses.
 - "Red Flags": array of concerning items (use [] if none).
@@ -288,11 +282,12 @@ Do not include prose outside of the JSON object."""
     def _calculate_match_scores(
         self,
         job_post: Any,
-        resume_skills: list,
         resume_education: list,
         resume_experience_years: Optional[float],
         ai_project_match_raw: Any,
-        projects_list_is_empty: bool
+        ai_skills_match_raw: Any,  # NEW PARAMETER from Gemini
+        projects_list_is_empty: bool,
+        skills_list_is_empty: bool # NEW PARAMETER
     ) -> Dict[str, Optional[int]]:
 
         scores = {
@@ -305,81 +300,30 @@ Do not include prose outside of the JSON object."""
         }
 
         def normalize_ai_score(raw_value, default=0):
+            """Normalize string/int output from Gemini to 0-100 int."""
             if isinstance(raw_value, (int, float)):
                 return min(100, max(0, int(raw_value)))
             if isinstance(raw_value, str):
                 match = re.search(r'(\d+)', raw_value)
                 if match:
                     return min(100, max(0, int(match.group(1))))
-                # If it's a descriptive summary, assume a moderate base score if projects exist
+                # If it's a descriptive summary, assume a moderate base score
                 if len(raw_value.strip()) > 5:
                     return 70
             return default
 
-
         try:
-            if resume_skills:
-                
-                raw_jd = job_post.generated_jd
-                if isinstance(raw_jd, dict):
-                    jd_text = " ".join([
-                        raw_jd.get("title", ""),
-                        raw_jd.get("overview", ""),
-                        " ".join(raw_jd.get("responsibilities", [])),
-                        " ".join(raw_jd.get("core_qualifications", [])),
-                        " ".join(raw_jd.get("tech_stack", []))
-                    ])
-                elif isinstance(raw_jd, list):
-                    jd_text = " ".join(raw_jd)
-                else:
-                    jd_text = str(raw_jd)
-
-                jd_skills_extracted = re.findall(
-                    r'\b([A-Za-z][A-Za-z0-9+.\- ]{1,30})\b', jd_text
+            # 1. SKILLS SCORE (Now sourced from Gemini)
+            # Replaced semantic_transformers logic with AI output
+            if not skills_list_is_empty:
+                scores["skills_overlap_score"] = normalize_ai_score(
+                    ai_skills_match_raw, 
+                    default=0
                 )
-
-                jd_skills = list({
-                    s.strip().lower() for s in jd_skills_extracted
-                    if 2 < len(s.strip()) < 40
-                })
-
-                if not jd_skills:
-                    scores["skills_overlap_score"] = 0
-                else:
-                    resume_skills_clean = [
-                        (skill.strip().lower()
-                        if isinstance(skill, str)
-                        else (json.dumps(skill).lower() if isinstance(skill, dict) else str(skill).lower())
-                        )
-                        for skill in resume_skills
-                    ]
-
-                    # semantic embedding
-                    jd_emb = semantic_model.encode(jd_skills, convert_to_tensor=True)
-                    res_emb = semantic_model.encode(resume_skills_clean, convert_to_tensor=True)
-
-                    sim_matrix = util.cos_sim(jd_emb, res_emb)
-
-                    total_score = 0
-                    for i in range(len(jd_skills)):
-                        best_sim = sim_matrix[i].max().item()
-
-                        if best_sim >= 0.75:
-                            score = 100
-                        elif best_sim >= 0.50:
-                            score = 70
-                        elif best_sim >= 0.30:
-                            score = 40
-                        else:
-                            score = 0
-                        total_score += score
-
-                    final_skill_score = round(total_score / len(jd_skills))
-                    scores["skills_overlap_score"] = final_skill_score
             else:
                 scores["skills_overlap_score"] = 0
 
-            
+            # 2. EDUCATION SCORE (Kept deterministic Python logic as requested)
             if resume_education:
                 jd_education = (job_post.education_level or "").lower()
 
@@ -419,7 +363,7 @@ Do not include prose outside of the JSON object."""
             else:
                 scores["education_level_score"] = 0 # No education listed
 
-           
+            # 3. EXPERIENCE SCORE (Kept deterministic Python logic as requested)
             if resume_experience_years is not None:
                 jd_experience = job_post.experience_years or ""
 
@@ -448,7 +392,7 @@ Do not include prose outside of the JSON object."""
             else:
                 scores["experience_relevance_score"] = 0
 
-           
+            # 4. PROJECTS SCORE (Sourced from Gemini)
             if not projects_list_is_empty:
                 scores["projects_relevance_score"] = normalize_ai_score(
                     ai_project_match_raw,
@@ -457,7 +401,7 @@ Do not include prose outside of the JSON object."""
             else:
                 scores["projects_relevance_score"] = None
             
-            
+            # CALCULATE TOTAL
             valid_scores = [
                 s for s in [
                     scores["skills_overlap_score"],
@@ -669,8 +613,9 @@ Do not include prose outside of the JSON object."""
         achievements_list = self._ensure_list(profile.achievements)
         professional_summary = profile.professional_summary or ""
 
-        # Determine if projects exist
-        projects_list_is_empty = not bool(projects_list) 
+        # Determine if lists exist
+        projects_list_is_empty = not bool(projects_list)
+        skills_list_is_empty = not bool(skills_list)
 
         structured_profile = {
             "personal_info": personal_info,
@@ -694,8 +639,10 @@ Do not include prose outside of the JSON object."""
         finished_at = datetime.now(timezone.utc)
         processing_time_ms = int((finished_at - started_at).total_seconds() * 1000)
         
-        # Extract the AI's raw project match score/summary for quantitative calculation
-        ai_project_match_raw = analysis_result.get("analysis", {}).get("Project Match") 
+        # Extract the AI's raw match scores
+        analysis_data = analysis_result.get("analysis", {})
+        ai_project_match_raw = analysis_data.get("Project Match")
+        ai_skills_match_raw = analysis_data.get("Skills Match") # New extraction
 
         total_experience_years, latest_role, latest_company = self._calculate_experience(experience_list)
 
@@ -715,11 +662,12 @@ Do not include prose outside of the JSON object."""
         # 5. Calculate Quantitative Scores
         match_scores = self._calculate_match_scores(
             job_post=job_post,
-            resume_skills=skills_list,
             resume_education=education_for_scoring, 
             resume_experience_years=total_experience_years,
-            ai_project_match_raw=ai_project_match_raw, 
-            projects_list_is_empty=projects_list_is_empty, 
+            ai_project_match_raw=ai_project_match_raw,
+            ai_skills_match_raw=ai_skills_match_raw, # Pass Gemini's skill score
+            projects_list_is_empty=projects_list_is_empty,
+            skills_list_is_empty=skills_list_is_empty
         )
 
         # 6. Build Final Structured Output

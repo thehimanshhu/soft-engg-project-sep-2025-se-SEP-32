@@ -384,7 +384,7 @@ class SendEmailTool(BaseTool):
             return {"status": "ok", "sent": sent_resp, "log_id": str(log.id)}
         except Exception as e:
             session.rollback()
-
+            print(e)
             logger.exception("SendEmailTool failed")
             return {"error": str(e)}
         finally:
@@ -474,7 +474,7 @@ class Agent:
 
                 5. **send_email**  
                 - Sends emails AFTER HR explicitly confirms.
-
+                - the param applicant_id should receive the correct applicant id not the application id.
                 --------------------------------------------------
                 ### 🧠 General Behavior
 

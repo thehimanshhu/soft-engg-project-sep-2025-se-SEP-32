@@ -1414,8 +1414,7 @@ def bulk_create_ai_screening_tests(job_id):
 
 
 @app.route("/api/job-posts/<job_post_id>/candidates", methods=["GET"])
-#@auth_required("token")
-#@roles_required("hr")
+@auth_required("token")
 def get_candidates_for_job(job_post_id):
     applications = (
     Application.query

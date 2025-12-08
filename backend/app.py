@@ -49,7 +49,9 @@ app = create_app()
 from application.routes import *
 from application.support.routes import *
 from application.chatagent.routes import *
-from application.create_initial_data import create_initial_data
+# from application.create_initial_data import create_initial_data
+from application.seed_data import create_seed_data
 if __name__ =="__main__":
-    create_initial_data()
+    # create_initial_data()
+    create_seed_data()
     app.run(debug=True)
