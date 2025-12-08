@@ -178,8 +178,7 @@
                 :ai-summaries="aiSummaries"
                 :ai-filter="aiFilter"
                 @view-ai-summary="openAISummaryModal"
-                @schedule-ai-interview="scheduleAIInterview"
-                @update-ai-filter="aiFilter = $event"
+                @open-schedule-modal="showScheduleModal = true"
               />
             </TabPanel>
 
@@ -214,6 +213,13 @@
             selectedInterview ? selectedInterview.candidateInfo : {}
           "
           @close="closeInterviewModal"
+        />
+
+        <ScheduleAIScreeningModal
+          :is-open="showScheduleModal"
+          :ai-filter="aiFilter"
+          @close="showScheduleModal = false"
+          @schedule="handleScheduleFromModal"
         />
       </template>
     </div>
@@ -262,8 +268,7 @@
 import { useAuthStore } from '../stores/authStore';
 import { useLoadingStore } from '../stores/loadingStore';
 import apiClient from '../services/api';
-import aiSummaries from '@/assets/aiSummaries.json';
-import interviews from '@/assets/interviews.json';
+
 import { toast } from 'vue-sonner';
 import { TabGroup, TabList, Tab, TabPanels, TabPanel } from '@headlessui/vue';
 import {
@@ -281,6 +286,7 @@ import JobDescriptionPreview from '@/components/JobDescriptionPreview.vue';
 import AIScreeningPanel from '@/components/AIScreeningPanel.vue';
 import InterviewsPanel from '@/components/InterviewsPanel.vue';
 import FixedActionBar from '@/components/FixedActionBar.vue';
+import ScheduleAIScreeningModal from '@/components/ScheduleAIScreeningModal.vue';
 
 export default {
   name: 'JobDetailView',
@@ -303,13 +309,15 @@ export default {
     AIScreeningPanel,
     InterviewsPanel,
     FixedActionBar,
+    ScheduleAIScreeningModal,
   },
   data() {
     return {
       candidates: [],
       aiSummaries: [],
-      interviews,
-      aiFilter: { score: 85, date: '', time: '' },
+      interviews: [],
+      aiFilter: { score: 40, date: '', time: '' },
+      showScheduleModal: false,
       showCandidateModal: false,
       selectedCandidate: null,
       selectedCandidateInfo: null,
@@ -421,12 +429,31 @@ export default {
       try {
         loadingStore.startLoading();
         const response = await apiClient.get(`/interview-summary/${jobId}`);
-        const aiSummaries = response.data;
-        this.aiSummaries = aiSummaries;
-        
+        this.aiSummaries = response.data || [];
       } catch (error) {
         console.error('Error fetching ai summaries:', error);
+        this.aiSummaries = [];
+      } finally {
+        loadingStore.stopLoading();
+      }
+    },
+    async fetchInterviews() {
+      const loadingStore = useLoadingStore();
+      const jobId = this.$route.params.id;
+
+      // Validate UUID format before API call
+      if (!this.isValidUUID(jobId)) {
         this.$router.replace({ name: 'NotFound' });
+        return;
+      }
+
+      try {
+        loadingStore.startLoading();
+        const response = await apiClient.get(`/api/job-posts/${jobId}/interviews`);
+        this.interviews = response.data || [];
+      } catch (error) {
+        console.error('Error fetching interviews:', error);
+        this.interviews = [];
       } finally {
         loadingStore.stopLoading();
       }
@@ -435,28 +462,39 @@ export default {
       const from = this.$route.path.includes('/explore') ? '/explore' : '/jobs';
       this.$router.push(from);
     },
-    scheduleAIInterview() {
+    async handleScheduleFromModal(filter) {
       const jobId = this.$route.params.id;
-      console.log(jobId);
       const payload = {
-      min_score: this.aiFilter.score,
-      date: this.aiFilter.date,
-      time: this.aiFilter.time 
+        min_score: filter.score,
+        date: filter.date,
+        time: filter.time 
       };
       try {
-        const response = apiClient.post(
-        `/job/${jobId}/create-ai-screening-tests`,
-        payload
-      );
-        const aiSummaries = response.data;
-        this.aiSummaries = aiSummaries;
-        
+        const response = await apiClient.post(
+          `/job/${jobId}/create-ai-screening-tests`,
+          payload
+        );
+        // Transform backend response to match InterviewsPanel format
+        const assignedCandidates = response.data.assigned_candidates || [];
+        this.interviews = assignedCandidates.map((candidate) => ({
+          id: candidate.test_result_id,
+          name: candidate.candidate_name,
+          date: candidate.scheduled_at,
+          time: candidate.scheduled_at ? new Date(candidate.scheduled_at).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false }) : '',
+          status: 'Scheduled',
+          candidateInfo: {
+            email: candidate.email,
+            score: candidate.resume_score,
+          },
+        }));
+        this.aiFilter = { ...filter };
+        this.showScheduleModal = false;
+        toast.success(`AI screening scheduled for ${response.data.count} candidate(s)!`);
       } catch (error) {
-        console.error('Error in Inteview Scheduling:', error);
-      } finally {
+        console.error('Error scheduling AI screening:', error);
+        toast.error('Failed to schedule AI screening. Please try again.');
       }
-      toast.success('AI Inteview schedule successfully done!');
-     },
+    },
 
     // MODAL: Candidate Details
     openCandidateModal(candidate) {
@@ -567,6 +605,7 @@ export default {
     this.fetchJobs();
     this.fetchCandidates();
     this.fetchAISummary();
+    this.fetchInterviews();
     document.addEventListener('keydown', this.handleKeydown);
   },
   beforeUnmount() {
