@@ -108,12 +108,8 @@
       <div class="px-2 pb-2 pt-2 pointer-events-auto relative" @click.stop>
         <div v-if="!collapsed" class="absolute top-0 left-3 right-3 border-t border-dashed border-neutral-200 dark:border-neutral-800"></div>
          <Menu as="div" class="relative pointer-events-auto" portal>
-          <MenuButton :class="['flex items-center w-full p-2 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-lg transition-colors gap-3 justify-start']">
-             <div
-               class="bg-gray-300 text-gray-700 w-8 h-8 rounded-full flex items-center justify-center text-xs font-display shrink-0"
-             >
-               {{ authStore.userInitials.charAt(0) }}
-             </div>
+           <MenuButton :class="['flex items-center w-full p-2 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-lg transition-colors gap-3 justify-start']">
+              <Avatar size="sm" variant="muted" />
              <div
                class="flex-1 flex flex-col text-left transition-all duration-200 overflow-hidden relative"
                :class="
@@ -244,9 +240,7 @@
             <div class="absolute top-0 left-3 right-3 border-t border-dashed border-neutral-200 dark:border-neutral-800"></div>
             <Menu as="div" class="relative">
               <MenuButton :class="['flex items-center w-full p-2 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-lg transition-colors gap-3 justify-start']">
-                <div class="bg-gray-300 text-gray-700 w-8 h-8 rounded-full flex items-center justify-center text-xs font-display shrink-0">
-                  {{ authStore.userInitials.charAt(0) }}
-                </div>
+                <Avatar size="sm" variant="muted" />
                 <div class="flex-1 flex flex-col text-left overflow-hidden">
                   <span class="text-sm font-medium font-display truncate">
                     {{ authStore.user?.name || 'User' }}
@@ -306,6 +300,7 @@
 </template>
 
 <script>
+import { h } from 'vue';
 import { useAuthStore } from '../stores/authStore';
 import { useConfirmationModalStore } from '../stores/confirmationModalStore';
 import { Menu, MenuButton, MenuItems, MenuItem } from '@headlessui/vue';
@@ -325,12 +320,31 @@ import {
   IconSettings,
   IconDots,
   IconSearch,
-  IconHome,
   IconHeadset,
   IconX,
 } from '@tabler/icons-vue';
 import AppTooltip from './AppTooltip.vue';
 import NotificationBell from './NotificationBell.vue';
+import Avatar from './Avatar.vue';
+
+const IconHome = {
+  props: { strokeWidth: [Number, String], class: String },
+  render() {
+    return h('svg', {
+      xmlns: 'http://www.w3.org/2000/svg',
+      viewBox: '0 0 24 24',
+      fill: 'none',
+      stroke: 'currentColor',
+      'stroke-width': this.strokeWidth ? parseFloat(this.strokeWidth) : 2,
+      'stroke-linecap': 'round',
+      'stroke-linejoin': 'round',
+      class: this.class,
+    }, [
+      h('path', { d: 'M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8' }),
+      h('path', { d: 'M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z' }),
+    ]);
+  },
+};
 
 export default {
   name: 'AppSidebar',
@@ -357,6 +371,7 @@ export default {
     MenuItem,
     AppTooltip,
     NotificationBell,
+    Avatar,
   },
   props: {
     sidebarOpen: Boolean,
