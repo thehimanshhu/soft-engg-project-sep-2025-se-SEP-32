@@ -223,9 +223,9 @@ def submit_audio(session_id):
         ai_test = AiScreeningTest.query.get(test_result.test_id)
         if ai_test:
             calc = round(ai_test.duration_minutes / 2)
-            max_questions = min(max(calc, 3), 6)
+            max_questions = 3#min(max(calc, 3), 6)
         else:
-            max_questions = 6
+            max_questions = 3
 
         next_question = False
 
