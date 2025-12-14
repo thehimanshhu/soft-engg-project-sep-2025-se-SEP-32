@@ -814,7 +814,7 @@ const onPublish = async () => {
 
     <!-- Fixed Bottom Action Buttons - Step 1 -->
     <FixedActionBar v-if="!isLoading && currentStep === 1 && !isGenerating">
-      <button @click="currentStep = 0" class="btn-secondary">Back</button>
+      <!-- <button @click="currentStep = 0" class="btn-secondary">Back</button>
       <button
         @click="generateJobDescription"
         :disabled="isGenerating"
@@ -826,7 +826,7 @@ const onPublish = async () => {
           :class="{ 'animate-spin': isGenerating }"
         />
         Regenerate
-      </button>
+      </button> -->
       <button
         @click="onPublish"
         :disabled="isPublishing"
