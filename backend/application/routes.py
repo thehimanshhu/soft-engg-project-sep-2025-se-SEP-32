@@ -223,9 +223,9 @@ def submit_audio(session_id):
         ai_test = AiScreeningTest.query.get(test_result.test_id)
         if ai_test:
             calc = round(ai_test.duration_minutes / 2)
-            max_questions = min(max(calc, 3), 6)
+            max_questions = 3
         else:
-            max_questions = 6
+            max_questions = 3
 
         next_question = False
 
@@ -1301,7 +1301,7 @@ def get_interview_summary(job_post_id):
             response_list.append({
                 "id": str(application.id),
                 "name": candidate.name,
-                "match": application.ai_score,
+                "match": result.ai_screening_data.get("final_score", ""),
                 "strengths": strengths,
                 "feedback": feedback
             })
@@ -1356,7 +1356,7 @@ def bulk_create_ai_screening_tests(job_id):
 
             resume_data = application.resumeparsingdata
             if not resume_data:
-                application.status = "Rejected"
+                # application.status = "Rejected"
                 continue
 
             ai_struct = resume_data.ai_output_structured or {}
@@ -1364,7 +1364,7 @@ def bulk_create_ai_screening_tests(job_id):
             resume_score = assessment.get("overall_fit_score")
 
             if resume_score is None or resume_score < min_score:
-                application.status = "Rejected"
+                # application.status = "Rejected"
                 continue
 
             existing = CandidateTestResult.query.filter_by(

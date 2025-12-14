@@ -20,8 +20,8 @@ def save_final_screening_result(session):
 
     # Update application AI score
     application = Application.query.get(result.application_id)
-    if application:
-        application.ai_score = final_score
+    # if application:
+    #     application.ai_score = final_score
 
     # BASELINE DECISION (before LLM recommendation)
     if final_score >= 75:
