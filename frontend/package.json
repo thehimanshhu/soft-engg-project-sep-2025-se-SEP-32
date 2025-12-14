@@ -14,6 +14,8 @@
     "@tabler/icons-vue": "^3.34.0",
     "axios": "^1.13.2",
     "core-js": "^3.8.3",
+    "dompurify": "^3.3.1",
+    "markdown-it": "^14.1.0",
     "pinia": "^3.0.3",
     "reka-ui": "^2.6.1",
     "vue": "^3.2.13",

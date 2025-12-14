@@ -49,7 +49,7 @@
               </p>
             </div>
 
-            <div class="space-y-3">
+            <!-- <div class="space-y-3">
               <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider px-2">
                 Popular Questions
               </p>
@@ -60,7 +60,7 @@
                   {{ question }}
                 </button>
               </div>
-            </div>
+            </div> -->
           </div>
 
           <!-- Chat Messages -->
@@ -77,7 +77,7 @@
               ? 'bg-blue-100 text-blue-900'
               : 'bg-white text-gray-900 shadow-sm'
               ">
-              {{ message.text }}
+              <div class="chat-markdown" v-html="renderMarkdown(message.text)"></div>
             </div>
 
             <!-- User Avatar -->
@@ -117,6 +117,8 @@
 </template>
 
 <script>
+import { renderMarkdown } from '@/utils/markdown'
+
 import { IconSend, IconMessageCircle, IconX } from '@tabler/icons-vue';
 import chatbotData from '@/assets/chatbotData.json';
 
@@ -185,6 +187,8 @@ export default {
 
   },
   methods: {
+    renderMarkdown,
+
     async initSession() {
       if (this.sessionId) {
         await this.loadHistory();
@@ -266,6 +270,31 @@ export default {
 </script>
 
 <style scoped>
+
+:deep(.chat-markdown p) {
+  margin-bottom: 0.5rem;
+}
+
+:deep(.chat-markdown ul) {
+  padding-left: 1.25rem;
+  list-style: disc;
+}
+
+:deep(.chat-markdown code) {
+  background: #e5e7eb;
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-size: 0.85em;
+}
+
+:deep(.chat-markdown pre) {
+  background: #111827;
+  color: #e5e7eb;
+  padding: 0.75rem;
+  border-radius: 0.75rem;
+  overflow-x: auto;
+}
+
 @keyframes fadeIn {
   from {
     opacity: 0;
