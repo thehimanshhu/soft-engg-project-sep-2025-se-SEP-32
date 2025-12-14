@@ -55,7 +55,7 @@
                  <span v-if="publishedCount > 0" class="ml-0.5 sm:ml-2 font-mono text-xs sm:text-sm px-1 sm:px-2 py-0.5 rounded-full bg-gray-100 dark:bg-gray-800/50">{{ publishedCount }}</span>
                </button>
              </Tab>
-             <Tab v-slot="{ selected }" as="template">
+             <!-- <Tab v-slot="{ selected }" as="template">
                <button
                  @click="statusFilter = 'Draft'"
                  class="relative inline-flex items-center justify-center pb-3 sm:pb-4 text-xs sm:text-md font-medium focus:outline-none whitespace-nowrap"
@@ -84,7 +84,7 @@
                  Closed
                  <span v-if="closedCount > 0" class="ml-0.5 sm:ml-2 font-mono text-xs sm:text-sm px-1 sm:px-2 py-0.5 rounded-full bg-gray-100 dark:bg-gray-800/50">{{ closedCount }}</span>
                </button>
-             </Tab>
+             </Tab> -->
              </TabList>
          </TabGroup>
        </div>

@@ -26,7 +26,7 @@
             </button>
           </Tab>
 
-          <Tab v-slot="{ selected }" as="template">
+          <!-- <Tab v-slot="{ selected }" as="template">
             <button
               class="relative inline-flex items-center justify-center pb-3 sm:pb-4 text-xs sm:text-md font-medium focus:outline-none whitespace-nowrap"
               :class="
@@ -43,7 +43,7 @@
                 >{{ interviews.length }}</span
               >
             </button>
-          </Tab>
+          </Tab> -->
         </TabList>
 
         <div v-if="!authStore.hasProfile" class="card mb-8 rounded-2xl">
